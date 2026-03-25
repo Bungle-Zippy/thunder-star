@@ -136,6 +136,25 @@ svg a { cursor: pointer; }
   stroke-width: 0 !important;
 }
 
+@keyframes watchTrafficPulse {
+  0%, 100% { stroke: #a855f7; stroke-width: 3; }
+  50% { stroke: #d8b4fe; stroke-width: 5; }
+}
+.node.watch-changed rect,
+.node.watch-changed ellipse,
+.node.watch-changed polygon,
+.node.watch-changed path {
+  stroke: #a855f7 !important;
+  stroke-width: 4 !important;
+  animation: watchTrafficPulse 0.9s steps(2, end) infinite;
+}
+
+text.watch-icon {
+  display: none;
+  font-weight: bold;
+  pointer-events: none;
+}
+
 g.node:focus > * { outline: none; }
 svg a:focus > text.url-icon { fill: var(--accent); outline: 2px solid rgba(6,182,212,0.16); outline-offset:2px; stroke-width:0; }
 path.link:focus { stroke: var(--accent); stroke-width:3; outline: none; cursor: pointer; }
@@ -240,6 +259,65 @@ path.link { pointer-events: visibleStroke; }
 #reportModal h4 { margin: 0 0 8px 0; color: var(--accent); }
 #reportModal pre { background: rgba(255,255,255,0.02); padding: 8px; border-radius: 6px; color: #dbeafe; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
 #reportModal .report-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+
+/* Traffic-at-point modal */
+#trafficPointModal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(1280px, calc(100% - 32px));
+  max-height: 78vh;
+  overflow: auto;
+  background: #0b1220;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 12px;
+  border-radius: 8px;
+  z-index: 300004;
+  display: none;
+  box-shadow: 0 12px 36px rgba(2,6,23,0.6);
+}
+#trafficPointModal h4 { margin: 0 0 8px 0; color: var(--accent); }
+#trafficPointSummary { margin: 0 0 8px 0; color: #dbeafe; font-size: 12px; }
+#trafficPointSearch {
+  width: 100%;
+  margin: 0 0 8px 0;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  color: #dbeafe;
+}
+#trafficPointTableWrap {
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 54vh;
+}
+#trafficPointTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 1220px;
+}
+#trafficPointTable th,
+#trafficPointTable td {
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+#trafficPointTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #111827;
+  color: #cbd5e1;
+}
+#trafficPointTable tbody tr:nth-child(even) {
+  background: rgba(255,255,255,0.015);
+}
+#trafficPointModal .report-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
 
 /* Boundary nodes modal */
 #boundaryNodesModal {
@@ -365,6 +443,7 @@ input,
 select,
 .select-input,
 .picker-search,
+#trafficPointSearch,
 .opacity-num,
 .link-width-num,
 .font-size-num{
@@ -431,6 +510,7 @@ svg{
 #inputPickerModal,
 #nodeContextMenu,
 #reportModal,
+#trafficPointModal,
 #boundaryNodesModal,
 #muxConfigModal{
   background:#fffdf8;
@@ -442,17 +522,33 @@ svg{
 
 #inputPickerModal h4,
 #reportModal h4,
+#trafficPointModal h4,
 #boundaryNodesModal h4,
 #muxConfigModal h4{
   color:#2f2a23;
 }
 
 #reportModal pre,
+#trafficPointTableWrap,
 .picker-list,
 #muxInputsList{
   background:#fffaf1;
   color:#2f2a23;
   border:1px solid rgba(65,55,43,0.16);
+}
+
+#trafficPointSummary,
+#trafficPointTable th,
+#trafficPointTable td{
+  color:#2f2a23;
+}
+
+#trafficPointTable th{
+  background:#f5ede0;
+}
+
+#trafficPointTable tbody tr:nth-child(even){
+  background:rgba(120,89,55,0.06);
 }
 
 .lasso-box{
@@ -585,6 +681,12 @@ svg{
   color: #9d174d;
 }
 
+.top-state-chip[data-mode="watching"]{
+  border-color: rgba(109,40,217,0.34);
+  background: rgba(196,181,253,0.22);
+  color: #5b21b6;
+}
+
 .menu-item:hover,
 .menu-item:focus{
   background:#eef5ff;
@@ -708,6 +810,8 @@ body.menu-ui #inspectorPopupBtn.active{
           <option value="standby">Standby</option>
         </select>
         <button id="clearFilters" type="button" class="menu-item" role="menuitem">Clear filters</button>
+        <button id="enableAllWatching" type="button" class="menu-item" role="menuitem">Turn on watching for all nodes</button>
+        <button id="disableAllWatching" type="button" class="menu-item" role="menuitem">Turn off watching for all nodes</button>
       </div>
     </div>
   </div>
@@ -731,6 +835,10 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="toolbar" role="toolbar" aria-label="Node tools">
         <button id="addNode" type="button" class="btn tool-btn" aria-label="Add node"><span class="icon">➕</span><span>Add node</span></button>
         <button id="connectMode" type="button" class="btn tool-btn" aria-pressed="false"><span class="icon">🔗</span><span>Connect</span></button>
+        <div id="connectionStyleRow" role="group" aria-label="Default connection line style" style="display:flex;gap:4px;padding-left:32px;margin-top:-2px">
+          <button id="routeCurvedBtn" type="button" class="btn primary" aria-pressed="true" title="New connections use curved (Bezier) lines" style="padding:3px 8px;font-size:12px">↗ Curved</button>
+          <button id="routeOrthogonalBtn" type="button" class="btn" aria-pressed="false" title="New connections use orthogonal (right-angle) lines" style="padding:3px 8px;font-size:12px">┐ Ortho</button>
+        </div>
         <button id="deleteBtn" type="button" class="btn tool-btn" aria-label="Delete selected"><span class="icon">🗑️</span><span>Delete</span></button>
         <button id="copyBtn" type="button" class="btn tool-btn"><span class="icon">📄</span><span>Copy</span></button>
         <button id="pasteBtn" type="button" class="btn tool-btn"><span class="icon">📋</span><span>Paste</span></button>
@@ -782,7 +890,6 @@ body.menu-ui #inspectorPopupBtn.active{
 
   <div class="panel canvas-wrap" id="mainPanel" aria-label="Canvas">
     <svg id="svgRoot" viewBox="0 0 2000 1400" role="img" aria-label="Topology canvas" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" tabindex="0">
-      <title>Topology editor canvas</title>
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" stroke="none"/>
@@ -829,6 +936,7 @@ body.menu-ui #inspectorPopupBtn.active{
           <option value="demultiplexer">Demultiplexer</option>
           <option value="converter">Converter</option>
           <option value="autoConverter">Autoconverter</option>
+          <option value="productSplitter">Product Splitter</option>
           <option value="arrow">Arrow</option>
           <option value="other">Other</option>
           <option value="boundary">Boundary</option>
@@ -996,6 +1104,26 @@ body.menu-ui #inspectorPopupBtn.active{
         <div class="hint" style="margin-top:8px">For <code>Converter</code>, enter mappings as <code>fromId-&gt;toId</code> lines. For <code>Auto Converter</code>, set default <code>Converted to</code> and optional per-input rules: <code>input:forward</code>, <code>input:convert-&gt;newType</code>, <code>input:both-&gt;newType</code>, <code>input:multi-&gt;type1,type2,...</code>.</div>
       </div>
 
+      <!-- Product Splitter configuration area -->
+      <div id="splitterConfig" style="margin-top:12px; display:none">
+        <strong>Product Splitter outputs</strong>
+        <div class="inspector-row" style="margin-top:8px">
+          <label for="splitterOutputsInput">Outputs</label>
+          <textarea id="splitterOutputsInput" placeholder="One output label per line&#10;e.g. V Data iri&#10;V Data cc" style="flex:1;height:96px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"></textarea>
+        </div>
+        <div class="inspector-row" style="margin-top:8px">
+          <label for="splitterPrefixInputCheckbox">Prefix input</label>
+          <input id="splitterPrefixInputCheckbox" type="checkbox" aria-label="Prepend output product text with input product name" />
+          <div style="flex:1;color:var(--muted);font-size:13px">Prepend each configured output with the input product name.</div>
+        </div>
+        <div class="inspector-row" style="margin-top:8px">
+          <label for="splitterForwardNodeNameCheckbox">Forward node name</label>
+          <input id="splitterForwardNodeNameCheckbox" type="checkbox" aria-label="Forward this node name as a traffic type" />
+          <div style="flex:1;color:var(--muted);font-size:13px">Emit this node's name as a traffic type on outgoing links.</div>
+        </div>
+        <div class="hint" style="margin-top:8px">This node acts as both a product source and a multi-output splitter. Enter one derived product label per line. All configured outputs are carried on every outgoing link.</div>
+      </div>
+
       <!-- Link inspector -->
       <!-- Shortcuts section inside inspector -->
       <div style="margin-top:12px">
@@ -1033,7 +1161,7 @@ body.menu-ui #inspectorPopupBtn.active{
       </div>
       <div class="inspector-row" style="margin-top:8px">
         <label for="muxInputsInput">Mux inputs</label>
-        <input id="muxInputsInput" placeholder="comma-separated node ids (e.g. n10,n11)" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"/>
+        <input id="muxInputsInput" placeholder="refs/rules (e.g. n10,*2*,!29)" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"/>
       </div>
       <div class="inspector-row" style="margin-top:6px">
         <div style="flex:1"></div>
@@ -1042,7 +1170,7 @@ body.menu-ui #inspectorPopupBtn.active{
 
       <div class="inspector-row" style="margin-top:8px">
         <label for="allowedInputs">Allowed inputs</label>
-        <input id="allowedInputs" placeholder="comma-separated product ids" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"/>
+        <input id="allowedInputs" placeholder="refs/rules (e.g. *2*,!29,!*29*)" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"/>
       </div>
       <div class="inspector-row" style="margin-top:6px">
         <div style="flex:1"></div>
@@ -1069,7 +1197,7 @@ body.menu-ui #inspectorPopupBtn.active{
         <div class="hint" style="margin-top:6px"><strong>Endpoint handles:</strong> Drag the <span style="color:#f97316">●</span> (source) or <span style="color:#22c55e">●</span> (target) circles to attach links to any point on a node's border.</div>
       </div>
 
-      <div class="hint" style="margin-top:6px">Use <strong>multiplexed</strong> + <strong>mux inputs</strong> to indicate which upstream product nodes are bundled on this link. Use <strong>Allowed inputs</strong> to whitelist which mux inputs are permitted downstream (demux output links).</div>
+      <div class="hint" style="margin-top:6px">Use <strong>multiplexed</strong> + <strong>mux inputs</strong> to indicate which upstream product nodes are bundled on this link. Use <strong>Allowed inputs</strong> to whitelist which mux inputs are permitted downstream (demux output links). Rules support <code>*</code> wildcards and exclusions with <code>!</code> (example: <code>*2*, !29</code>).</div>
     </div>
 
   </div>
@@ -1094,7 +1222,10 @@ body.menu-ui #inspectorPopupBtn.active{
 
 <!-- Context menu for node/link (right-click) -->
 <div id="nodeContextMenu" role="menu" aria-hidden="true">
-  <button id="ctxGoToUrl" type="button" role="menuitem">Go to URL...</button>
+  <button id="ctxShowTrafficAtPoint" type="button" role="menuitem" style="display: none">Show traffic at this point.</button>
+  <button id="ctxToggleNodeWatch" type="button" role="menuitem" style="display: none">Watch upstream traffic</button>
+  <button id="ctxViewWatchChanges" type="button" role="menuitem" style="display: none">View watched traffic changes</button>
+  <button id="ctxGoToUrl" type="button" role="menuitem" style="display: none">Go to URL...</button>
 </div>
 
 <!-- Report modal -->
@@ -1104,6 +1235,35 @@ body.menu-ui #inspectorPopupBtn.active{
   <div class="report-actions">
     <button id="reportCopy" class="btn" type="button">Copy</button>
     <button id="reportClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Traffic-at-point modal -->
+<div id="trafficPointModal" role="dialog" aria-hidden="true" aria-label="Traffic at this point">
+  <h4 id="trafficPointTitle">Traffic at this point</h4>
+  <p id="trafficPointSummary" class="small-muted">No traffic rows.</p>
+  <input id="trafficPointSearch" type="search" placeholder="Filter rows by product, source, links, target, type..." aria-label="Filter traffic rows" />
+  <div id="trafficPointTableWrap">
+    <table id="trafficPointTable" aria-label="Traffic details table">
+      <thead>
+        <tr>
+          <th scope="col">Product</th>
+          <th scope="col">Source</th>
+          <th scope="col">Incoming Link</th>
+          <th scope="col">Target</th>
+          <th scope="col">Outgoing Link</th>
+          <th scope="col">Product Type</th>
+          <th scope="col">Multiplexed</th>
+          <th scope="col">Mux Inputs</th>
+          <th scope="col">Allowed Inputs</th>
+        </tr>
+      </thead>
+      <tbody id="trafficPointBody"></tbody>
+    </table>
+  </div>
+  <div class="report-actions">
+    <button id="trafficPointCopy" class="btn" type="button">Copy table</button>
+    <button id="trafficPointClose" class="btn primary" type="button">Close</button>
   </div>
 </div>
 
@@ -1387,6 +1547,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const converterRulesInput = document.getElementById('converterRulesInput');
   const converterBlockCheckbox = document.getElementById('converterBlockCheckbox');
 
+  // Product Splitter UI refs
+  const splitterConfig = document.getElementById('splitterConfig');
+  const splitterOutputsInput = document.getElementById('splitterOutputsInput');
+  const splitterPrefixInputCheckbox = document.getElementById('splitterPrefixInputCheckbox');
+  const splitterForwardNodeNameCheckbox = document.getElementById('splitterForwardNodeNameCheckbox');
+
   // Font UI refs (patched)
   const fontColorInput = document.getElementById('fontColorInput');
   const fontFamilySelect = document.getElementById('fontFamilySelect');
@@ -1407,12 +1573,22 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // Context menu & report modal refs
   const nodeContextMenu = document.getElementById('nodeContextMenu');
+  const ctxShowTrafficAtPoint = document.getElementById('ctxShowTrafficAtPoint');
+  const ctxToggleNodeWatch = document.getElementById('ctxToggleNodeWatch');
+  const ctxViewWatchChanges = document.getElementById('ctxViewWatchChanges');
   const ctxGoToUrl = document.getElementById('ctxGoToUrl');
   const reportModal = document.getElementById('reportModal');
   const reportTitle = document.getElementById('reportTitle');
   const reportContent = document.getElementById('reportContent');
   const reportCopy = document.getElementById('reportCopy');
   const reportClose = document.getElementById('reportClose');
+  const trafficPointModal = document.getElementById('trafficPointModal');
+  const trafficPointTitle = document.getElementById('trafficPointTitle');
+  const trafficPointSummary = document.getElementById('trafficPointSummary');
+  const trafficPointSearch = document.getElementById('trafficPointSearch');
+  const trafficPointBody = document.getElementById('trafficPointBody');
+  const trafficPointCopy = document.getElementById('trafficPointCopy');
+  const trafficPointClose = document.getElementById('trafficPointClose');
   const boundaryNodesModal = document.getElementById('boundaryNodesModal');
   const boundaryNodesTitle = document.getElementById('boundaryNodesTitle');
   const boundaryNodesList = document.getElementById('boundaryNodesList');
@@ -1436,6 +1612,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // State
   let selectedNodes = new Set();
   let selected = null; // {type:'node'|'link', id}
+  let lastWatchSnapshotSelectionNodeId = null;
   let connectMode = false, connectSource = null;
 
   // view transform
@@ -1492,6 +1669,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   function normalizeNodeType(value){
     if(value === 'autoconverter') return 'autoConverter';
+    if(value === 'productsplitter') return 'productSplitter';
     return value;
   }
 
@@ -1572,12 +1750,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // Option: allow parallel links toggle (default false)
   let allowParallelLinks = false;
 
+  // Option: default routing style for new connections ('curved' or 'orthogonal')
+  let defaultLinkRouting = 'curved';
+
   function addLink(src,tgt, opts = {}){ 
     if(!src||!tgt||src===tgt) return;
     // Duplicate prevention unless allowed by option or explicit opts.allowParallel
     if(!(allowParallelLinks || opts.allowParallel) && links.some(l=>l.source===src && l.target===tgt)) return;
     pushHistory();
-    const l = { id: linkId(), source: src, target: tgt, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || 'orthogonal', waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined };
+    const l = { id: linkId(), source: src, target: tgt, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || defaultLinkRouting, waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined };
     if(typeof opts.url === 'string') l.url = opts.url;
     if(opts.multiplexed) l.multiplexed = true;
     if(Array.isArray(opts.muxInputs)) l.muxInputs = opts.muxInputs.slice();
@@ -1962,34 +2143,90 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(typeof byId.label === 'string' && byId.label.trim()) aliases.add(byId.label.trim());
     }
 
-    // Also support the case where a converted/derived value matches a product node label.
+    // Also support the case where a converted/derived value matches a product node label
+    // or a productSplitter output label.
     for(const n of nodes){
-      if(!n || n.type !== 'product') continue;
+      if(!n || (n.type !== 'product' && n.type !== 'productSplitter')) continue;
       const lbl = (typeof n.label === 'string') ? n.label.trim() : '';
       if(lbl && lbl === key){
         aliases.add(n.id);
         aliases.add(lbl);
+      }
+      // Also alias each splitter output label
+      if(n.type === 'productSplitter' && Array.isArray(n.splitterOutputs)){
+        n.splitterOutputs.forEach(s => {
+          const sl = String(s || '').trim();
+          if(sl && sl === key) aliases.add(sl);
+        });
       }
     }
 
     return aliases;
   }
 
+  function wildcardRuleToRegex(ruleText){
+    const rule = normalizeProductRef(ruleText);
+    if(!rule || rule.indexOf('*') === -1) return null;
+    const escaped = rule.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = '^' + escaped.replace(/\*/g, '.*') + '$';
+    return new RegExp(pattern, 'i');
+  }
+
+  function splitProductFilterRules(refList){
+    const include = [];
+    const exclude = [];
+    if(!Array.isArray(refList)) return { include, exclude };
+
+    refList.forEach(ref => {
+      const raw = String(ref || '').trim();
+      if(!raw) return;
+      if(raw.startsWith('!')){
+        const token = raw.slice(1).trim();
+        if(token) exclude.push(token);
+        return;
+      }
+      include.push(raw);
+    });
+    return { include, exclude };
+  }
+
   function matchesProductReference(reference, productId){
     const ref = String(reference || '').trim();
     if(!ref) return false;
     const refNorm = normalizeProductRef(ref);
+    const wildcardRegex = wildcardRuleToRegex(refNorm);
     const aliases = getProductAliases(productId);
     if(aliases.size === 0) return false;
     for(const alias of aliases){
-      if(normalizeProductRef(alias) === refNorm) return true;
+      const aliasNorm = normalizeProductRef(alias);
+      if(wildcardRegex){
+        if(wildcardRegex.test(aliasNorm)) return true;
+      } else if(aliasNorm === refNorm) {
+        return true;
+      }
     }
     return false;
   }
 
   function listContainsProductRef(refList, productId){
     if(!Array.isArray(refList) || refList.length === 0) return false;
-    return refList.some(ref => matchesProductReference(ref, productId));
+    const rules = splitProductFilterRules(refList);
+
+    // Excludes take precedence over any include match.
+    if(rules.exclude.some(ref => matchesProductReference(ref, productId))) return false;
+
+    // If no include rules are defined, treat this as allow-all except excludes.
+    if(rules.include.length === 0) return true;
+
+    return rules.include.some(ref => matchesProductReference(ref, productId));
+  }
+
+  function getProductDisplayName(productId){
+    const key = String(productId || '').trim();
+    if(!key) return '';
+    const n = nodesById.get(key);
+    if(n && typeof n.label === 'string' && n.label.trim()) return n.label.trim();
+    return key;
   }
 
   // isLinkActive checks endpoints and mux/demux rules when a productId is provided.
@@ -2024,6 +2261,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const opt = document.createElement('option');
       opt.value = 'autoConverter';
       opt.textContent = 'Autoconverter';
+      typeSelect.appendChild(opt);
+    }
+    const existsSplitter = Array.from(typeSelect.options || []).some(opt => opt.value === 'productSplitter');
+    if(!existsSplitter){
+      const opt = document.createElement('option');
+      opt.value = 'productSplitter';
+      opt.textContent = 'Product Splitter';
       typeSelect.appendChild(opt);
     }
   })();
@@ -2124,9 +2368,42 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const products = Array.from(out);
       conversionOccurred = products.some(p => p !== incomingProductId);
       return { products, converted: conversionOccurred };
+    } else if(node.type === 'productSplitter'){
+      const out = new Set([incomingProductId]);
+      const usePrefix = !!node.splitterPrefixInputName;
+      const inputName = getProductDisplayName(incomingProductId);
+      const outputs = Array.isArray(node.splitterOutputs) ? node.splitterOutputs : [];
+      outputs.forEach(raw => {
+        const trimmed = String(raw || '').trim();
+        if(!trimmed) return;
+        const value = usePrefix && inputName ? `${inputName} ${trimmed}` : trimmed;
+        out.add(value);
+      });
+      const products = Array.from(out);
+      conversionOccurred = products.some(p => p !== incomingProductId);
+      return { products, converted: conversionOccurred };
     }
 
     return { products: [nextProductId], converted: conversionOccurred };
+  }
+
+  // productSplitter acts as a product source that emits configured
+  // splitterOutputs labels and optionally its own identity.
+  function getSplitterSeedProducts(splitterNode, inputProductId = null){
+    const seeds = new Set();
+    const shouldForwardNodeName = splitterNode.splitterForwardNodeName !== false;
+    if(shouldForwardNodeName) seeds.add(splitterNode.id);
+    const usePrefix = !!splitterNode.splitterPrefixInputName;
+    const inputName = inputProductId ? getProductDisplayName(inputProductId) : getProductDisplayName(splitterNode.id);
+    if(Array.isArray(splitterNode.splitterOutputs)){
+      splitterNode.splitterOutputs.forEach(s => {
+        const t = String(s||'').trim();
+        if(!t) return;
+        const value = usePrefix && inputName ? `${inputName} ${t}` : t;
+        seeds.add(value);
+      });
+    }
+    return Array.from(seeds);
   }
 
   function isConvertedProduct(incomingProductId, outgoingProductId){
@@ -2414,15 +2691,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
     emitInterval = setInterval(()=>{
       if(!flowEnabled) return;
       if(maxParticles === 0) return;
-      const productNodes = nodes.filter(n => n.type === 'product' && n.status === 'online' && (n.mode === 'live' || n.mode === 'both'));
+      const productNodes = nodes.filter(n => (n.type === 'product' || n.type === 'productSplitter') && n.status === 'online' && (n.mode === 'live' || n.mode === 'both'));
       for(const n of productNodes){
         const outs = outgoingLiveLinks(n.id);
+        const seedIds = (n.type === 'productSplitter') ? getSplitterSeedProducts(n) : [n.id];
         for(const ol of outs){
           const linkObj = (typeof ol === 'object' && ol.id) ? ol.id : (ol.id || ol);
           const linkIdToSpawn = linkObj && linkObj.id ? linkObj.id : ol.id || ol;
           if(!linkIdToSpawn) continue;
-          if(Math.random() < 0.9){
-            spawnParticleOnLink(linkIdToSpawn, { color: (n.fillColor || undefined), travelTime: 800 + Math.random() * 2000, sourceProductId: n.id });
+          // spawn one particle per seed product
+          for(const seedId of seedIds){
+            if(Math.random() < (0.9 / seedIds.length)){
+              const seedNode = nodesById.get(seedId);
+              spawnParticleOnLink(linkIdToSpawn, { color: (seedNode ? seedNode.fillColor : n.fillColor) || undefined, travelTime: 800 + Math.random() * 2000, sourceProductId: seedId });
+            }
           }
           if(particles.size >= maxParticles) break;
         }
@@ -2536,7 +2818,28 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let pickerEscapeHandler = null;
 
   function getProductNodes(){
-    return nodes.filter(n => n.type === 'product');
+    // Include productSplitter nodes and also synthesise virtual entries for their
+    // extra output labels so they appear as selectable items in pickers.
+    const result = [];
+    nodes.forEach(n => {
+      if(n.type === 'product' || n.type === 'productSplitter'){
+        result.push(n);
+      }
+    });
+    // Also add virtual node-like objects for each splitter output string that
+    // doesn't already correspond to a real node, so pickers can list them.
+    nodes.forEach(n => {
+      if(n.type !== 'productSplitter') return;
+      if(!Array.isArray(n.splitterOutputs)) return;
+      n.splitterOutputs.forEach(label => {
+        const trimmed = String(label || '').trim();
+        if(!trimmed) return;
+        // skip if there's already a real node with this label or id
+        const alreadyReal = nodes.some(x => x.id === trimmed || (typeof x.label === 'string' && x.label.trim() === trimmed));
+        if(!alreadyReal) result.push({ id: trimmed, label: trimmed, type: 'product', _virtual: true });
+      });
+    });
+    return result;
   }
 
   function getConnectedUpstreamProductTypes(linkId){
@@ -2547,6 +2850,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     const incomingAtSource = new Set();
     if(srcNode.type === 'product') incomingAtSource.add(srcNode.id);
+    // productSplitter seeds configured output labels and, optionally, its own id
+    if(srcNode.type === 'productSplitter'){
+      getSplitterSeedProducts(srcNode).forEach(sp => incomingAtSource.add(sp));
+    }
 
     const trafficByLinkId = buildReachableLinkProductMap();
     links
@@ -3025,10 +3332,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const targetNode = nodesById.get(targetId);
     if(!targetNode) return validProducts;
 
-    const productNodes = nodes.filter(n => n.type === 'product');
+    const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
     for(const prod of productNodes){
       const visited = new Set();
-      const q = [{ nodeId: prod.id, productId: prod.id }];
+      const seedProducts = (prod.type === 'productSplitter')
+        ? getSplitterSeedProducts(prod)
+        : [prod.id];
+      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp }));
       let found = false;
       while(q.length && !found){
         const cur = q.shift();
@@ -3090,10 +3400,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
       outMap.get(l.source).push({ target: l.target, link: l });
     }
 
-    const productNodes = nodes.filter(n => n.type === 'product');
+    const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
     for(const prod of productNodes){
       const visited = new Set();
-      const q = [{ nodeId: prod.id, productId: prod.id }];
+      // productSplitter seeds all of its outputs simultaneously
+      const seedProducts = (prod.type === 'productSplitter')
+        ? getSplitterSeedProducts(prod)
+        : [prod.id];
+      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp }));
 
       while(q.length){
         const cur = q.shift();
@@ -3170,6 +3484,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
     if(node.url) lines.push(`URL: ${node.url}`);
     if(node.comment) lines.push(`Comment: ${node.comment}`);
+    if(node.watchTraffic){
+      const watchStatus = node.watchHasTrafficChange
+        ? 'Watching — TRAFFIC CHANGE DETECTED'
+        : 'Watching — no change';
+      lines.push(`Watch: ${watchStatus}`);
+    }
     lines.push('');
     if(incomingTraffic.length === 0){
       lines.push('Traffic: (none)');
@@ -3229,6 +3549,374 @@ document.addEventListener('DOMContentLoaded', ()=> {
     lines.push(`Output traffic types (${outTraffic.count}):`);
     lines.push(`${outTraffic.summary}`);
 
+    return lines.join('\n');
+  }
+
+  function formatTrafficRefList(refs){
+    if(!Array.isArray(refs) || refs.length === 0) return '';
+    return refs.map(id => `${nodeLabelFor(id)} (${id})`).join(' | ');
+  }
+
+  function collectTrafficRowsForNode(nodeId, trafficByLinkIdInput){
+    const trafficByLinkId = trafficByLinkIdInput || buildReachableLinkProductMap();
+    const rows = [];
+    const incomingByProduct = new Map();
+    const outgoingByProduct = new Map();
+
+    function pushByProduct(map, productId, entry){
+      if(!map.has(productId)) map.set(productId, []);
+      map.get(productId).push(entry);
+    }
+
+    links.filter(l => l.target === nodeId).forEach(l => {
+      const productIds = trafficByLinkId.get(l.id);
+      if(!productIds || productIds.size === 0) return;
+      productIds.forEach(pid => {
+        pushByProduct(incomingByProduct, pid, {
+          link: l.label || '',
+          linkId: l.id,
+          source: nodeLabelFor(l.source),
+          sourceId: l.source,
+          multiplexed: l.multiplexed ? 'Yes' : 'No',
+          muxInputs: formatTrafficRefList(l.muxInputs),
+          allowedInputs: formatTrafficRefList(l.allowedMuxInputs)
+        });
+      });
+    });
+
+    links.filter(l => l.source === nodeId).forEach(l => {
+      const productIds = trafficByLinkId.get(l.id);
+      if(!productIds || productIds.size === 0) return;
+      productIds.forEach(pid => {
+        pushByProduct(outgoingByProduct, pid, {
+          link: l.label || '',
+          linkId: l.id,
+          target: nodeLabelFor(l.target),
+          targetId: l.target,
+          multiplexed: l.multiplexed ? 'Yes' : 'No',
+          muxInputs: formatTrafficRefList(l.muxInputs),
+          allowedInputs: formatTrafficRefList(l.allowedMuxInputs)
+        });
+      });
+    });
+
+    const productIds = new Set([...incomingByProduct.keys(), ...outgoingByProduct.keys()]);
+    productIds.forEach(pid => {
+      const incomingRows = incomingByProduct.get(pid) || [];
+      const outgoingRows = outgoingByProduct.get(pid) || [];
+      const productNode = nodesById.get(pid);
+      const rowCount = Math.max(incomingRows.length, outgoingRows.length, 1);
+      for(let i = 0; i < rowCount; i++){
+        const inRow = incomingRows[i] || null;
+        const outRow = outgoingRows[i] || null;
+        const muxRow = outRow || inRow;
+        rows.push({
+          product: nodeLabelFor(pid),
+          productId: pid,
+          source: inRow ? inRow.source : '',
+          sourceId: inRow ? inRow.sourceId : '',
+          incomingLink: inRow ? inRow.link : '',
+          incomingLinkId: inRow ? inRow.linkId : '',
+          target: outRow ? outRow.target : '',
+          targetId: outRow ? outRow.targetId : '',
+          outgoingLink: outRow ? outRow.link : '',
+          outgoingLinkId: outRow ? outRow.linkId : '',
+          productType: productNode ? (productNode.type || 'unknown') : 'virtual',
+          multiplexed: muxRow ? muxRow.multiplexed : 'No',
+          muxInputs: muxRow ? muxRow.muxInputs : '',
+          allowedInputs: muxRow ? muxRow.allowedInputs : ''
+        });
+      }
+    });
+
+    return rows.sort((a,b) => {
+      const byName = a.product.localeCompare(b.product, undefined, { sensitivity: 'base' });
+      if(byName !== 0) return byName;
+      const bySource = a.source.localeCompare(b.source, undefined, { sensitivity: 'base' });
+      if(bySource !== 0) return bySource;
+      const byIncomingLink = a.incomingLink.localeCompare(b.incomingLink, undefined, { sensitivity: 'base' });
+      if(byIncomingLink !== 0) return byIncomingLink;
+      const byTarget = a.target.localeCompare(b.target, undefined, { sensitivity: 'base' });
+      if(byTarget !== 0) return byTarget;
+      const byOutgoingLink = a.outgoingLink.localeCompare(b.outgoingLink, undefined, { sensitivity: 'base' });
+      if(byOutgoingLink !== 0) return byOutgoingLink;
+      const byInLinkId = a.incomingLinkId.localeCompare(b.incomingLinkId, undefined, { sensitivity: 'base' });
+      if(byInLinkId !== 0) return byInLinkId;
+      return a.outgoingLinkId.localeCompare(b.outgoingLinkId, undefined, { sensitivity: 'base' });
+    });
+  }
+
+  function collectIncomingTrafficRowsForNode(nodeId, trafficByLinkIdInput){
+    const trafficByLinkId = trafficByLinkIdInput || buildReachableLinkProductMap();
+    const rows = [];
+    links.filter(l => l.target === nodeId).forEach(l => {
+      const productIds = trafficByLinkId.get(l.id);
+      if(!productIds || productIds.size === 0) return;
+      productIds.forEach(pid => {
+        const productNode = nodesById.get(pid);
+        rows.push({
+          product: nodeLabelFor(pid),
+          productId: pid,
+          source: nodeLabelFor(l.source),
+          sourceId: l.source,
+          incomingLink: l.label || '',
+          incomingLinkId: l.id,
+          productType: productNode ? (productNode.type || 'unknown') : 'virtual',
+          multiplexed: l.multiplexed ? 'Yes' : 'No',
+          muxInputs: formatTrafficRefList(l.muxInputs),
+          allowedInputs: formatTrafficRefList(l.allowedMuxInputs)
+        });
+      });
+    });
+    return rows.sort((a,b) => {
+      const byProduct = a.product.localeCompare(b.product, undefined, { sensitivity: 'base' });
+      if(byProduct !== 0) return byProduct;
+      const bySource = a.source.localeCompare(b.source, undefined, { sensitivity: 'base' });
+      if(bySource !== 0) return bySource;
+      const byLink = a.incomingLink.localeCompare(b.incomingLink, undefined, { sensitivity: 'base' });
+      if(byLink !== 0) return byLink;
+      return a.incomingLinkId.localeCompare(b.incomingLinkId, undefined, { sensitivity: 'base' });
+    });
+  }
+
+  function watchedTrafficProductKey(row){
+    if(!row) return '';
+    if(row.productId) return `pid:${row.productId}`;
+    return `pname:${String(row.product || '').toLowerCase()}`;
+  }
+
+  function uniqueWatchedTrafficProducts(rows){
+    const unique = new Map();
+    (rows || []).forEach(row => {
+      const key = watchedTrafficProductKey(row);
+      if(!key) return;
+      if(!unique.has(key)) unique.set(key, row);
+    });
+    return Array.from(unique.values());
+  }
+
+  function diffWatchedTrafficRows(baseRows, currentRows){
+    const baseMap = new Map(uniqueWatchedTrafficProducts(baseRows).map(row => [watchedTrafficProductKey(row), row]));
+    const currentMap = new Map(uniqueWatchedTrafficProducts(currentRows).map(row => [watchedTrafficProductKey(row), row]));
+    const added = [];
+    const removed = [];
+    currentMap.forEach((row, key) => { if(!baseMap.has(key)) added.push(row); });
+    baseMap.forEach((row, key) => { if(!currentMap.has(key)) removed.push(row); });
+    const sorter = (a,b) => {
+      const byProduct = (a.product || '').localeCompare(b.product || '', undefined, { sensitivity: 'base' });
+      if(byProduct !== 0) return byProduct;
+      return (a.productId || '').localeCompare(b.productId || '', undefined, { sensitivity: 'base' });
+    };
+    return {
+      added: added.sort(sorter),
+      removed: removed.sort(sorter)
+    };
+  }
+
+  function updateWatchedNodeTrafficState(node, trafficByLinkIdInput){
+    if(!node || !node.watchTraffic) return;
+    if(!Array.isArray(node.watchSnapshotRows)) return;
+    const currentRows = collectIncomingTrafficRowsForNode(node.id, trafficByLinkIdInput);
+    const diff = diffWatchedTrafficRows(node.watchSnapshotRows, currentRows);
+    const hasChange = diff.added.length > 0 || diff.removed.length > 0;
+    node.watchHasTrafficChange = hasChange;
+    node.watchTrafficDiff = hasChange ? diff : null;
+  }
+
+  function snapshotWatchedNode(nodeId, opts = {}){
+    const node = nodesById.get(nodeId);
+    if(!node || !node.watchTraffic) return;
+    const trafficByLinkId = opts.trafficByLinkId || buildReachableLinkProductMap();
+    node.watchSnapshotRows = collectIncomingTrafficRowsForNode(nodeId, trafficByLinkId);
+    node.watchSnapshotTakenAt = Date.now();
+    node.watchHasTrafficChange = false;
+    node.watchTrafficDiff = null;
+    if(opts.statusMessage){
+      statusBar.textContent = `Watch snapshot captured for ${nodeLabelFor(nodeId)} (${node.watchSnapshotRows.length} upstream row(s)).`;
+    }
+  }
+
+  function maybeCaptureWatchSnapshotOnSelection(){
+    const selectedNodeId = (selected && selected.type === 'node') ? selected.id : null;
+    if(selectedNodeId === lastWatchSnapshotSelectionNodeId) return;
+    lastWatchSnapshotSelectionNodeId = selectedNodeId;
+    if(!selectedNodeId) return;
+    const node = nodesById.get(selectedNodeId);
+    if(!node || !node.watchTraffic) return;
+    // Only capture snapshot if we haven't captured one yet (empty baseline)
+    if(!Array.isArray(node.watchSnapshotRows) || node.watchSnapshotRows.length === 0) {
+      snapshotWatchedNode(selectedNodeId, { statusMessage: true });
+    }
+  }
+
+  function formatWatchedTrafficRow(row){
+    if(!row) return '';
+    return row.product || row.productId || '';
+  }
+
+  function buildWatchedTrafficChangeReport(nodeId){
+    const node = nodesById.get(nodeId);
+    if(!node) return 'Node not found.';
+    if(!node.watchTraffic) return 'This node is not marked for traffic watching.';
+    const baseline = Array.isArray(node.watchSnapshotRows) ? node.watchSnapshotRows : [];
+    const current = collectIncomingTrafficRowsForNode(nodeId);
+    const currentProducts = uniqueWatchedTrafficProducts(current);
+    const diff = diffWatchedTrafficRows(baseline, current);
+    const lines = [];
+    lines.push(`Watched traffic report for ${nodeLabelFor(nodeId)} (${nodeId})`);
+    if(node.watchSnapshotTakenAt){
+      lines.push(`Compared with snapshot from ${new Date(node.watchSnapshotTakenAt).toLocaleString()}`);
+    } else {
+      lines.push('No baseline snapshot timestamp available.');
+    }
+    lines.push('');
+
+    lines.push('Current traffic passing through:');
+    if(currentProducts.length > 0){
+      currentProducts.forEach(row => lines.push(` * ${formatWatchedTrafficRow(row)}`));
+    } else {
+      lines.push(' * None');
+    }
+    lines.push('');
+
+    lines.push('Added traffic:');
+    if(diff.added.length > 0){
+      diff.added.forEach(row => lines.push(` + ${formatWatchedTrafficRow(row)}`));
+    } else {
+      lines.push(' + None');
+    }
+    lines.push('');
+
+    lines.push('Lost traffic:');
+    if(diff.removed.length > 0){
+      diff.removed.forEach(row => lines.push(` - ${formatWatchedTrafficRow(row)}`));
+    } else {
+      lines.push(' - None');
+    }
+
+    return lines.join('\n');
+  }
+
+  const trafficPointState = {
+    nodeId: null,
+    rows: [],
+    opener: null
+  };
+
+  function buildTrafficRowSearchText(row){
+    return [
+      row.product,
+      row.source,
+      row.sourceId,
+      row.incomingLink,
+      row.incomingLinkId,
+      row.target,
+      row.targetId,
+      row.outgoingLink,
+      row.outgoingLinkId,
+      row.productType,
+      row.multiplexed,
+      row.muxInputs,
+      row.allowedInputs
+    ].join(' ').toLowerCase();
+  }
+
+  function getFilteredTrafficRows(){
+    const filterText = String((trafficPointSearch && trafficPointSearch.value) || '').trim().toLowerCase();
+    if(!filterText) return trafficPointState.rows.slice();
+    return trafficPointState.rows.filter(row => buildTrafficRowSearchText(row).indexOf(filterText) !== -1);
+  }
+
+  function createTrafficCell(text, opts = {}){
+    const td = document.createElement('td');
+    td.textContent = text || '';
+    if(opts && opts.bold){
+      td.style.fontWeight = '700';
+    }
+    return td;
+  }
+
+  function renderTrafficPointRows(){
+    if(!trafficPointBody || !trafficPointSummary) return;
+
+    const filteredRows = getFilteredTrafficRows();
+    trafficPointBody.innerHTML = '';
+
+    if(filteredRows.length === 0){
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 9;
+      td.textContent = 'No matching traffic rows.';
+      tr.appendChild(td);
+      trafficPointBody.appendChild(tr);
+    } else {
+      filteredRows.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.appendChild(createTrafficCell(row.product));
+        tr.appendChild(createTrafficCell(row.source));
+        tr.appendChild(createTrafficCell(row.incomingLink));
+        tr.appendChild(createTrafficCell(row.target));
+        tr.appendChild(createTrafficCell(row.outgoingLink));
+        tr.appendChild(createTrafficCell(row.productType));
+        tr.appendChild(createTrafficCell(row.multiplexed));
+        tr.appendChild(createTrafficCell(row.muxInputs));
+        tr.appendChild(createTrafficCell(row.allowedInputs));
+        trafficPointBody.appendChild(tr);
+      });
+    }
+
+    const uniqueProducts = new Set(filteredRows.map(r => `${r.productId}`));
+    const rowsWithIncoming = filteredRows.filter(r => !!r.incomingLinkId).length;
+    const rowsWithOutgoing = filteredRows.filter(r => !!r.outgoingLinkId).length;
+    trafficPointSummary.textContent = `${filteredRows.length} row(s) shown, ${uniqueProducts.size} unique product(s), rows with incoming link: ${rowsWithIncoming}, rows with outgoing link: ${rowsWithOutgoing}.`;
+  }
+
+  function openTrafficPointModal(nodeId, opener){
+    if(!trafficPointModal) return;
+
+    trafficPointState.nodeId = nodeId;
+    trafficPointState.rows = collectTrafficRowsForNode(nodeId);
+    trafficPointState.opener = opener || null;
+
+    if(trafficPointTitle) trafficPointTitle.textContent = `Traffic at this point: ${nodeLabelFor(nodeId)}`;
+    if(trafficPointSearch) trafficPointSearch.value = '';
+    renderTrafficPointRows();
+
+    trafficPointModal.style.display = 'block';
+    trafficPointModal.setAttribute('aria-hidden', 'false');
+    trafficPointModal.setAttribute('aria-modal', 'true');
+    trapFocus(trafficPointModal, trafficPointSearch || trafficPointClose || trafficPointModal);
+  }
+
+  function closeTrafficPointModal(){
+    if(!trafficPointModal) return;
+    trafficPointModal.style.display = 'none';
+    trafficPointModal.setAttribute('aria-hidden', 'true');
+    trafficPointModal.removeAttribute('aria-modal');
+    try { releaseFocusTrap(trafficPointModal); } catch(e){}
+    const opener = trafficPointState.opener;
+    if(opener && typeof opener.focus === 'function'){
+      try { opener.focus(); } catch(e){}
+    }
+    trafficPointState.opener = null;
+  }
+
+  function buildTrafficPointClipboardText(rows){
+    const headers = ['Product','Source','Incoming Link','Target','Outgoing Link','Product Type','Multiplexed','Mux Inputs','Allowed Inputs'];
+    const lines = [headers.join('\t')];
+    rows.forEach(row => {
+      lines.push([
+        row.product,
+        row.source,
+        row.incomingLink,
+        row.target,
+        row.outgoingLink,
+        row.productType,
+        row.multiplexed,
+        row.muxInputs,
+        row.allowedInputs
+      ].join('\t'));
+    });
     return lines.join('\n');
   }
 
@@ -3469,6 +4157,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function render(){
     applyTransform();
     updateStatus();
+
+    const watchedNodes = nodes.filter(n => !!(n && n.watchTraffic));
+    if(watchedNodes.length > 0){
+      const watchTrafficByLinkId = buildReachableLinkProductMap();
+      watchedNodes.forEach(n => updateWatchedNodeTrafficState(n, watchTrafficByLinkId));
+    }
 
     // Boundary summary mode:
     // - nested boundaries collapse progressively from inner-most to outer-most
@@ -3735,6 +4429,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       } catch(e){
       }
 
+      const hasAllowedInputFilter = Array.isArray(l.allowedMuxInputs) && l.allowedMuxInputs.length > 0;
       const strokeColor = (l.color && l.color.trim()) ? l.color : '#475569';
       pathEl.setAttribute('stroke', strokeColor);
       pathEl.style.stroke = strokeColor;
@@ -3744,8 +4439,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       const base = (typeof l.strokeWidth === 'number' && isFinite(l.strokeWidth)) ? l.strokeWidth : 2;
       const sw = (selected && selected.type==='link' && selected.id===l.id) ? (base + 1) : base;
-      pathEl.setAttribute('stroke-width', sw);
-      pathEl.style.strokeWidth = sw;
+      const effectiveStrokeWidth = hasAllowedInputFilter ? Math.max(sw + 0.5, 2.5) : sw;
+      pathEl.setAttribute('stroke-width', effectiveStrokeWidth);
+      pathEl.style.strokeWidth = effectiveStrokeWidth;
 
       pathEl.classList.toggle('selected', selected && selected.type==='link' && selected.id===l.id);
       if(!pathEl.getAttribute('marker-end')) pathEl.setAttribute('marker-end','url(#arrow)');
@@ -3773,10 +4469,19 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
       textEl.textContent = displayLabel;
 
-      if(l.multiplexed){
+      if(hasAllowedInputFilter){
+        // Keep filtered links visually obvious at far zoom levels.
+        pathEl.setAttribute('stroke-dasharray', '10 6');
+        pathEl.setAttribute('vector-effect', 'non-scaling-stroke');
+        pathEl.style.filter = 'none';
+      } else if(l.multiplexed){
         pathEl.setAttribute('stroke-dasharray', '6 4');
+        pathEl.removeAttribute('vector-effect');
+        pathEl.style.filter = 'none';
       } else {
         pathEl.removeAttribute('stroke-dasharray');
+        pathEl.removeAttribute('vector-effect');
+        pathEl.style.filter = 'none';
       }
 
       // Render waypoint handles for orthogonal links that are selected
@@ -4014,6 +4719,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
         const badge = document.createElementNS(svgNS,'circle'); badge.classList.add('badge');
         const modeText = document.createElementNS(svgNS,'text'); modeText.setAttribute('font-size',11);
         modeText.classList.add('mode-text');
+        const watchIcon = document.createElementNS(svgNS,'text'); watchIcon.setAttribute('font-size',11);
+        watchIcon.classList.add('watch-icon');
+        watchIcon.setAttribute('font-weight', 'bold');
+        watchIcon.textContent = 'W';
         const ports = document.createElementNS(svgNS,'g'); ports.classList.add('ports');
         const handles = document.createElementNS(svgNS,'g'); handles.classList.add('handles');
 
@@ -4026,6 +4735,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         nodeGroup.appendChild(urlAnchor);
         nodeGroup.appendChild(badge);
         nodeGroup.appendChild(modeText);
+        nodeGroup.appendChild(watchIcon);
         nodeGroup.appendChild(ports);
         nodeGroup.appendChild(handles);
         nodeGroup.appendChild(commentText);
@@ -4102,6 +4812,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
       if(selectedNodes.has(n.id)) cls += ' multi-selected';
       if(selected && selected.type==='node' && selected.id===n.id) cls += ' selected';
+      if(n.watchTraffic && n.watchHasTrafficChange) cls += ' watch-changed';
       if(n.border === false || n.type === 'arrow') cls += ' no-border';
       nodeGroup.setAttribute('class', cls);
 
@@ -4328,6 +5039,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
         }
       }
 
+      const watchIcon = nodeGroup.querySelector('text.watch-icon');
+      if(watchIcon){
+        if(n.watchTraffic){
+          watchIcon.style.display = '';
+          watchIcon.setAttribute('x', w - 50);
+          watchIcon.setAttribute('y', h - 8);
+          watchIcon.setAttribute('fill', '#0f1724');
+          watchIcon.setAttribute('text-anchor', 'middle');
+          watchIcon.setAttribute('title', 'Watching upstream traffic');
+        } else {
+          watchIcon.style.display = 'none';
+        }
+      }
+
       const portsGroup = nodeGroup.querySelector('g.ports');
       if(portsGroup){
         // Determine semantic zoom level to decide whether to show ports
@@ -4340,7 +5065,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         while(portsGroup.firstChild) portsGroup.removeChild(portsGroup.firstChild);
         
         // Skip rendering ports if at semantic-zoom level 2 (when dynamic zoom enabled)
-        if (semLevel !== 2 && (n.type === 'multiplexer' || n.type === 'demultiplexer' || n.type === 'converter' || n.type === 'autoConverter')) {
+        if (semLevel !== 2 && (n.type === 'multiplexer' || n.type === 'demultiplexer' || n.type === 'converter' || n.type === 'autoConverter' || n.type === 'productSplitter')) {
           if(n.type === 'multiplexer'){
             const inputs = links.filter(l => l.target === n.id).map(l => l.source);
             const count = Math.max(1, inputs.length || 2);
@@ -4396,6 +5121,29 @@ document.addEventListener('DOMContentLoaded', ()=> {
             sq.setAttribute('stroke', n.type === 'autoConverter' ? '#4c1d95' : '#7c2d12');
             sq.setAttribute('stroke-width', 1);
             portsGroup.appendChild(sq);
+          } else if(n.type === 'productSplitter'){
+            // Fan-out badge: a Y-shaped split indicator on the right edge
+            const cx = w + 6;
+            const cy = Math.round(h/2);
+            // dot at center
+            const dot = document.createElementNS(svgNS, 'circle');
+            dot.setAttribute('cx', cx);
+            dot.setAttribute('cy', cy);
+            dot.setAttribute('r', 5);
+            dot.setAttribute('fill', '#10b981');
+            dot.setAttribute('stroke', '#064e3b');
+            dot.setAttribute('stroke-width', 1);
+            portsGroup.appendChild(dot);
+            // small indicator label
+            const txt = document.createElementNS(svgNS, 'text');
+            txt.setAttribute('x', cx);
+            txt.setAttribute('y', cy - 8);
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('font-size', '9');
+            txt.setAttribute('fill', '#064e3b');
+            txt.setAttribute('pointer-events', 'none');
+            txt.textContent = '⇉';
+            portsGroup.appendChild(txt);
           }
         }
       }
@@ -4512,11 +5260,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(modeRow) modeRow.style.display = 'flex';
     if(muxConfig) muxConfig.style.display = 'none';
     if(converterConfig) converterConfig.style.display = 'none';
+    if(splitterConfig) splitterConfig.style.display = 'none';
     if(converterMappingsRow) converterMappingsRow.style.display = 'none';
     if(converterTargetRow) converterTargetRow.style.display = 'none';
     if(converterRulesRow) converterRulesRow.style.display = 'none';
     if(converterToProductInput) converterToProductInput.value = '';
     if(converterRulesInput) converterRulesInput.value = '';
+    if(splitterOutputsInput) splitterOutputsInput.value = '';
+    if(splitterPrefixInputCheckbox) splitterPrefixInputCheckbox.checked = false;
+    if(splitterForwardNodeNameCheckbox) splitterForwardNodeNameCheckbox.checked = true;
     if(directionRow) directionRow.style.display = 'none';
     // boundary vertical position default hidden
     if(labelVPosRow) labelVPosRow.style.display = 'none';
@@ -4524,6 +5276,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     // Hide picker when inspector changes
     closeInputPicker();
+    maybeCaptureWatchSnapshotOnSelection();
 
     if(selectedNodes.size > 1){
       if(muxConfigModal && muxConfigModal.style.display === 'block') closeMuxConfigModal();
@@ -4657,6 +5410,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(converterBlockRow) converterBlockRow.style.display = 'none';
       }
 
+      if(n.type === 'productSplitter'){
+        if(splitterConfig) splitterConfig.style.display = 'block';
+        if(splitterOutputsInput) splitterOutputsInput.value = Array.isArray(n.splitterOutputs) ? n.splitterOutputs.join('\n') : '';
+        if(splitterPrefixInputCheckbox) splitterPrefixInputCheckbox.checked = !!n.splitterPrefixInputName;
+        if(splitterForwardNodeNameCheckbox) splitterForwardNodeNameCheckbox.checked = n.splitterForwardNodeName !== false;
+      } else {
+        if(splitterConfig) splitterConfig.style.display = 'none';
+      }
+
       linkInspectorEl.style.display = 'none';
       linkInspectorEl.setAttribute('aria-hidden', 'true');
       nodeInspectorEl.style.display = 'block';
@@ -4749,6 +5511,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(normalizedType === 'autoConverter' && typeof n.converterBlock !== 'boolean') n.converterBlock = false;
         if(normalizedType === 'autoConverter' && typeof n.converterToProductType !== 'string') n.converterToProductType = '';
         if(normalizedType === 'autoConverter' && !Array.isArray(n.autoConverterRules)) n.autoConverterRules = [];
+        if(normalizedType === 'productSplitter' && !Array.isArray(n.splitterOutputs)) n.splitterOutputs = [];
+        if(normalizedType === 'productSplitter' && typeof n.splitterPrefixInputName !== 'boolean') n.splitterPrefixInputName = false;
+        if(normalizedType === 'productSplitter' && typeof n.splitterForwardNodeName !== 'boolean') n.splitterForwardNodeName = true;
       });
       scheduleRender();
       updateInspector();
@@ -4766,6 +5531,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(normalizedType === 'autoConverter' && typeof n.converterBlock !== 'boolean') n.converterBlock = false;
       if(normalizedType === 'autoConverter' && typeof n.converterToProductType !== 'string') n.converterToProductType = '';
       if(normalizedType === 'autoConverter' && !Array.isArray(n.autoConverterRules)) n.autoConverterRules = [];
+      if(normalizedType === 'productSplitter' && !Array.isArray(n.splitterOutputs)) n.splitterOutputs = [];
+      if(normalizedType === 'productSplitter' && typeof n.splitterPrefixInputName !== 'boolean') n.splitterPrefixInputName = false;
+      if(normalizedType === 'productSplitter' && typeof n.splitterForwardNodeName !== 'boolean') n.splitterForwardNodeName = true;
       if(normalizedType === 'arrow'){
         n.border = false;
         n.shape = 'arrow';
@@ -5016,6 +5784,42 @@ document.addEventListener('DOMContentLoaded', ()=> {
     });
   }
 
+  if(splitterOutputsInput){
+    splitterOutputsInput.addEventListener('input', (e) => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || n.type !== 'productSplitter') return;
+        pushHistory();
+        n.splitterOutputs = e.target.value.split('\n').map(s => s.trim()).filter(Boolean);
+        scheduleRender();
+      }
+    });
+  }
+
+  if(splitterPrefixInputCheckbox){
+    splitterPrefixInputCheckbox.addEventListener('change', (e) => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || n.type !== 'productSplitter') return;
+        pushHistory();
+        n.splitterPrefixInputName = !!e.target.checked;
+        scheduleRender();
+      }
+    });
+  }
+
+  if(splitterForwardNodeNameCheckbox){
+    splitterForwardNodeNameCheckbox.addEventListener('change', (e) => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || n.type !== 'productSplitter') return;
+        pushHistory();
+        n.splitterForwardNodeName = !!e.target.checked;
+        scheduleRender();
+      }
+    });
+  }
+
   // Font controls (patched)
   function applyFontColorToSelection(col){
     if(!col) return;
@@ -5249,6 +6053,48 @@ document.addEventListener('DOMContentLoaded', ()=> {
   document.getElementById('filterStatus').addEventListener('change', e=>{ currentFilterStatus = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
   document.getElementById('filterMode').addEventListener('change', e=>{ currentFilterMode = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
   document.getElementById('clearFilters').addEventListener('click', ()=>{ currentFilterStatus='any'; currentFilterMode='any'; document.getElementById('filterStatus').value='any'; document.getElementById('filterMode').value='any'; updateTopActionStateDisplay(); scheduleRender(); });
+  const enableAllWatchingBtn = document.getElementById('enableAllWatching');
+  if(enableAllWatchingBtn){
+    enableAllWatchingBtn.addEventListener('click', ()=>{
+      const trafficByLinkId = buildReachableLinkProductMap();
+      let enabledCount = 0;
+      nodes.forEach(node => {
+        if(!node || node.watchTraffic) return;
+        node.watchTraffic = true;
+        node.watchHasTrafficChange = false;
+        node.watchTrafficDiff = null;
+        snapshotWatchedNode(node.id, { trafficByLinkId });
+        enabledCount += 1;
+      });
+      statusBar.textContent = enabledCount > 0
+        ? `Watching enabled for ${enabledCount} node(s).`
+        : (nodes.length > 0 ? 'All nodes are already being watched.' : 'No nodes available to watch.');
+      updateTopActionStateDisplay();
+      updateInspector();
+      scheduleRender();
+    });
+  }
+  const disableAllWatchingBtn = document.getElementById('disableAllWatching');
+  if(disableAllWatchingBtn){
+    disableAllWatchingBtn.addEventListener('click', ()=>{
+      let clearedCount = 0;
+      nodes.forEach(node => {
+        if(!node || !node.watchTraffic) return;
+        node.watchTraffic = false;
+        node.watchHasTrafficChange = false;
+        node.watchTrafficDiff = null;
+        node.watchSnapshotRows = [];
+        node.watchSnapshotTakenAt = null;
+        clearedCount += 1;
+      });
+      statusBar.textContent = clearedCount > 0
+        ? `Stopped watching ${clearedCount} node(s).`
+        : 'No watched nodes to turn off.';
+      updateTopActionStateDisplay();
+      updateInspector();
+      scheduleRender();
+    });
+  }
 
   // Z-order actions
   document.getElementById('bringForward').addEventListener('click', ()=> {
@@ -5353,6 +6199,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
       converterToProductType: (typeof n.converterToProductType === 'string') ? n.converterToProductType : undefined,
       autoConverterRules: Array.isArray(n.autoConverterRules) ? n.autoConverterRules.map(r => ({ input: r.input, mode: r.mode, to: r.to, targets: Array.isArray(r.targets) ? r.targets.slice() : [] })) : undefined,
       converterBlock: typeof n.converterBlock === 'boolean' ? n.converterBlock : undefined,
+      splitterOutputs: Array.isArray(n.splitterOutputs) ? n.splitterOutputs.slice() : undefined,
+      splitterPrefixInputName: typeof n.splitterPrefixInputName === 'boolean' ? n.splitterPrefixInputName : undefined,
+      splitterForwardNodeName: typeof n.splitterForwardNodeName === 'boolean' ? n.splitterForwardNodeName : undefined,
       direction: typeof n.direction === 'number' ? n.direction : undefined
     }));
     const idToIndex = {};
@@ -5418,6 +6267,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
         newNode.autoConverterRules = bn.autoConverterRules.map(r => ({ input: r.input, mode: r.mode, to: r.to, targets: Array.isArray(r.targets) ? r.targets.slice() : [] }));
       }
       if(typeof bn.converterBlock === 'boolean') newNode.converterBlock = bn.converterBlock;
+      if(Array.isArray(bn.splitterOutputs)) newNode.splitterOutputs = bn.splitterOutputs.slice();
+      if(typeof bn.splitterPrefixInputName === 'boolean') newNode.splitterPrefixInputName = bn.splitterPrefixInputName;
+      if(typeof bn.splitterForwardNodeName === 'boolean') newNode.splitterForwardNodeName = bn.splitterForwardNodeName;
       if(typeof bn.direction === 'number') newNode.direction = bn.direction;
       nodes.push(newNode);
       nodesById.set(newId, newNode);
@@ -5606,6 +6458,15 @@ if (fileInput) {
                 : []
             }));
         }
+        if (Array.isArray(r.splitterOutputs)){
+          nodeObj.splitterOutputs = r.splitterOutputs.map(v => String(v||'').trim()).filter(Boolean);
+        } else if(type === 'productSplitter'){
+          nodeObj.splitterOutputs = [];
+        }
+        if (typeof r.splitterPrefixInputName === 'boolean') nodeObj.splitterPrefixInputName = r.splitterPrefixInputName;
+        else if(type === 'productSplitter') nodeObj.splitterPrefixInputName = false;
+        if (typeof r.splitterForwardNodeName === 'boolean') nodeObj.splitterForwardNodeName = r.splitterForwardNodeName;
+        else if(type === 'productSplitter') nodeObj.splitterForwardNodeName = true;
         if (typeof r.direction === 'number' && isFinite(r.direction)) nodeObj.direction = r.direction % 360;
         sanitizedNodes.push(nodeObj);
         if (origId) originalToSanitized[origId] = chosen;
@@ -5998,6 +6859,23 @@ if (fileInput) {
     if(connectMode){ selectedNodes.clear(); selected = null; updateInspector(); scheduleRender(); }
   });
 
+  // Connection style toggle (curved / orthogonal default for new links)
+  const routeCurvedBtn = document.getElementById('routeCurvedBtn');
+  const routeOrthogonalBtn = document.getElementById('routeOrthogonalBtn');
+  function setDefaultLinkRouting(style){
+    defaultLinkRouting = style;
+    if(routeCurvedBtn){
+      routeCurvedBtn.classList.toggle('primary', style === 'curved');
+      routeCurvedBtn.setAttribute('aria-pressed', String(style === 'curved'));
+    }
+    if(routeOrthogonalBtn){
+      routeOrthogonalBtn.classList.toggle('primary', style === 'orthogonal');
+      routeOrthogonalBtn.setAttribute('aria-pressed', String(style === 'orthogonal'));
+    }
+  }
+  if(routeCurvedBtn) routeCurvedBtn.addEventListener('click', ()=> setDefaultLinkRouting('curved'));
+  if(routeOrthogonalBtn) routeOrthogonalBtn.addEventListener('click', ()=> setDefaultLinkRouting('orthogonal'));
+
   if(deleteBtn) deleteBtn.addEventListener('click', (e)=>{
     e.preventDefault();
     deleteSelected();
@@ -6049,6 +6927,8 @@ if (fileInput) {
     if(!topActionStateDisplay) return;
     const chips = [];
     if(flowEnabled) chips.push('Animation');
+    const watchedCount = nodes.reduce((count, n) => count + ((n && n.watchTraffic) ? 1 : 0), 0);
+    if(watchedCount > 0) chips.push('Watching');
     let boundaryActive = false;
     try {
       boundaryActive = dynamicZoomEnabled && getBoundaryCollapsedState().collapsedBoundaryIds.size > 0;
@@ -6685,6 +7565,9 @@ if (fileInput) {
       nodeContextMenu.currentTargetType = null;
       nodeContextMenu.currentTargetId = null;
       nodeContextMenu.currentTargetUrl = '';
+      nodeContextMenu.currentTargetHasTrafficAction = false;
+      nodeContextMenu.currentTargetIsWatchedNode = false;
+      nodeContextMenu.currentTargetHasWatchChanges = false;
     }
 
     function getContextUrl(targetType, targetId){
@@ -6705,6 +7588,30 @@ if (fileInput) {
 
     function configureContextMenu(targetType, targetId){
       const url = getContextUrl(targetType, targetId);
+      // Show traffic action for any node (if rendering creates it, we can inspect it)
+      const hasTrafficAction = targetType === 'node' && !!targetId;
+      const node = hasTrafficAction ? nodesById.get(targetId) : null;
+      const isWatchedNode = !!(node && node.watchTraffic);
+      const hasWatchChanges = !!(node && node.watchTraffic && node.watchHasTrafficChange);
+
+      if(ctxShowTrafficAtPoint){
+        ctxShowTrafficAtPoint.style.display = hasTrafficAction ? 'block' : 'none';
+        ctxShowTrafficAtPoint.disabled = !hasTrafficAction;
+      }
+
+      if(ctxToggleNodeWatch){
+        ctxToggleNodeWatch.style.display = hasTrafficAction ? 'block' : 'none';
+        ctxToggleNodeWatch.disabled = !hasTrafficAction;
+        ctxToggleNodeWatch.textContent = isWatchedNode ? 'Stop watching upstream traffic' : 'Watch upstream traffic';
+      }
+
+      if(ctxViewWatchChanges){
+        ctxViewWatchChanges.style.display = hasTrafficAction ? 'block' : 'none';
+        ctxViewWatchChanges.disabled = !isWatchedNode;
+        ctxViewWatchChanges.textContent = hasWatchChanges
+          ? 'View watched traffic changes'
+          : 'View watched traffic changes (none)';
+      }
 
       ctxGoToUrl.style.display = url ? 'block' : 'none';
       ctxGoToUrl.disabled = !url;
@@ -6712,19 +7619,32 @@ if (fileInput) {
       nodeContextMenu.currentTargetType = targetType;
       nodeContextMenu.currentTargetId = targetId;
       nodeContextMenu.currentTargetUrl = url;
+      nodeContextMenu.currentTargetHasTrafficAction = hasTrafficAction;
+      nodeContextMenu.currentTargetIsWatchedNode = isWatchedNode;
+      nodeContextMenu.currentTargetHasWatchChanges = hasWatchChanges;
 
-      return !!url;
+      return !!(hasTrafficAction || url);
     }
 
     // Show context menu at client coordinates
     function showContextMenuForTarget(targetType, targetId, clientX, clientY){
       if(!configureContextMenu(targetType, targetId)) return false;
-      nodeContextMenu.style.left = (clientX + 6) + 'px';
-      nodeContextMenu.style.top = (clientY + 6) + 'px';
       nodeContextMenu.style.display = 'block';
       nodeContextMenu.setAttribute('aria-hidden', 'false');
+      const margin = 8;
+      const rect = nodeContextMenu.getBoundingClientRect();
+      const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+      const left = Math.min(Math.max(clientX + 6, margin), maxLeft);
+      const top = Math.min(Math.max(clientY + 6, margin), maxTop);
+      nodeContextMenu.style.left = left + 'px';
+      nodeContextMenu.style.top = top + 'px';
       // focus first actionable item
-      setTimeout(()=> { ctxGoToUrl.focus(); }, 0);
+      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxGoToUrl]
+        .find(btn => !!(btn && btn.style.display !== 'none' && !btn.disabled));
+      if(firstButton){
+        setTimeout(()=> { firstButton.focus(); }, 0);
+      }
       return true;
     }
 
@@ -6748,15 +7668,15 @@ if (fileInput) {
       }
     });
 
-    // pointer contextmenu (right-click)
+    // pointer contextmenu (right-click) - use capture phase to intercept browser's default behavior
     nodesG.addEventListener('contextmenu', (ev)=>{
       const g = ev.target.closest && ev.target.closest('g[data-id]');
       if(!g) return;
+      ev.preventDefault();
       const id = g.dataset.id;
       const shown = showContextMenuForTarget('node', id, ev.clientX, ev.clientY);
       if(!shown) return;
-      ev.preventDefault();
-    });
+    }, true);
 
     // keyboard context menu for links
     linksG.addEventListener('keydown', (ev)=>{
@@ -6770,15 +7690,69 @@ if (fileInput) {
       }
     });
 
-    // pointer contextmenu for links
+    // pointer contextmenu for links - use capture phase to intercept browser's default behavior
     linksG.addEventListener('contextmenu', (ev)=>{
       const g = ev.target.closest && ev.target.closest('g[data-id]');
       if(!g) return;
+      ev.preventDefault();
       const id = g.dataset.id;
       const shown = showContextMenuForTarget('link', id, ev.clientX, ev.clientY);
       if(!shown) return;
-      ev.preventDefault();
-    });
+    }, true);
+
+    if(ctxShowTrafficAtPoint){
+      ctxShowTrafficAtPoint.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        const opener = ctxShowTrafficAtPoint;
+        hideContextMenu();
+        if(targetType !== 'node' || !targetId) return;
+        openTrafficPointModal(targetId, opener);
+      });
+    }
+
+    if(ctxToggleNodeWatch){
+      ctxToggleNodeWatch.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        hideContextMenu();
+        if(targetType !== 'node' || !targetId) return;
+        const node = nodesById.get(targetId);
+        if(!node) return;
+        node.watchTraffic = !node.watchTraffic;
+        if(node.watchTraffic){
+          node.watchHasTrafficChange = false;
+          node.watchTrafficDiff = null;
+          snapshotWatchedNode(targetId, { statusMessage: true });
+        } else {
+          node.watchHasTrafficChange = false;
+          node.watchTrafficDiff = null;
+          node.watchSnapshotRows = [];
+          node.watchSnapshotTakenAt = null;
+          statusBar.textContent = `Stopped watching ${nodeLabelFor(targetId)}.`;
+        }
+        updateTopActionStateDisplay();
+        scheduleRender();
+        updateInspector();
+      });
+    }
+
+
+    if(ctxViewWatchChanges){
+      ctxViewWatchChanges.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        const opener = ctxViewWatchChanges;
+        hideContextMenu();
+        if(targetType !== 'node' || !targetId) return;
+        const report = buildWatchedTrafficChangeReport(targetId);
+        reportTitle.textContent = `Watched traffic changes: ${nodeLabelFor(targetId)}`;
+        reportContent.textContent = report;
+        reportModal.style.display = 'block';
+        reportModal.setAttribute('aria-hidden','false');
+        trapFocus(reportModal, reportClose || opener || reportModal);
+      });
+    }
 
     ctxGoToUrl.addEventListener('click', ()=>{
       const url = nodeContextMenu.currentTargetUrl || '';
@@ -6799,6 +7773,38 @@ if (fileInput) {
       reportModal.setAttribute('aria-hidden','true');
       try { releaseFocusTrap(reportModal); } catch(e){}
     });
+    if(trafficPointClose){
+      trafficPointClose.addEventListener('click', ()=>{
+        closeTrafficPointModal();
+      });
+    }
+    if(trafficPointSearch){
+      trafficPointSearch.addEventListener('input', ()=>{
+        renderTrafficPointRows();
+      });
+    }
+    if(trafficPointCopy){
+      trafficPointCopy.addEventListener('click', async ()=>{
+        try {
+          const rows = getFilteredTrafficRows();
+          const txt = buildTrafficPointClipboardText(rows);
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            await navigator.clipboard.writeText(txt);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          statusBar.textContent = 'Traffic table copied to clipboard';
+        } catch(err) {
+          console.error('Copy traffic table failed', err);
+          statusBar.textContent = 'Copy traffic table failed';
+        }
+      });
+    }
     if(boundaryNodesClose){
       boundaryNodesClose.addEventListener('click', ()=>{
         closeBoundaryNodesModal();
@@ -6832,6 +7838,9 @@ if (fileInput) {
           reportModal.style.display = 'none';
           reportModal.setAttribute('aria-hidden','true');
           try { releaseFocusTrap(reportModal); } catch(e){}
+        }
+        if(trafficPointModal && trafficPointModal.style.display === 'block'){
+          closeTrafficPointModal();
         }
         if(muxConfigModal && muxConfigModal.style.display === 'block'){
           closeMuxConfigModal();
@@ -6899,6 +7908,8 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   // converter mappings and blocking behavior can be stored on converter nodes
   if(type === 'converter'){ n.converterMappings = []; n.converterBlock = true; }
   if(type === 'autoConverter'){ n.converterToProductType = ''; n.autoConverterRules = []; n.converterBlock = false; }
+  // productSplitter: product source + multi-output split
+  if(type === 'productSplitter'){ n.splitterOutputs = []; n.splitterPrefixInputName = false; n.splitterForwardNodeName = true; }
   // arrow nodes: default visual shape and no border, no status/mode indicators
   if(type === 'arrow'){ n.shape = 'arrow'; n.w = w || 100; n.h = h || 36; n.border = false; n.direction = 0; }
   // boundary nodes: border-only rectangles with no fill
@@ -6918,7 +7929,73 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   mainPanel.addEventListener('scroll', ()=> { tooltip.style.display = 'none'; hoveredNodeId = null; });
 
   updateInspector();
+
+  // Splash screen
+  const splash = document.getElementById('splashScreen');
+  const splashClose = document.getElementById('splashClose');
+  const splashDontShow = document.getElementById('splashDontShow');
+  if(splash){
+    try {
+      if(localStorage.getItem('topo_skip_splash') === '1'){
+        splash.style.display = 'none';
+      } else {
+        splash.style.display = 'flex';
+        if(splashClose) splashClose.focus();
+      }
+    } catch(e){
+      splash.style.display = 'flex';
+    }
+    function closeSplash(){
+      splash.style.opacity = '0';
+      setTimeout(()=>{ splash.style.display = 'none'; }, 260);
+      try {
+        if(splashDontShow && splashDontShow.checked) localStorage.setItem('topo_skip_splash','1');
+      } catch(e){}
+    }
+    if(splashClose) splashClose.addEventListener('click', closeSplash);
+    splash.addEventListener('click', (e)=>{ if(e.target === splash) closeSplash(); });
+    splash.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeSplash(); });
+  }
+
 }); // DOMContentLoaded end
 </script>
+
+<!-- Splash / welcome screen -->
+<div id="splashScreen" role="dialog" aria-modal="true" aria-label="Welcome to Thunder Star" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(2,6,23,0.82);backdrop-filter:blur(4px);align-items:center;justify-content:center;transition:opacity 0.25s;">
+  <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:36px 40px;max-width:560px;width:calc(100% - 40px);box-shadow:0 24px 60px rgba(0,0,0,0.7);color:#e6eef6;font-family:inherit;position:relative;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div style="font-size:36px;line-height:1;">&#9889;</div>
+      <div>
+        <h2 style="margin:0;font-size:22px;color:#06b6d4;letter-spacing:-0.3px;">Thunder Star</h2>
+        <div style="font-size:13px;color:#94a3b8;margin-top:2px;">Network Topology Builder</div>
+      </div>
+    </div>
+
+    <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#cbd5e1;">
+      Thunder Star is an interactive tool for building and visualising broadcast &amp; media network topologies. Design signal flows, model resilient routing paths, and simulate live traffic across your network.
+    </p>
+
+    <ul style="margin:0 0 18px;padding-left:20px;font-size:13px;line-height:1.8;color:#94a3b8;">
+      <li><strong style="color:#e2e8f0;">Nodes &amp; Links</strong> — Add products, converters, splitters, muxers, boundaries, and connect them with directional links.</li>
+      <li><strong style="color:#e2e8f0;">Traffic Simulation</strong> — Animate signal flows and inspect what traffic is passing through any node or link.</li>
+      <li><strong style="color:#e2e8f0;">Resilient Routing</strong> — Model dual/redundant paths; traffic is tracked by product, not individual route.</li>
+      <li><strong style="color:#e2e8f0;">Watch Monitoring</strong> — Right-click any node to watch its upstream traffic. Get alerted (purple flash) when a product is gained or lost.</li>
+      <li><strong style="color:#e2e8f0;">Save &amp; Load</strong> — Export/import your topology as JSON from the File menu.</li>
+    </ul>
+
+    <p style="margin:0 0 22px;font-size:12px;color:#64748b;line-height:1.6;">
+      <strong style="color:#94a3b8;">Quick start:</strong> Use <em>File &rarr; Load</em> to open an existing topology, or start adding nodes from the Node Tools panel on the left. Right-click any node on the canvas for context actions.
+    </p>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;cursor:pointer;user-select:none;">
+        <input id="splashDontShow" type="checkbox" style="accent-color:#06b6d4;" />
+        Don't show this again
+      </label>
+      <button id="splashClose" type="button" style="background:#06b6d4;color:#0f172a;border:none;border-radius:7px;padding:9px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='#22d3ee'" onmouseout="this.style.background='#06b6d4'">Get started</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
