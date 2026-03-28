@@ -92,6 +92,47 @@ textarea{width:100%;height:120px;background:transparent;color:#dbeafe;border:1px
   box-shadow: 0 6px 18px rgba(2,6,23,0.6);
   user-select: none;
 }
+#overviewPanel {
+  position: fixed;
+  right: 18px;
+  bottom: 74px;
+  z-index: 99997;
+  width: 240px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(11,18,32,0.96);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 8px 22px rgba(2,6,23,0.6);
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+}
+#overviewPanel[hidden] {
+  display: none !important;
+}
+#overviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  user-select: none;
+}
+#overviewCanvas {
+  width: 100%;
+  height: 148px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(15,23,36,0.92);
+  cursor: crosshair;
+  touch-action: none;
+}
+#overviewHint {
+  color: var(--muted);
+  font-size: 11px;
+  user-select: none;
+}
 /* Dynamic Zoom: hide details when zoomed out */
 .dynamic-zoom-active .link-label { opacity: var(--link-label-opacity, 1); transition: opacity 0.15s ease; }
 .dynamic-zoom-active .mode-text { opacity: var(--mode-text-opacity, 1); transition: opacity 0.15s ease; }
@@ -279,6 +320,7 @@ path.link { pointer-events: visibleStroke; }
 }
 #trafficPointModal h4 { margin: 0 0 8px 0; color: var(--accent); }
 #trafficPointSummary { margin: 0 0 8px 0; color: #dbeafe; font-size: 12px; }
+#trafficSummarySearch,
 #trafficPointSearch {
   width: 100%;
   margin: 0 0 8px 0;
@@ -318,6 +360,19 @@ path.link { pointer-events: visibleStroke; }
   background: rgba(255,255,255,0.015);
 }
 #trafficPointModal .report-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+
+/* Traffic-at-point tab navigation */
+.tp-tabs { display:flex; gap:4px; margin: 4px 0 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 4px; }
+.tp-tab-btn { background: none; border: none; border-bottom: 2px solid transparent; color: #94a3b8; font-size: 13px; padding: 4px 14px; cursor: pointer; border-radius: 6px 6px 0 0; }
+.tp-tab-btn.active { color: #dbeafe; border-bottom-color: var(--accent); font-weight: 600; }
+.tp-tab-btn:hover:not(.active) { background: rgba(255,255,255,0.05); color: #cbd5e1; }
+/* Traffic summary section */
+.tp-summary-section-title { color: #cbd5e1; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin: 8px 0 4px 0; }
+.tp-summary-wrap { border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; overflow: auto; max-height: 24vh; margin-bottom: 10px; }
+.tp-summary-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tp-summary-table th, .tp-summary-table td { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 5px 8px; text-align: left; vertical-align: top; color: #dbeafe; }
+.tp-summary-table th { position: sticky; top: 0; z-index: 1; background: #111827; color: #cbd5e1; }
+.tp-summary-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
 
 /* Boundary nodes modal */
 #boundaryNodesModal {
@@ -443,6 +498,7 @@ input,
 select,
 .select-input,
 .picker-search,
+#trafficSummarySearch,
 #trafficPointSearch,
 .opacity-num,
 .link-width-num,
@@ -507,6 +563,22 @@ svg{
   box-shadow:0 6px 16px rgba(56,45,32,0.12);
 }
 
+#overviewPanel{
+  background:rgba(255,252,245,0.97);
+  border:1px solid rgba(57,49,40,0.22);
+  box-shadow:0 8px 20px rgba(60,50,37,0.14);
+}
+
+#overviewHeader,
+#overviewHint{
+  color:#5d5449;
+}
+
+#overviewCanvas{
+  background:linear-gradient(180deg,#fffdf8,#f6efe2);
+  border:1px solid rgba(73,64,52,0.22);
+}
+
 #inputPickerModal,
 #nodeContextMenu,
 #reportModal,
@@ -548,6 +620,39 @@ svg{
 }
 
 #trafficPointTable tbody tr:nth-child(even){
+  background:rgba(120,89,55,0.06);
+}
+
+.tp-tabs{
+  border-bottom-color:rgba(65,55,43,0.2);
+}
+.tp-tab-btn{
+  color:#6b6358;
+}
+.tp-tab-btn.active{
+  color:#2f2a23;
+  border-bottom-color:var(--accent);
+}
+.tp-tab-btn:hover:not(.active){
+  background:rgba(65,55,43,0.06);
+  color:#3a342e;
+}
+.tp-summary-section-title{
+  color:#4a4540;
+}
+.tp-summary-wrap{
+  border-color:rgba(65,55,43,0.18);
+}
+.tp-summary-table th,
+.tp-summary-table td{
+  color:#2f2a23;
+  border-bottom-color:rgba(65,55,43,0.12);
+}
+.tp-summary-table th{
+  background:#f5ede0;
+  color:#2f2a23;
+}
+.tp-summary-table tbody tr:nth-child(even){
   background:rgba(120,89,55,0.06);
 }
 
@@ -775,6 +880,8 @@ body.menu-ui #inspectorPopupBtn.active{
   .app > #rightPanel{grid-column:1;grid-row:2;min-height:220px;}
   .app > #mainPanel{grid-column:1;grid-row:3;min-height:0;}
   #zoomPanBar{left:50%;right:auto;bottom:10px;transform:translateX(-50%);justify-content:center;flex-wrap:wrap;max-width:calc(100vw - 20px);}
+  #overviewPanel{right:10px;bottom:94px;width:200px;}
+  #overviewCanvas{height:124px;}
 }
 </style>
 </head>
@@ -808,6 +915,11 @@ body.menu-ui #inspectorPopupBtn.active{
           <option value="any">Any</option>
           <option value="live">Live</option>
           <option value="standby">Standby</option>
+        </select>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Hover over</div>
+        <select id="hoverTrafficView" aria-label="Hover traffic detail level" class="select-input" style="width:100%;">
+          <option value="full">Show Full Traffic</option>
+          <option value="summary">Show Summary of Traffic</option>
         </select>
         <button id="clearFilters" type="button" class="menu-item" role="menuitem">Clear filters</button>
         <button id="enableAllWatching" type="button" class="menu-item" role="menuitem">Turn on watching for all nodes</button>
@@ -1094,14 +1206,14 @@ body.menu-ui #inspectorPopupBtn.active{
         </div>
         <div id="converterRulesRow" style="margin-top:8px" class="inspector-row">
           <label for="converterRulesInput">Input rules</label>
-          <textarea id="converterRulesInput" placeholder="A:forward\nB:convert->B_new\nC:both->C_new\nD:multi->Q,W,E" style="flex:1;height:96px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"></textarea>
+          <textarea id="converterRulesInput" placeholder="*:convert->*.xyz\nA:forward\nB:convert->B_new,B_alt\nC:both/multi->Q,W,E" style="flex:1;height:96px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"></textarea>
         </div>
         <div id="converterBlockRow" class="inspector-row" style="margin-top:8px">
           <label for="converterBlockCheckbox">Stop upstream</label>
           <input id="converterBlockCheckbox" type="checkbox" aria-label="Stop tracing upstream when conversion occurs" />
           <div style="flex:1;color:var(--muted);font-size:13px">When checked, if this converter maps an incoming product the upstream tracer will stop at this converter and not look further upstream.</div>
         </div>
-        <div class="hint" style="margin-top:8px">For <code>Converter</code>, enter mappings as <code>fromId-&gt;toId</code> lines. For <code>Auto Converter</code>, set default <code>Converted to</code> and optional per-input rules: <code>input:forward</code>, <code>input:convert-&gt;newType</code>, <code>input:both-&gt;newType</code>, <code>input:multi-&gt;type1,type2,...</code>.</div>
+        <div class="hint" style="margin-top:8px">For <code>Converter</code>, enter mappings as <code>fromId-&gt;toId</code> lines. For <code>Auto Converter</code>, set default <code>Converted to</code> and optional per-input rules: <code>input:forward</code>, <code>input:convert-&gt;newType[,newType2]</code>, <code>input:both-&gt;newType</code>, <code>input:multi-&gt;type1,type2,...</code>, <code>input:both/multi-&gt;type1,type2,...</code>. Wildcards are supported for input and output, for example <code>*:convert-&gt;*.xyz</code>.</div>
       </div>
 
       <!-- Product Splitter configuration area -->
@@ -1241,28 +1353,41 @@ body.menu-ui #inspectorPopupBtn.active{
 <!-- Traffic-at-point modal -->
 <div id="trafficPointModal" role="dialog" aria-hidden="true" aria-label="Traffic at this point">
   <h4 id="trafficPointTitle">Traffic at this point</h4>
-  <p id="trafficPointSummary" class="small-muted">No traffic rows.</p>
-  <input id="trafficPointSearch" type="search" placeholder="Filter rows by product, source, links, target, type..." aria-label="Filter traffic rows" />
-  <div id="trafficPointTableWrap">
-    <table id="trafficPointTable" aria-label="Traffic details table">
-      <thead>
-        <tr>
-          <th scope="col">Product</th>
-          <th scope="col">Source</th>
-          <th scope="col">Incoming Link</th>
-          <th scope="col">Target</th>
-          <th scope="col">Outgoing Link</th>
-          <th scope="col">Product Type</th>
-          <th scope="col">Multiplexed</th>
-          <th scope="col">Mux Inputs</th>
-          <th scope="col">Allowed Inputs</th>
-        </tr>
-      </thead>
-      <tbody id="trafficPointBody"></tbody>
-    </table>
+  <div class="tp-tabs" role="tablist">
+    <button class="tp-tab-btn active" id="trafficTabSummary" role="tab" aria-selected="true" aria-controls="trafficPanelSummary" type="button">Summary</button>
+    <button class="tp-tab-btn" id="trafficTabDetails" role="tab" aria-selected="false" aria-controls="trafficPanelDetails" type="button">Details</button>
+  </div>
+  <!-- Summary panel -->
+  <div id="trafficPanelSummary" role="tabpanel" aria-labelledby="trafficTabSummary">
+    <input id="trafficSummarySearch" type="search" placeholder="Filter summary by product, source, target, final destination..." aria-label="Filter traffic summary rows" />
+    <div id="trafficSummaryContent"></div>
+  </div>
+  <!-- Details panel -->
+  <div id="trafficPanelDetails" role="tabpanel" aria-labelledby="trafficTabDetails" style="display:none">
+    <p id="trafficPointSummary" class="small-muted">No traffic rows.</p>
+    <input id="trafficPointSearch" type="search" placeholder="Filter rows by product, source, links, target, type..." aria-label="Filter traffic rows" />
+    <div id="trafficPointTableWrap">
+      <table id="trafficPointTable" aria-label="Traffic details table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Source</th>
+            <th scope="col">Originating Source</th>
+            <th scope="col">Incoming Link</th>
+            <th scope="col">Target</th>
+            <th scope="col">Outgoing Link</th>
+            <th scope="col">Product Type</th>
+            <th scope="col">Multiplexed</th>
+            <th scope="col">Mux Inputs</th>
+            <th scope="col">Allowed Inputs</th>
+          </tr>
+        </thead>
+        <tbody id="trafficPointBody"></tbody>
+      </table>
+    </div>
   </div>
   <div class="report-actions">
-    <button id="trafficPointCopy" class="btn" type="button">Copy table</button>
+    <button id="trafficPointCopy" class="btn" type="button">Copy</button>
     <button id="trafficPointClose" class="btn primary" type="button">Close</button>
   </div>
 </div>
@@ -1298,6 +1423,7 @@ body.menu-ui #inspectorPopupBtn.active{
   <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
   <button id="resetView" type="button" aria-label="Reset view">Reset</button>
   <button id="fitScreen" type="button" aria-label="Fit to screen">Fit</button>
+  <button id="toggleOverview" type="button" class="active" aria-label="Toggle overview panel" aria-pressed="true" title="Toggle overview panel">Overview</button>
   <span class="divider" aria-hidden="true"></span>
   <span id="zoomPercentage" aria-label="Current zoom percentage">100%</span>
   <span class="divider" aria-hidden="true"></span>
@@ -1307,6 +1433,15 @@ body.menu-ui #inspectorPopupBtn.active{
   <button id="panUp" type="button" aria-hidden="true">↑</button>
   <button id="panDown" type="button" aria-hidden="true">↓</button>
   <button id="panRight" type="button" aria-hidden="true">→</button>
+</div>
+
+<div id="overviewPanel" role="region" aria-label="Overview map" aria-hidden="false">
+  <div id="overviewHeader">
+    <span>Overview</span>
+    <span id="overviewScale">100%</span>
+  </div>
+  <canvas id="overviewCanvas" width="220" height="148" aria-label="Overview mini map"></canvas>
+  <div id="overviewHint">Click or drag to focus that area.</div>
 </div>
 
 <div id="boundarySummaryIndicator" role="status" aria-live="polite">Boundary Summary Mode</div>
@@ -1471,6 +1606,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const flowsG = document.getElementById('flows');
   const nodesG = document.getElementById('nodes');
   const mainPanel = document.getElementById('mainPanel');
+  const overviewPanel = document.getElementById('overviewPanel');
+  const overviewCanvas = document.getElementById('overviewCanvas');
+  const overviewScale = document.getElementById('overviewScale');
+  const toggleOverviewBtn = document.getElementById('toggleOverview');
+  
+  // Ensure overview panel is visible initially
+  if(overviewPanel){
+    overviewPanel.style.display = 'flex';
+    overviewPanel.style.visibility = 'visible';
+    overviewPanel.style.opacity = '1';
+  }
 
   const statusBar = document.getElementById('status');
   const tooltip = document.getElementById('tooltip');
@@ -1585,10 +1731,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const trafficPointModal = document.getElementById('trafficPointModal');
   const trafficPointTitle = document.getElementById('trafficPointTitle');
   const trafficPointSummary = document.getElementById('trafficPointSummary');
+  const trafficSummarySearch = document.getElementById('trafficSummarySearch');
   const trafficPointSearch = document.getElementById('trafficPointSearch');
   const trafficPointBody = document.getElementById('trafficPointBody');
   const trafficPointCopy = document.getElementById('trafficPointCopy');
   const trafficPointClose = document.getElementById('trafficPointClose');
+  const trafficTabSummary = document.getElementById('trafficTabSummary');
+  const trafficTabDetails = document.getElementById('trafficTabDetails');
+  const trafficPanelSummary = document.getElementById('trafficPanelSummary');
+  const trafficPanelDetails = document.getElementById('trafficPanelDetails');
+  const trafficSummaryContent = document.getElementById('trafficSummaryContent');
   const boundaryNodesModal = document.getElementById('boundaryNodesModal');
   const boundaryNodesTitle = document.getElementById('boundaryNodesTitle');
   const boundaryNodesList = document.getElementById('boundaryNodesList');
@@ -1619,6 +1771,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let zoom = 1, panX = 0, panY = 0;
   const MIN_ZOOM = 0.06;
   const MAX_ZOOM = 8;
+  let overviewVisible = true;
+  let overviewDragging = false;
+  const overviewMap = {
+    minX: 0,
+    minY: 0,
+    scale: 1,
+    offsetX: 0,
+    offsetY: 0,
+    width: 1,
+    height: 1
+  };
   // Dynamic Zoom state
   let dynamicZoomEnabled = false;
   let boundarySummaryBaseZoom = 0.45;
@@ -1626,6 +1789,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // filters
   let currentFilterStatus = 'any', currentFilterMode = 'any';
+  let hoverTrafficViewMode = 'full';
 
   // copy buffer
   let copyBuffer = null;
@@ -2279,6 +2443,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function normalizeAutoConverterMode(mode){
     const m = String(mode || '').trim().toLowerCase();
     if(m === 'forward' || m === 'convert' || m === 'both' || m === 'multi') return m;
+    if(m === 'mutli') return 'multi';
+    if(m === 'both/multi' || m === 'bothmulti') return 'bothmulti';
     return 'convert';
   }
 
@@ -2289,18 +2455,40 @@ document.addEventListener('DOMContentLoaded', ()=> {
       .filter(Boolean);
   }
 
+  function formatAutoConverterMode(mode){
+    const normalized = normalizeAutoConverterMode(mode);
+    return normalized === 'bothmulti' ? 'both/multi' : normalized;
+  }
+
+  function expandAutoConverterTargetToken(target, incomingProductId){
+    const t = String(target || '').trim();
+    if(!t) return '';
+    if(t.indexOf('*') === -1) return t;
+    const incomingName = getProductDisplayName(incomingProductId);
+    const replacement = String(incomingName || incomingProductId || '').trim();
+    if(!replacement) return '';
+    return t.replace(/\*/g, replacement);
+  }
+
+  function expandAutoConverterTargets(targetList, incomingProductId){
+    if(!Array.isArray(targetList)) return [];
+    return targetList
+      .map(t => expandAutoConverterTargetToken(t, incomingProductId))
+      .filter(Boolean);
+  }
+
   function parseAutoConverterRules(text){
     const rules = [];
     const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
     for(const ln of lines){
-      const m = ln.match(/^([^:]+?)\s*(?::\s*(forward|convert|both|multi))?\s*(?:->\s*(.+))?\s*$/i);
+      const m = ln.match(/^([^:]+?)\s*(?::\s*(forward|convert|both|multi|both\/multi|bothmulti|mutli))?\s*(?:->\s*(.+))?\s*$/i);
       if(!m) continue;
       const input = m[1].trim();
       if(!input) continue;
       const mode = normalizeAutoConverterMode(m[2] || 'convert');
       const rhs = (m[3] || '').trim();
-      const targets = (mode === 'multi') ? parseAutoConverterTargetList(rhs) : [];
-      const to = (mode === 'multi') ? '' : rhs;
+      const targets = parseAutoConverterTargetList(rhs);
+      const to = targets.length ? targets[0] : rhs;
       rules.push({ input, mode, to, targets });
     }
     return rules;
@@ -2311,13 +2499,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return rules.map(r => {
       const input = (r && r.input) ? String(r.input) : '';
       const mode = normalizeAutoConverterMode(r && r.mode);
+      const modeText = formatAutoConverterMode(mode);
       if(!input) return '';
-      if(mode === 'multi'){
-        const targets = Array.isArray(r && r.targets) ? r.targets.map(v => String(v || '').trim()).filter(Boolean) : [];
-        return targets.length ? `${input}:${mode}->${targets.join(',')}` : `${input}:${mode}`;
-      }
+      const targets = Array.isArray(r && r.targets) ? r.targets.map(v => String(v || '').trim()).filter(Boolean) : [];
+      if(targets.length) return `${input}:${modeText}->${targets.join(',')}`;
       const to = (r && r.to) ? String(r.to).trim() : '';
-      return to ? `${input}:${mode}->${to}` : `${input}:${mode}`;
+      return to ? `${input}:${modeText}->${to}` : `${input}:${modeText}`;
     }).filter(Boolean).join('\n');
   }
 
@@ -2340,29 +2527,36 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const rules = Array.isArray(node.autoConverterRules) ? node.autoConverterRules : [];
       const incomingNode = nodesById.get(incomingProductId);
       const incomingLabel = (incomingNode && typeof incomingNode.label === 'string') ? incomingNode.label.trim() : '';
-      const matched = rules.find(r => {
+      const matchedRules = rules.filter(r => {
         if(!r || typeof r.input !== 'string') return false;
         const inputKey = r.input.trim();
         if(!inputKey) return false;
         return matchesProductReference(inputKey, incomingProductId)
           || (!!incomingLabel && normalizeProductRef(inputKey) === normalizeProductRef(incomingLabel));
       });
-      const mode = normalizeAutoConverterMode(matched && matched.mode);
-      const target = (matched && typeof matched.to === 'string' && matched.to.trim()) ? matched.to.trim() : defaultTarget;
-      const multiTargets = (matched && Array.isArray(matched.targets))
-        ? matched.targets.map(v => String(v || '').trim()).filter(Boolean)
-        : parseAutoConverterTargetList(matched && matched.to);
+      const rulesToApply = matchedRules.length
+        ? matchedRules
+        : [{ mode: 'convert', to: defaultTarget, targets: parseAutoConverterTargetList(defaultTarget) }];
       const out = new Set();
 
-      if(mode === 'forward' || mode === 'both') out.add(incomingProductId);
-      if((mode === 'convert' || mode === 'both') && target) out.add(target);
-      if(mode === 'multi'){
-        if(multiTargets.length){
-          multiTargets.forEach(t => out.add(t));
-        } else if(target) {
-          out.add(target);
+      rulesToApply.forEach(rule => {
+        const mode = normalizeAutoConverterMode(rule && rule.mode);
+        const target = (rule && typeof rule.to === 'string' && rule.to.trim()) ? rule.to.trim() : '';
+        const rawTargets = (rule && Array.isArray(rule.targets) && rule.targets.length)
+          ? rule.targets.map(v => String(v || '').trim()).filter(Boolean)
+          : parseAutoConverterTargetList(target);
+        const expandedTargets = expandAutoConverterTargets(rawTargets, incomingProductId);
+        const expandedTarget = expandAutoConverterTargetToken(target, incomingProductId);
+
+        if(mode === 'forward' || mode === 'both' || mode === 'bothmulti') out.add(incomingProductId);
+        if(mode === 'convert' || mode === 'both' || mode === 'multi' || mode === 'bothmulti'){
+          if(expandedTargets.length){
+            expandedTargets.forEach(t => out.add(t));
+          } else if(expandedTarget) {
+            out.add(expandedTarget);
+          }
         }
-      }
+      });
       if(out.size === 0) out.add(incomingProductId);
 
       const products = Array.from(out);
@@ -3456,26 +3650,78 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return trafficByLinkId;
   }
 
+  function buildReachableLinkOriginMap(){
+    const originsByLinkId = new Map();
+    const outMap = new Map();
+
+    for(const l of links){
+      if(!outMap.has(l.source)) outMap.set(l.source, []);
+      outMap.get(l.source).push({ target: l.target, link: l });
+    }
+
+    const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
+    for(const prod of productNodes){
+      const visited = new Set();
+      const seedProducts = (prod.type === 'productSplitter')
+        ? getSplitterSeedProducts(prod)
+        : [prod.id];
+      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp, originId: prod.id }));
+
+      while(q.length){
+        const cur = q.shift();
+        const key = cur.nodeId + '|' + cur.productId + '|' + cur.originId;
+        if(visited.has(key)) continue;
+        visited.add(key);
+
+        const neighbors = outMap.get(cur.nodeId) || [];
+        for(const entry of neighbors){
+          const nb = entry.target;
+          const l = entry.link;
+
+          if(!isLinkActive(l, cur.productId)) continue;
+
+          if(!originsByLinkId.has(l.id)) originsByLinkId.set(l.id, new Map());
+          const byProduct = originsByLinkId.get(l.id);
+          if(!byProduct.has(cur.productId)) byProduct.set(cur.productId, new Set());
+          byProduct.get(cur.productId).add(cur.originId);
+
+          const nbNode = nodesById.get(nb);
+          if(!nbNode) continue;
+
+          const converted = applyNodeConversion(nbNode, cur.productId);
+          const nextProducts = (converted && Array.isArray(converted.products) && converted.products.length)
+            ? converted.products
+            : [cur.productId];
+
+          for(const nextProductId of nextProducts){
+            const conversionOccurred = isConvertedProduct(cur.productId, nextProductId);
+
+            if(nbNode.type === 'converter' && conversionOccurred && nbNode.converterBlock){
+              continue;
+            }
+
+            if(nbNode.status === 'offline' || (nbNode.mode !== 'live' && nbNode.mode !== 'both')){
+              continue;
+            }
+
+            const nextKey = nb + '|' + nextProductId + '|' + cur.originId;
+            if(!visited.has(nextKey)){
+              q.push({ nodeId: nb, productId: nextProductId, originId: cur.originId });
+            }
+          }
+        }
+      }
+    }
+
+    return originsByLinkId;
+  }
+
   function updateUpstreamTooltip(){
     if(!hoveredNodeId) return;
     const node = nodesById.get(hoveredNodeId);
     if(!node) return;
-    const trafficByLinkId = buildReachableLinkProductMap();
     const incomingLinks = links.filter(l => l.target === hoveredNodeId);
-    const incomingProductIds = new Set();
-    incomingLinks.forEach(l => {
-      const ids = trafficByLinkId.get(l.id);
-      if(!ids) return;
-      ids.forEach(id => incomingProductIds.add(id));
-    });
-    const incomingTraffic = Array.from(incomingProductIds).map(id => {
-      const nodeForId = nodesById.get(id);
-      return {
-        id,
-        label: nodeForId ? (nodeForId.label || nodeForId.id) : id,
-        isVirtual: !nodeForId
-      };
-    });
+    const trafficByLinkId = buildReachableLinkProductMap();
     const lines = [];
     lines.push(`${node.type.charAt(0).toUpperCase() + node.type.slice(1)}: ${node.label || node.id}`);
     if(node.type !== 'analyser'){
@@ -3491,11 +3737,49 @@ document.addEventListener('DOMContentLoaded', ()=> {
       lines.push(`Watch: ${watchStatus}`);
     }
     lines.push('');
-    if(incomingTraffic.length === 0){
-      lines.push('Traffic: (none)');
+
+    if(hoverTrafficViewMode === 'summary'){
+      const originsByLinkId = buildReachableLinkOriginMap();
+      const originSourceIds = new Set();
+      incomingLinks.forEach(l => {
+        const byProduct = originsByLinkId.get(l.id);
+        if(!byProduct) return;
+        byProduct.forEach(originSet => {
+          if(!originSet) return;
+          originSet.forEach(originId => originSourceIds.add(originId));
+        });
+      });
+      const summarySources = Array.from(originSourceIds)
+        .map(id => nodeLabelFor(id))
+        .sort((a,b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+      if(summarySources.length === 0){
+        lines.push('Traffic summary (originating source): (none)');
+      } else {
+        lines.push('Traffic summary (originating source):');
+        summarySources.forEach(src => lines.push(` • ${src}`));
+      }
     } else {
-      lines.push('Traffic:');
-      incomingTraffic.forEach(p => lines.push(` • ${p.label}`));
+      const incomingProductIds = new Set();
+      incomingLinks.forEach(l => {
+        const ids = trafficByLinkId.get(l.id);
+        if(!ids) return;
+        ids.forEach(id => incomingProductIds.add(id));
+      });
+      const incomingTraffic = Array.from(incomingProductIds).map(id => {
+        const nodeForId = nodesById.get(id);
+        return {
+          id,
+          label: nodeForId ? (nodeForId.label || nodeForId.id) : id,
+          isVirtual: !nodeForId
+        };
+      });
+      if(incomingTraffic.length === 0){
+        lines.push('Traffic: (none)');
+      } else {
+        lines.push('Traffic:');
+        incomingTraffic.forEach(p => lines.push(` • ${p.label}`));
+      }
     }
     tooltip.textContent = lines.join('\n');
   }
@@ -3557,8 +3841,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return refs.map(id => `${nodeLabelFor(id)} (${id})`).join(' | ');
   }
 
+  function formatOriginSourceList(refs){
+    if(!Array.isArray(refs) || refs.length === 0) return '';
+    return refs.map(id => nodeLabelFor(id)).join(' | ');
+  }
+
   function collectTrafficRowsForNode(nodeId, trafficByLinkIdInput){
     const trafficByLinkId = trafficByLinkIdInput || buildReachableLinkProductMap();
+    const originsByLinkId = buildReachableLinkOriginMap();
     const rows = [];
     const incomingByProduct = new Map();
     const outgoingByProduct = new Map();
@@ -3572,11 +3862,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const productIds = trafficByLinkId.get(l.id);
       if(!productIds || productIds.size === 0) return;
       productIds.forEach(pid => {
+        const productOrigins = originsByLinkId.get(l.id);
+        const originIds = productOrigins && productOrigins.get(pid)
+          ? Array.from(productOrigins.get(pid))
+          : [];
         pushByProduct(incomingByProduct, pid, {
           link: l.label || '',
           linkId: l.id,
           source: nodeLabelFor(l.source),
           sourceId: l.source,
+          originSource: formatOriginSourceList(originIds),
+          originSourceIds: originIds.join('|'),
           multiplexed: l.multiplexed ? 'Yes' : 'No',
           muxInputs: formatTrafficRefList(l.muxInputs),
           allowedInputs: formatTrafficRefList(l.allowedMuxInputs)
@@ -3588,11 +3884,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const productIds = trafficByLinkId.get(l.id);
       if(!productIds || productIds.size === 0) return;
       productIds.forEach(pid => {
+        const productOrigins = originsByLinkId.get(l.id);
+        const originIds = productOrigins && productOrigins.get(pid)
+          ? Array.from(productOrigins.get(pid))
+          : [];
         pushByProduct(outgoingByProduct, pid, {
           link: l.label || '',
           linkId: l.id,
           target: nodeLabelFor(l.target),
           targetId: l.target,
+          originSource: formatOriginSourceList(originIds),
+          originSourceIds: originIds.join('|'),
           multiplexed: l.multiplexed ? 'Yes' : 'No',
           muxInputs: formatTrafficRefList(l.muxInputs),
           allowedInputs: formatTrafficRefList(l.allowedMuxInputs)
@@ -3615,6 +3917,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
           productId: pid,
           source: inRow ? inRow.source : '',
           sourceId: inRow ? inRow.sourceId : '',
+          originSource: (inRow && inRow.originSource) || (outRow && outRow.originSource) || '',
+          originSourceIds: (inRow && inRow.originSourceIds) || (outRow && outRow.originSourceIds) || '',
           incomingLink: inRow ? inRow.link : '',
           incomingLinkId: inRow ? inRow.linkId : '',
           target: outRow ? outRow.target : '',
@@ -3808,6 +4112,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       row.product,
       row.source,
       row.sourceId,
+      row.originSource,
+      row.originSourceIds,
       row.incomingLink,
       row.incomingLinkId,
       row.target,
@@ -3845,7 +4151,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(filteredRows.length === 0){
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 9;
+      td.colSpan = 10;
       td.textContent = 'No matching traffic rows.';
       tr.appendChild(td);
       trafficPointBody.appendChild(tr);
@@ -3854,6 +4160,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         const tr = document.createElement('tr');
         tr.appendChild(createTrafficCell(row.product));
         tr.appendChild(createTrafficCell(row.source));
+        tr.appendChild(createTrafficCell(row.originSource));
         tr.appendChild(createTrafficCell(row.incomingLink));
         tr.appendChild(createTrafficCell(row.target));
         tr.appendChild(createTrafficCell(row.outgoingLink));
@@ -3871,6 +4178,139 @@ document.addEventListener('DOMContentLoaded', ()=> {
     trafficPointSummary.textContent = `${filteredRows.length} row(s) shown, ${uniqueProducts.size} unique product(s), rows with incoming link: ${rowsWithIncoming}, rows with outgoing link: ${rowsWithOutgoing}.`;
   }
 
+  function switchTrafficTab(tab) {
+    if (!trafficTabSummary || !trafficTabDetails) return;
+    if (tab === 'summary') {
+      trafficTabSummary.classList.add('active');
+      trafficTabDetails.classList.remove('active');
+      trafficTabSummary.setAttribute('aria-selected', 'true');
+      trafficTabDetails.setAttribute('aria-selected', 'false');
+      if (trafficPanelSummary) trafficPanelSummary.style.display = '';
+      if (trafficPanelDetails) trafficPanelDetails.style.display = 'none';
+    } else {
+      trafficTabDetails.classList.add('active');
+      trafficTabSummary.classList.remove('active');
+      trafficTabDetails.setAttribute('aria-selected', 'true');
+      trafficTabSummary.setAttribute('aria-selected', 'false');
+      if (trafficPanelDetails) trafficPanelDetails.style.display = '';
+      if (trafficPanelSummary) trafficPanelSummary.style.display = 'none';
+    }
+  }
+
+  function getFinalDestinationLabel(startNodeId, productId) {
+    const MAX_DEPTH = 15;
+    const visited = new Set();
+    const terminals = [];
+    function dfs(nodeId, depth) {
+      if (depth >= MAX_DEPTH) { terminals.push(nodeId); return; }
+      const outs = links.filter(l => l.source === nodeId && isLinkActive(l, productId));
+      if (!outs.length) { terminals.push(nodeId); return; }
+      for (const l of outs) {
+        const key = `${l.target}|${productId}`;
+        if (visited.has(key)) continue;
+        visited.add(key);
+        dfs(l.target, depth + 1);
+      }
+    }
+    visited.add(`${startNodeId}|${productId}`);
+    dfs(startNodeId, 0);
+    const unique = [...new Set(terminals)];
+    return unique.length ? unique.map(id => nodeLabelFor(id)).join(', ') : '—';
+  }
+
+  function renderTrafficSummaryView(nodeId, rows) {
+    if (!trafficSummaryContent) return;
+    const summaryFilterText = String((trafficSummarySearch && trafficSummarySearch.value) || '').trim().toLowerCase();
+
+    // Inputs: deduplicate on (productId, sourceId, originSourceIds)
+    const inputSeen = new Set();
+    const inputRows = [];
+    rows.filter(r => !!r.incomingLinkId).forEach(r => {
+      const key = `${r.productId}|${r.sourceId}|${r.originSourceIds}`;
+      if (inputSeen.has(key)) return;
+      inputSeen.add(key);
+      inputRows.push([r.product || '—', r.source || '—', r.originSource || '—']);
+    });
+
+    // Outputs: deduplicate on (productId, targetId), compute final destination
+    const outputSeen = new Set();
+    const outputRows = [];
+    rows.filter(r => !!r.outgoingLinkId).forEach(r => {
+      const key = `${r.productId}|${r.targetId}`;
+      if (outputSeen.has(key)) return;
+      outputSeen.add(key);
+      const finalDest = r.targetId ? getFinalDestinationLabel(r.targetId, r.productId) : '—';
+      outputRows.push([r.product || '—', r.target || '—', finalDest]);
+    });
+
+    const filteredInputRows = summaryFilterText
+      ? inputRows.filter(cells => cells.join(' ').toLowerCase().indexOf(summaryFilterText) !== -1)
+      : inputRows;
+    const filteredOutputRows = summaryFilterText
+      ? outputRows.filter(cells => cells.join(' ').toLowerCase().indexOf(summaryFilterText) !== -1)
+      : outputRows;
+
+    function makeSection(title, headers, dataRows, emptyMsg) {
+      const wrapper = document.createElement('div');
+      const heading = document.createElement('p');
+      heading.className = 'tp-summary-section-title';
+      heading.textContent = title;
+      wrapper.appendChild(heading);
+      const wrap = document.createElement('div');
+      wrap.className = 'tp-summary-wrap';
+      const tbl = document.createElement('table');
+      tbl.className = 'tp-summary-table';
+      const thead = document.createElement('thead');
+      const hrow = document.createElement('tr');
+      headers.forEach(h => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = h;
+        hrow.appendChild(th);
+      });
+      thead.appendChild(hrow);
+      tbl.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      if (!dataRows.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = headers.length;
+        td.textContent = emptyMsg;
+        td.style.fontStyle = 'italic';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        dataRows.forEach(cells => {
+          const tr = document.createElement('tr');
+          cells.forEach(cell => {
+            const td = document.createElement('td');
+            td.textContent = cell || '—';
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+      tbl.appendChild(tbody);
+      wrap.appendChild(tbl);
+      wrapper.appendChild(wrap);
+      return wrapper;
+    }
+
+    trafficSummaryContent.innerHTML = '';
+    trafficSummaryContent.appendChild(makeSection(
+      'Inputs',
+      ['Product', 'Source', 'Derived From Originating Source'],
+      filteredInputRows,
+      'No incoming traffic at this point.'
+    ));
+    trafficSummaryContent.appendChild(makeSection(
+      'Outputs',
+      ['Product', 'Target', 'Final Destination'],
+      filteredOutputRows,
+      'No outgoing traffic at this point.'
+    ));
+  }
+
   function openTrafficPointModal(nodeId, opener){
     if(!trafficPointModal) return;
 
@@ -3879,13 +4319,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
     trafficPointState.opener = opener || null;
 
     if(trafficPointTitle) trafficPointTitle.textContent = `Traffic at this point: ${nodeLabelFor(nodeId)}`;
+  if(trafficSummarySearch) trafficSummarySearch.value = '';
     if(trafficPointSearch) trafficPointSearch.value = '';
     renderTrafficPointRows();
+    renderTrafficSummaryView(nodeId, trafficPointState.rows);
+    switchTrafficTab('summary');
 
     trafficPointModal.style.display = 'block';
     trafficPointModal.setAttribute('aria-hidden', 'false');
     trafficPointModal.setAttribute('aria-modal', 'true');
-    trapFocus(trafficPointModal, trafficPointSearch || trafficPointClose || trafficPointModal);
+    trapFocus(trafficPointModal, trafficSummarySearch || trafficPointSearch || trafficPointClose || trafficPointModal);
   }
 
   function closeTrafficPointModal(){
@@ -3902,12 +4345,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   function buildTrafficPointClipboardText(rows){
-    const headers = ['Product','Source','Incoming Link','Target','Outgoing Link','Product Type','Multiplexed','Mux Inputs','Allowed Inputs'];
+    const headers = ['Product','Source','Originating Source','Incoming Link','Target','Outgoing Link','Product Type','Multiplexed','Mux Inputs','Allowed Inputs'];
     const lines = [headers.join('\t')];
     rows.forEach(row => {
       lines.push([
         row.product,
         row.source,
+        row.originSource,
         row.incomingLink,
         row.target,
         row.outgoingLink,
@@ -4036,10 +4480,169 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return out.join('\n');
   }
 
+  function getVisibleWorldRect(){
+    const svgRect = svg.getBoundingClientRect();
+    const mainRect = mainPanel.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    if(!svgRect || svgRect.width <= 0 || svgRect.height <= 0 || !mainRect || mainRect.width <= 0 || mainRect.height <= 0){
+      return null;
+    }
+    const leftVb = (mainRect.left - svgRect.left) * (vb.width / svgRect.width);
+    const topVb = (mainRect.top - svgRect.top) * (vb.height / svgRect.height);
+    const widthVb = mainRect.width * (vb.width / svgRect.width);
+    const heightVb = mainRect.height * (vb.height / svgRect.height);
+    return {
+      minX: (leftVb - panX) / zoom,
+      minY: (topVb - panY) / zoom,
+      width: widthVb / zoom,
+      height: heightVb / zoom
+    };
+  }
+
+  function getOverviewWorldBounds(){
+    const visibleNodes = nodes.filter(n => n && n.x != null && n.y != null && n.w != null && n.h != null && nodeVisible(n));
+    if(visibleNodes.length === 0){
+      return { minX: -120, minY: -80, width: 240, height: 160 };
+    }
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    visibleNodes.forEach(n => {
+      minX = Math.min(minX, n.x);
+      minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + n.w);
+      maxY = Math.max(maxY, n.y + n.h);
+    });
+    const visibleRect = getVisibleWorldRect();
+    if(visibleRect){
+      minX = Math.min(minX, visibleRect.minX);
+      minY = Math.min(minY, visibleRect.minY);
+      maxX = Math.max(maxX, visibleRect.minX + visibleRect.width);
+      maxY = Math.max(maxY, visibleRect.minY + visibleRect.height);
+    }
+    const padX = Math.max(60, (maxX - minX) * 0.08);
+    const padY = Math.max(40, (maxY - minY) * 0.08);
+    return {
+      minX: minX - padX,
+      minY: minY - padY,
+      width: Math.max(1, (maxX - minX) + padX * 2),
+      height: Math.max(1, (maxY - minY) + padY * 2)
+    };
+  }
+
+  function focusViewOnWorldPoint(worldX, worldY){
+    const svgRect = svg.getBoundingClientRect();
+    const mainRect = mainPanel.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    if(!svgRect || svgRect.width <= 0 || svgRect.height <= 0 || !mainRect || mainRect.width <= 0 || mainRect.height <= 0) return;
+    const centerClientX = (mainRect.left + mainRect.right) / 2;
+    const centerClientY = (mainRect.top + mainRect.bottom) / 2;
+    const centerOffsetX = centerClientX - svgRect.left;
+    const centerOffsetY = centerClientY - svgRect.top;
+    panX = centerOffsetX * (vb.width / svgRect.width) - zoom * worldX;
+    panY = centerOffsetY * (vb.height / svgRect.height) - zoom * worldY;
+    applyTransform();
+    updateZoomDisplay();
+    scheduleRender();
+  }
+
+  function drawOverviewPanel(){
+    if(!overviewPanel || !overviewCanvas){
+      console.warn('Overview elements not found');
+      return;
+    }
+    overviewPanel.hidden = !overviewVisible;
+    if(!overviewVisible){
+      overviewPanel.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    overviewPanel.setAttribute('aria-hidden', 'false');
+
+    const cssWidth = overviewCanvas.clientWidth || 220;
+    const cssHeight = overviewCanvas.clientHeight || 148;
+    if(cssWidth <= 0 || cssHeight <= 0){
+      // If canvas has no size yet, that's fine - it will draw on next call
+      return;
+    }
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.max(1, Math.round(cssWidth * dpr));
+    const pixelHeight = Math.max(1, Math.round(cssHeight * dpr));
+    if(overviewCanvas.width !== pixelWidth || overviewCanvas.height !== pixelHeight){
+      overviewCanvas.width = pixelWidth;
+      overviewCanvas.height = pixelHeight;
+    }
+
+    const ctx = overviewCanvas.getContext('2d');
+    if(!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+    const framePad = 6;
+    const bounds = getOverviewWorldBounds();
+    const scale = Math.min((cssWidth - framePad * 2) / bounds.width, (cssHeight - framePad * 2) / bounds.height);
+    const drawW = bounds.width * scale;
+    const drawH = bounds.height * scale;
+    const offsetX = (cssWidth - drawW) / 2;
+    const offsetY = (cssHeight - drawH) / 2;
+
+    overviewMap.minX = bounds.minX;
+    overviewMap.minY = bounds.minY;
+    overviewMap.scale = scale;
+    overviewMap.offsetX = offsetX;
+    overviewMap.offsetY = offsetY;
+    overviewMap.width = bounds.width;
+    overviewMap.height = bounds.height;
+
+    ctx.fillStyle = 'rgba(35, 42, 58, 0.32)';
+    ctx.fillRect(offsetX, offsetY, drawW, drawH);
+
+    nodes.forEach(n => {
+      if(!n || n.x == null || n.y == null || n.w == null || n.h == null || !nodeVisible(n)) return;
+      const x = offsetX + (n.x - bounds.minX) * scale;
+      const y = offsetY + (n.y - bounds.minY) * scale;
+      const w = Math.max(2, n.w * scale);
+      const h = Math.max(2, n.h * scale);
+      const isBoundary = n.type === 'boundary';
+      const isSelected = selected && selected.type === 'node' && selected.id === n.id;
+
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      if(isBoundary){
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isSelected ? 'rgba(251, 191, 36, 0.88)' : 'rgba(148, 163, 184, 0.82)';
+        ctx.fill();
+      }
+    });
+
+    const worldRect = getVisibleWorldRect();
+    if(worldRect){
+      const viewX = offsetX + (worldRect.minX - bounds.minX) * scale;
+      const viewY = offsetY + (worldRect.minY - bounds.minY) * scale;
+      const viewW = Math.max(8, worldRect.width * scale);
+      const viewH = Math.max(8, worldRect.height * scale);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.22)';
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.95)';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(viewX, viewY, viewW, viewH);
+      ctx.strokeRect(viewX, viewY, viewW, viewH);
+    }
+
+    if(overviewScale){
+      overviewScale.textContent = `${Math.round(zoom * 100)}%`;
+    }
+  }
+
   // -----------------
   // Render loop (full)
   // -----------------
-  function applyTransform(){ viewport.setAttribute('transform', `translate(${panX},${panY}) scale(${zoom})`); }
+  function applyTransform(){
+    viewport.setAttribute('transform', `translate(${panX},${panY}) scale(${zoom})`);
+    drawOverviewPanel();
+  }
 
   function nodeVisible(n){
     if(!n) return false;
@@ -6052,6 +6655,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // Filters
   document.getElementById('filterStatus').addEventListener('change', e=>{ currentFilterStatus = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
   document.getElementById('filterMode').addEventListener('change', e=>{ currentFilterMode = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
+  document.getElementById('hoverTrafficView').addEventListener('change', e=>{
+    hoverTrafficViewMode = (e.target.value === 'summary') ? 'summary' : 'full';
+    updateTopActionStateDisplay();
+    if(hoveredNodeId) updateUpstreamTooltip();
+  });
   document.getElementById('clearFilters').addEventListener('click', ()=>{ currentFilterStatus='any'; currentFilterMode='any'; document.getElementById('filterStatus').value='any'; document.getElementById('filterMode').value='any'; updateTopActionStateDisplay(); scheduleRender(); });
   const enableAllWatchingBtn = document.getElementById('enableAllWatching');
   if(enableAllWatchingBtn){
@@ -6926,6 +7534,7 @@ if (fileInput) {
   function updateTopActionStateDisplay(){
     if(!topActionStateDisplay) return;
     const chips = [];
+    if(overviewVisible) chips.push('Overview');
     if(flowEnabled) chips.push('Animation');
     const watchedCount = nodes.reduce((count, n) => count + ((n && n.watchTraffic) ? 1 : 0), 0);
     if(watchedCount > 0) chips.push('Watching');
@@ -6940,6 +7549,7 @@ if (fileInput) {
     if(allowParallelLinks) chips.push('Parallel Links');
     if(currentFilterStatus && currentFilterStatus !== 'any') chips.push(`Filter status: ${currentFilterStatus}`);
     if(currentFilterMode && currentFilterMode !== 'any') chips.push(`Filter mode: ${currentFilterMode}`);
+    if(hoverTrafficViewMode === 'summary') chips.push('Hover: summary traffic');
 
     if(chips.length === 0){
       topActionStateDisplay.textContent = 'Modes: none';
@@ -6969,9 +7579,19 @@ if (fileInput) {
       indicator.setAttribute('aria-hidden', active ? 'false' : 'true');
     }
     updateTopActionStateDisplay();
+    drawOverviewPanel();
   }
 
   // Zoom/pan controls
+  if(toggleOverviewBtn){
+    toggleOverviewBtn.addEventListener('click', ()=>{
+      overviewVisible = !overviewVisible;
+      toggleOverviewBtn.classList.toggle('active', overviewVisible);
+      toggleOverviewBtn.setAttribute('aria-pressed', overviewVisible ? 'true' : 'false');
+      updateTopActionStateDisplay();
+      drawOverviewPanel();
+    });
+  }
   document.getElementById('zoomIn').addEventListener('click', ()=>{ zoom = Math.min(MAX_ZOOM, zoom * 1.2); applyTransform(); updateDynamicZoomStyle(); updateZoomDisplay(); scheduleRender(); });
   document.getElementById('zoomOut').addEventListener('click', ()=>{ zoom = Math.max(MIN_ZOOM, zoom / 1.2); applyTransform(); updateDynamicZoomStyle(); updateZoomDisplay(); scheduleRender(); });
   document.getElementById('panLeft').addEventListener('click', ()=>{ panX += 50; applyTransform(); });
@@ -6979,6 +7599,41 @@ if (fileInput) {
   document.getElementById('panUp').addEventListener('click', ()=>{ panY += 50; applyTransform(); });
   document.getElementById('panDown').addEventListener('click', ()=>{ panY -= 50; applyTransform(); });
   document.getElementById('resetView').addEventListener('click', ()=>{ zoom = 1; panX = 0; panY = 0; applyTransform(); updateDynamicZoomStyle(); updateZoomDisplay(); scheduleRender(); });
+
+  function focusFromOverviewPointer(evt){
+    if(!overviewCanvas || !overviewVisible) return;
+    const rect = overviewCanvas.getBoundingClientRect();
+    if(!rect || rect.width <= 0 || rect.height <= 0 || overviewMap.scale <= 0) return;
+    const px = evt.clientX - rect.left;
+    const py = evt.clientY - rect.top;
+    const worldX = overviewMap.minX + ((px - overviewMap.offsetX) / overviewMap.scale);
+    const worldY = overviewMap.minY + ((py - overviewMap.offsetY) / overviewMap.scale);
+    if(!Number.isFinite(worldX) || !Number.isFinite(worldY)) return;
+    focusViewOnWorldPoint(worldX, worldY);
+  }
+
+  if(overviewCanvas){
+    overviewCanvas.addEventListener('pointerdown', (evt)=>{
+      evt.preventDefault();
+      overviewDragging = true;
+      try { overviewCanvas.setPointerCapture(evt.pointerId); } catch(e){}
+      focusFromOverviewPointer(evt);
+    });
+    overviewCanvas.addEventListener('pointermove', (evt)=>{
+      if(!overviewDragging) return;
+      evt.preventDefault();
+      focusFromOverviewPointer(evt);
+    });
+    overviewCanvas.addEventListener('pointerup', (evt)=>{
+      if(!overviewDragging) return;
+      overviewDragging = false;
+      try { overviewCanvas.releasePointerCapture(evt.pointerId); } catch(e){}
+    });
+    overviewCanvas.addEventListener('pointercancel', ()=>{
+      overviewDragging = false;
+    });
+  }
+  drawOverviewPanel();
 
   // Dynamic Zoom toggle
   document.getElementById('toggleDynamicZoom').addEventListener('click', function(){
@@ -7778,16 +8433,45 @@ if (fileInput) {
         closeTrafficPointModal();
       });
     }
+    if(trafficTabSummary){
+      trafficTabSummary.addEventListener('click', () => switchTrafficTab('summary'));
+    }
+    if(trafficTabDetails){
+      trafficTabDetails.addEventListener('click', () => switchTrafficTab('details'));
+    }
     if(trafficPointSearch){
       trafficPointSearch.addEventListener('input', ()=>{
         renderTrafficPointRows();
       });
     }
+    if(trafficSummarySearch){
+      trafficSummarySearch.addEventListener('input', ()=>{
+        renderTrafficSummaryView(trafficPointState.nodeId, trafficPointState.rows);
+      });
+    }
     if(trafficPointCopy){
       trafficPointCopy.addEventListener('click', async ()=>{
         try {
-          const rows = getFilteredTrafficRows();
-          const txt = buildTrafficPointClipboardText(rows);
+          let txt = '';
+          const summaryActive = trafficTabSummary && trafficTabSummary.classList.contains('active');
+          if(summaryActive && trafficSummaryContent){
+            // Build tab-separated text from both summary tables
+            const lines = [];
+            trafficSummaryContent.querySelectorAll('.tp-summary-section-title, .tp-summary-table').forEach(el => {
+              if(el.classList.contains('tp-summary-section-title')){
+                lines.push('');
+                lines.push(el.textContent);
+              } else {
+                el.querySelectorAll('tr').forEach(tr => {
+                  lines.push(Array.from(tr.querySelectorAll('th,td')).map(c => c.textContent).join('\t'));
+                });
+              }
+            });
+            txt = lines.join('\n').trimStart();
+          } else {
+            const rows = getFilteredTrafficRows();
+            txt = buildTrafficPointClipboardText(rows);
+          }
           if(navigator.clipboard && navigator.clipboard.writeText){
             await navigator.clipboard.writeText(txt);
           } else {
@@ -7798,10 +8482,10 @@ if (fileInput) {
             document.execCommand('copy');
             ta.remove();
           }
-          statusBar.textContent = 'Traffic table copied to clipboard';
+          statusBar.textContent = summaryActive ? 'Traffic summary copied to clipboard' : 'Traffic table copied to clipboard';
         } catch(err) {
-          console.error('Copy traffic table failed', err);
-          statusBar.textContent = 'Copy traffic table failed';
+          console.error('Copy traffic failed', err);
+          statusBar.textContent = 'Copy failed';
         }
       });
     }
