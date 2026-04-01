@@ -920,6 +920,7 @@ body.menu-ui #inspectorPopupBtn.active{
         <select id="hoverTrafficView" aria-label="Hover traffic detail level" class="select-input" style="width:100%;">
           <option value="full">Show Full Traffic</option>
           <option value="summary">Show Summary of Traffic</option>
+          <option value="basic" selected>Show Basic Node Details</option>
         </select>
         <button id="clearFilters" type="button" class="menu-item" role="menuitem">Clear filters</button>
         <button id="enableAllWatching" type="button" class="menu-item" role="menuitem">Turn on watching for all nodes</button>
@@ -1107,6 +1108,12 @@ body.menu-ui #inspectorPopupBtn.active{
         </select>
       </div>
 
+      <div class="inspector-row" id="lockRow">
+        <label for="lockCheckbox">Locked</label>
+        <input id="lockCheckbox" type="checkbox" aria-label="Lock node position and size" />
+        <div style="flex:1;color:var(--muted);font-size:13px">Disable drag, resize, and keyboard nudge</div>
+      </div>
+
       <div class="inspector-row" id="borderRow" style="display:none">
         <label for="borderCheckbox">Border</label>
         <input id="borderCheckbox" type="checkbox" aria-label="Show border for label nodes" checked />
@@ -1272,6 +1279,11 @@ body.menu-ui #inspectorPopupBtn.active{
         <div style="flex:1;color:var(--muted);font-size:13px">When set, this link carries multiplexed inputs (muxInputs list)</div>
       </div>
       <div class="inspector-row" style="margin-top:8px">
+        <label for="bidirectionalCheckbox">Bidirectional</label>
+        <input id="bidirectionalCheckbox" type="checkbox" aria-label="Allow traffic on this link in both directions"/>
+        <div style="flex:1;color:var(--muted);font-size:13px">When set, traffic can route source to target and target to source</div>
+      </div>
+      <div class="inspector-row" style="margin-top:8px">
         <label for="muxInputsInput">Mux inputs</label>
         <input id="muxInputsInput" placeholder="refs/rules (e.g. n10,*2*,!29)" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"/>
       </div>
@@ -1289,6 +1301,17 @@ body.menu-ui #inspectorPopupBtn.active{
         <button id="openAllowedPickerBtn" class="btn" type="button">Pick allowed inputs...</button>
       </div>
 
+      <div id="reverseRuleInputs" style="display:none">
+        <div class="inspector-row" style="margin-top:8px">
+          <label for="muxInputsReverseInput">Mux inputs (reverse)</label>
+          <input id="muxInputsReverseInput" placeholder="target->source rules" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"/>
+        </div>
+        <div class="inspector-row" style="margin-top:8px">
+          <label for="allowedInputsReverse">Allowed inputs (reverse)</label>
+          <input id="allowedInputsReverse" placeholder="target->source rules" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"/>
+        </div>
+      </div>
+
       <!-- Route style for links -->
       <div class="inspector-row" style="margin-top:8px">
         <label for="routeStyleSelect">Route Style</label>
@@ -1296,6 +1319,11 @@ body.menu-ui #inspectorPopupBtn.active{
           <option value="curved">Curved (Bezier)</option>
           <option value="orthogonal">Orthogonal</option>
         </select>
+      </div>
+
+      <div class="inspector-row" style="margin-top:8px">
+        <div style="flex:1"></div>
+        <button id="reverseLinkBtn" class="btn" type="button">Reverse Direction</button>
       </div>
 
       <!-- Waypoint controls for orthogonal links -->
@@ -1337,6 +1365,7 @@ body.menu-ui #inspectorPopupBtn.active{
   <button id="ctxShowTrafficAtPoint" type="button" role="menuitem" style="display: none">Show traffic at this point.</button>
   <button id="ctxToggleNodeWatch" type="button" role="menuitem" style="display: none">Watch upstream traffic</button>
   <button id="ctxViewWatchChanges" type="button" role="menuitem" style="display: none">View watched traffic changes</button>
+  <button id="ctxToggleBidirectional" type="button" role="menuitem" style="display: none">Enable bidirectional</button>
   <button id="ctxGoToUrl" type="button" role="menuitem" style="display: none">Go to URL...</button>
 </div>
 
@@ -1355,12 +1384,27 @@ body.menu-ui #inspectorPopupBtn.active{
   <h4 id="trafficPointTitle">Traffic at this point</h4>
   <div class="tp-tabs" role="tablist">
     <button class="tp-tab-btn active" id="trafficTabSummary" role="tab" aria-selected="true" aria-controls="trafficPanelSummary" type="button">Summary</button>
+    <button class="tp-tab-btn" id="trafficTabSimple" role="tab" aria-selected="false" aria-controls="trafficPanelSimple" type="button">Simple</button>
     <button class="tp-tab-btn" id="trafficTabDetails" role="tab" aria-selected="false" aria-controls="trafficPanelDetails" type="button">Details</button>
   </div>
   <!-- Summary panel -->
   <div id="trafficPanelSummary" role="tabpanel" aria-labelledby="trafficTabSummary">
     <input id="trafficSummarySearch" type="search" placeholder="Filter summary by product, source, target, final destination..." aria-label="Filter traffic summary rows" />
     <div id="trafficSummaryContent"></div>
+  </div>
+  <!-- Simple panel -->
+  <div id="trafficPanelSimple" role="tabpanel" aria-labelledby="trafficTabSimple" style="display:none">
+    <p id="trafficSimpleSummary" class="small-muted">No products.</p>
+    <div id="trafficSimpleListWrap" class="tp-summary-wrap">
+      <table id="trafficSimpleTable" class="tp-summary-table" aria-label="Unique products at this point">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+          </tr>
+        </thead>
+        <tbody id="trafficSimpleBody"></tbody>
+      </table>
+    </div>
   </div>
   <!-- Details panel -->
   <div id="trafficPanelDetails" role="tabpanel" aria-labelledby="trafficTabDetails" style="display:none">
@@ -1661,16 +1705,22 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const linkWidthInput = document.getElementById('linkWidthInput');
   const linkWidthNum = document.getElementById('linkWidthNum');
   const allowedInputsInput = document.getElementById('allowedInputs');
+  const allowedInputsReverseInput = document.getElementById('allowedInputsReverse');
 
   // New mux/demux UI elements
   const multiplexCheckbox = document.getElementById('multiplexCheckbox');
+  const bidirectionalCheckbox = document.getElementById('bidirectionalCheckbox');
   const muxInputsInput = document.getElementById('muxInputsInput');
+  const muxInputsReverseInput = document.getElementById('muxInputsReverseInput');
+  const reverseRuleInputs = document.getElementById('reverseRuleInputs');
   const openMuxPickerBtn = document.getElementById('openMuxPickerBtn');
   const openAllowedPickerBtn = document.getElementById('openAllowedPickerBtn');
 
   const nodeInspectorEl = document.getElementById('nodeInspector');
   const statusRow = document.getElementById('statusRow');
   const modeRow = document.getElementById('modeRow');
+  const lockRow = document.getElementById('lockRow');
+  const lockCheckbox = document.getElementById('lockCheckbox');
   const borderRow = document.getElementById('borderRow');
   const borderCheckbox = document.getElementById('borderCheckbox');
 
@@ -1722,6 +1772,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const ctxShowTrafficAtPoint = document.getElementById('ctxShowTrafficAtPoint');
   const ctxToggleNodeWatch = document.getElementById('ctxToggleNodeWatch');
   const ctxViewWatchChanges = document.getElementById('ctxViewWatchChanges');
+  const ctxToggleBidirectional = document.getElementById('ctxToggleBidirectional');
   const ctxGoToUrl = document.getElementById('ctxGoToUrl');
   const reportModal = document.getElementById('reportModal');
   const reportTitle = document.getElementById('reportTitle');
@@ -1737,10 +1788,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const trafficPointCopy = document.getElementById('trafficPointCopy');
   const trafficPointClose = document.getElementById('trafficPointClose');
   const trafficTabSummary = document.getElementById('trafficTabSummary');
+  const trafficTabSimple = document.getElementById('trafficTabSimple');
   const trafficTabDetails = document.getElementById('trafficTabDetails');
   const trafficPanelSummary = document.getElementById('trafficPanelSummary');
+  const trafficPanelSimple = document.getElementById('trafficPanelSimple');
   const trafficPanelDetails = document.getElementById('trafficPanelDetails');
   const trafficSummaryContent = document.getElementById('trafficSummaryContent');
+  const trafficSimpleSummary = document.getElementById('trafficSimpleSummary');
+  const trafficSimpleBody = document.getElementById('trafficSimpleBody');
   const boundaryNodesModal = document.getElementById('boundaryNodesModal');
   const boundaryNodesTitle = document.getElementById('boundaryNodesTitle');
   const boundaryNodesList = document.getElementById('boundaryNodesList');
@@ -1789,7 +1844,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // filters
   let currentFilterStatus = 'any', currentFilterMode = 'any';
-  let hoverTrafficViewMode = 'full';
+  let hoverTrafficViewMode = 'basic';
 
   // copy buffer
   let copyBuffer = null;
@@ -1807,6 +1862,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // pan state helpers
   let spacePressed = false;
+  let straightLineModifierActive = false;
 
   // render scheduling
   let renderScheduled = false;
@@ -1922,11 +1978,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // Duplicate prevention unless allowed by option or explicit opts.allowParallel
     if(!(allowParallelLinks || opts.allowParallel) && links.some(l=>l.source===src && l.target===tgt)) return;
     pushHistory();
-    const l = { id: linkId(), source: src, target: tgt, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || defaultLinkRouting, waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined };
+    const l = { id: linkId(), source: src, target: tgt, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || defaultLinkRouting, waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined, forceStraight: !!opts.forceStraight, bidirectional: !!opts.bidirectional };
     if(typeof opts.url === 'string') l.url = opts.url;
     if(opts.multiplexed) l.multiplexed = true;
     if(Array.isArray(opts.muxInputs)) l.muxInputs = opts.muxInputs.slice();
     if(Array.isArray(opts.allowedMuxInputs)) l.allowedMuxInputs = opts.allowedMuxInputs.slice();
+    if(Array.isArray(opts.muxInputsReverse)) l.muxInputsReverse = opts.muxInputsReverse.slice();
+    if(Array.isArray(opts.allowedMuxInputsReverse)) l.allowedMuxInputsReverse = opts.allowedMuxInputsReverse.slice();
     links.push(l);
     linksById.set(l.id, l);
     scheduleRender();
@@ -2022,6 +2080,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
     path.style.stroke = strokeColor;
     path.style.color = strokeColor; // ensures marker (currentColor) matches
     path.setAttribute('marker-end','url(#arrow)');
+    if(l.bidirectional) path.setAttribute('marker-start','url(#arrow)');
+    else path.removeAttribute('marker-start');
   }
 
   function diamondPoints(w,h){
@@ -2393,23 +2453,55 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return key;
   }
 
+  function getDirectionalRuleList(linkObj, field, fromNodeId, toNodeId){
+    const forward = Array.isArray(linkObj[field]) ? linkObj[field] : [];
+    if(!linkObj || !linkObj.bidirectional) return forward;
+    const isReverseDir = !!(fromNodeId && toNodeId && fromNodeId === linkObj.target && toNodeId === linkObj.source);
+    if(!isReverseDir) return forward;
+    const reverseField = field + 'Reverse';
+    const reverse = Array.isArray(linkObj[reverseField]) ? linkObj[reverseField] : [];
+    return reverse.length > 0 ? reverse : forward;
+  }
+
   // isLinkActive checks endpoints and mux/demux rules when a productId is provided.
-  function isLinkActive(linkObj, productId){
+  function isLinkActive(linkObj, productId, fromNodeId = null, toNodeId = null){
     if(!linkObj) return false;
     const srcNode = nodesById.get(linkObj.source);
     const tgtNode = nodesById.get(linkObj.target);
     if(!srcNode || !tgtNode) return false;
     if(!isNodeActive(srcNode) || !isNodeActive(tgtNode)) return false;
 
+    const muxRuleList = getDirectionalRuleList(linkObj, 'muxInputs', fromNodeId, toNodeId);
+    const allowedRuleList = getDirectionalRuleList(linkObj, 'allowedMuxInputs', fromNodeId, toNodeId);
+
     // If link is multiplexed and productId provided, ensure product is allowed on this link
     if(linkObj.multiplexed && productId){
-      if(!listContainsProductRef(linkObj.muxInputs, productId)) return false;
+      if(!listContainsProductRef(muxRuleList, productId)) return false;
     }
     // If link has allowedMuxInputs (demux behaviour), ensure it's allowed
-    if(Array.isArray(linkObj.allowedMuxInputs) && linkObj.allowedMuxInputs.length > 0 && productId){
-      if(!listContainsProductRef(linkObj.allowedMuxInputs, productId)) return false;
+    if(Array.isArray(allowedRuleList) && allowedRuleList.length > 0 && productId){
+      if(!listContainsProductRef(allowedRuleList, productId)) return false;
     }
     return true;
+  }
+
+  function buildTraversalMap(){
+    const outMap = new Map();
+    function addEdge(fromId, toId, linkObj){
+      if(!outMap.has(fromId)) outMap.set(fromId, []);
+      outMap.get(fromId).push({ from: fromId, target: toId, link: linkObj });
+    }
+    for(const l of links){
+      addEdge(l.source, l.target, l);
+      if(l.bidirectional) addEdge(l.target, l.source, l);
+    }
+    return outMap;
+  }
+
+  function getTraversableOutgoingEntries(nodeId, productId){
+    const outMap = buildTraversalMap();
+    const neighbors = outMap.get(nodeId) || [];
+    return neighbors.filter(entry => isLinkActive(entry.link, productId, entry.from, entry.target));
   }
 
   function outgoingLiveLinks(nodeId){
@@ -3051,7 +3143,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     const trafficByLinkId = buildReachableLinkProductMap();
     links
-      .filter(l => l.target === srcNode.id)
+      .filter(l => l.target === srcNode.id || (l.bidirectional && l.source === srcNode.id))
       .forEach(l => {
         const ids = trafficByLinkId.get(l.id);
         if(!ids) return;
@@ -3350,6 +3442,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
         link.allowedMuxInputs = checked;
       }
       allowedInputsInput.value = Array.isArray(link.allowedMuxInputs) ? link.allowedMuxInputs.join(',') : '';
+    } else if(pickerState.field === 'muxInputsReverse'){
+      if(checked.length === 0){
+        delete link.muxInputsReverse;
+      } else {
+        link.muxInputsReverse = checked;
+      }
+      if(muxInputsReverseInput) muxInputsReverseInput.value = Array.isArray(link.muxInputsReverse) ? link.muxInputsReverse.join(',') : '';
+    } else if(pickerState.field === 'allowedMuxInputsReverse'){
+      if(checked.length === 0){
+        delete link.allowedMuxInputsReverse;
+      } else {
+        link.allowedMuxInputsReverse = checked;
+      }
+      if(allowedInputsReverseInput) allowedInputsReverseInput.value = Array.isArray(link.allowedMuxInputsReverse) ? link.allowedMuxInputsReverse.join(',') : '';
     }
     scheduleRender();
     updateInspector();
@@ -3392,11 +3498,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function populateMuxConfigForNode(nodeId){
     if(!muxLinkSelect || !muxInputsList) return;
     muxLinkSelect.innerHTML = '';
-    const outs = links.filter(l => l.source === nodeId);
+    const outs = links.filter(l => l.source === nodeId || (l.bidirectional && l.target === nodeId));
     outs.forEach(lk => {
       const opt = document.createElement('option');
       opt.value = lk.id;
-      opt.textContent = `${lk.label || lk.id} → ${lk.target}`;
+      const toNodeId = lk.source === nodeId ? lk.target : lk.source;
+      opt.textContent = `${lk.label || lk.id} → ${toNodeId}`;
       muxLinkSelect.appendChild(opt);
     });
     if(outs.length > 0){
@@ -3517,11 +3624,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const validProducts = [];
     if(!targetId) return validProducts;
 
-    const outMap = new Map();
-    for(const l of links){
-      if(!outMap.has(l.source)) outMap.set(l.source, []);
-      outMap.get(l.source).push({ target: l.target, link: l });
-    }
+    const outMap = buildTraversalMap();
 
     const targetNode = nodesById.get(targetId);
     if(!targetNode) return validProducts;
@@ -3545,7 +3648,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const nb = entry.target;
           const l = entry.link;
 
-          if(!isLinkActive(l, cur.productId)) continue;
+          if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
 
           const nbNode = nodesById.get(nb);
           if(!nbNode) continue;
@@ -3587,12 +3690,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   function buildReachableLinkProductMap(){
     const trafficByLinkId = new Map();
-    const outMap = new Map();
-
-    for(const l of links){
-      if(!outMap.has(l.source)) outMap.set(l.source, []);
-      outMap.get(l.source).push({ target: l.target, link: l });
-    }
+    const outMap = buildTraversalMap();
 
     const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
     for(const prod of productNodes){
@@ -3614,7 +3712,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const nb = entry.target;
           const l = entry.link;
 
-          if(!isLinkActive(l, cur.productId)) continue;
+          if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
 
           if(!trafficByLinkId.has(l.id)) trafficByLinkId.set(l.id, new Set());
           trafficByLinkId.get(l.id).add(cur.productId);
@@ -3652,12 +3750,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   function buildReachableLinkOriginMap(){
     const originsByLinkId = new Map();
-    const outMap = new Map();
-
-    for(const l of links){
-      if(!outMap.has(l.source)) outMap.set(l.source, []);
-      outMap.get(l.source).push({ target: l.target, link: l });
-    }
+    const outMap = buildTraversalMap();
 
     const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
     for(const prod of productNodes){
@@ -3678,7 +3771,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const nb = entry.target;
           const l = entry.link;
 
-          if(!isLinkActive(l, cur.productId)) continue;
+          if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
 
           if(!originsByLinkId.has(l.id)) originsByLinkId.set(l.id, new Map());
           const byProduct = originsByLinkId.get(l.id);
@@ -3720,8 +3813,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(!hoveredNodeId) return;
     const node = nodesById.get(hoveredNodeId);
     if(!node) return;
-    const incomingLinks = links.filter(l => l.target === hoveredNodeId);
-    const trafficByLinkId = buildReachableLinkProductMap();
+    const incomingLinks = links.filter(l => l.target === hoveredNodeId || (l.bidirectional && l.source === hoveredNodeId));
     const lines = [];
     lines.push(`${node.type.charAt(0).toUpperCase() + node.type.slice(1)}: ${node.label || node.id}`);
     if(node.type !== 'analyser'){
@@ -3738,7 +3830,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
     lines.push('');
 
-    if(hoverTrafficViewMode === 'summary'){
+    if(hoverTrafficViewMode === 'basic'){
+      lines.push('Traffic: hidden');
+    } else if(hoverTrafficViewMode === 'summary'){
       const originsByLinkId = buildReachableLinkOriginMap();
       const originSourceIds = new Set();
       incomingLinks.forEach(l => {
@@ -3760,6 +3854,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         summarySources.forEach(src => lines.push(` • ${src}`));
       }
     } else {
+      const trafficByLinkId = buildReachableLinkProductMap();
       const incomingProductIds = new Set();
       incomingLinks.forEach(l => {
         const ids = trafficByLinkId.get(l.id);
@@ -3858,7 +3953,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       map.get(productId).push(entry);
     }
 
-    links.filter(l => l.target === nodeId).forEach(l => {
+    links.filter(l => l.target === nodeId || (l.bidirectional && l.source === nodeId)).forEach(l => {
+      const inboundSourceId = (l.target === nodeId) ? l.source : l.target;
       const productIds = trafficByLinkId.get(l.id);
       if(!productIds || productIds.size === 0) return;
       productIds.forEach(pid => {
@@ -3869,8 +3965,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         pushByProduct(incomingByProduct, pid, {
           link: l.label || '',
           linkId: l.id,
-          source: nodeLabelFor(l.source),
-          sourceId: l.source,
+          source: nodeLabelFor(inboundSourceId),
+          sourceId: inboundSourceId,
           originSource: formatOriginSourceList(originIds),
           originSourceIds: originIds.join('|'),
           multiplexed: l.multiplexed ? 'Yes' : 'No',
@@ -3880,7 +3976,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       });
     });
 
-    links.filter(l => l.source === nodeId).forEach(l => {
+    links.filter(l => l.source === nodeId || (l.bidirectional && l.target === nodeId)).forEach(l => {
+      const outboundTargetId = (l.source === nodeId) ? l.target : l.source;
       const productIds = trafficByLinkId.get(l.id);
       if(!productIds || productIds.size === 0) return;
       productIds.forEach(pid => {
@@ -3891,8 +3988,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         pushByProduct(outgoingByProduct, pid, {
           link: l.label || '',
           linkId: l.id,
-          target: nodeLabelFor(l.target),
-          targetId: l.target,
+          target: nodeLabelFor(outboundTargetId),
+          targetId: outboundTargetId,
           originSource: formatOriginSourceList(originIds),
           originSourceIds: originIds.join('|'),
           multiplexed: l.multiplexed ? 'Yes' : 'No',
@@ -3953,7 +4050,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function collectIncomingTrafficRowsForNode(nodeId, trafficByLinkIdInput){
     const trafficByLinkId = trafficByLinkIdInput || buildReachableLinkProductMap();
     const rows = [];
-    links.filter(l => l.target === nodeId).forEach(l => {
+    links.filter(l => l.target === nodeId || (l.bidirectional && l.source === nodeId)).forEach(l => {
+      const inboundSourceId = (l.target === nodeId) ? l.source : l.target;
       const productIds = trafficByLinkId.get(l.id);
       if(!productIds || productIds.size === 0) return;
       productIds.forEach(pid => {
@@ -3961,8 +4059,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         rows.push({
           product: nodeLabelFor(pid),
           productId: pid,
-          source: nodeLabelFor(l.source),
-          sourceId: l.source,
+          source: nodeLabelFor(inboundSourceId),
+          sourceId: inboundSourceId,
           incomingLink: l.label || '',
           incomingLinkId: l.id,
           productType: productNode ? (productNode.type || 'unknown') : 'virtual',
@@ -4178,21 +4276,73 @@ document.addEventListener('DOMContentLoaded', ()=> {
     trafficPointSummary.textContent = `${filteredRows.length} row(s) shown, ${uniqueProducts.size} unique product(s), rows with incoming link: ${rowsWithIncoming}, rows with outgoing link: ${rowsWithOutgoing}.`;
   }
 
+  function getUniqueTrafficProducts(rows){
+    const unique = new Map();
+    (rows || []).forEach(row => {
+      const key = row && row.productId ? String(row.productId) : `name:${String((row && row.product) || '').toLowerCase()}`;
+      if(!unique.has(key)) unique.set(key, row);
+    });
+    return Array.from(unique.values()).sort((a,b) => {
+      return String(a.product || '').localeCompare(String(b.product || ''), undefined, { sensitivity: 'base' });
+    });
+  }
+
+  function renderTrafficSimpleView(rows){
+    if(!trafficSimpleBody || !trafficSimpleSummary) return;
+    const uniqueProducts = getUniqueTrafficProducts(rows);
+    trafficSimpleBody.innerHTML = '';
+
+    if(uniqueProducts.length === 0){
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.textContent = 'No traffic products at this point.';
+      td.style.fontStyle = 'italic';
+      tr.appendChild(td);
+      trafficSimpleBody.appendChild(tr);
+    } else {
+      uniqueProducts.forEach(row => {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.textContent = row.product || row.productId || '—';
+        tr.appendChild(td);
+        trafficSimpleBody.appendChild(tr);
+      });
+    }
+
+    trafficSimpleSummary.textContent = `${uniqueProducts.length} unique product(s) at this point.`;
+  }
+
   function switchTrafficTab(tab) {
-    if (!trafficTabSummary || !trafficTabDetails) return;
+    if (!trafficTabSummary || !trafficTabSimple || !trafficTabDetails) return;
     if (tab === 'summary') {
       trafficTabSummary.classList.add('active');
+      trafficTabSimple.classList.remove('active');
       trafficTabDetails.classList.remove('active');
       trafficTabSummary.setAttribute('aria-selected', 'true');
+      trafficTabSimple.setAttribute('aria-selected', 'false');
       trafficTabDetails.setAttribute('aria-selected', 'false');
       if (trafficPanelSummary) trafficPanelSummary.style.display = '';
+      if (trafficPanelSimple) trafficPanelSimple.style.display = 'none';
+      if (trafficPanelDetails) trafficPanelDetails.style.display = 'none';
+    } else if (tab === 'simple') {
+      trafficTabSimple.classList.add('active');
+      trafficTabSummary.classList.remove('active');
+      trafficTabDetails.classList.remove('active');
+      trafficTabSimple.setAttribute('aria-selected', 'true');
+      trafficTabSummary.setAttribute('aria-selected', 'false');
+      trafficTabDetails.setAttribute('aria-selected', 'false');
+      if (trafficPanelSimple) trafficPanelSimple.style.display = '';
+      if (trafficPanelSummary) trafficPanelSummary.style.display = 'none';
       if (trafficPanelDetails) trafficPanelDetails.style.display = 'none';
     } else {
       trafficTabDetails.classList.add('active');
+      trafficTabSimple.classList.remove('active');
       trafficTabSummary.classList.remove('active');
       trafficTabDetails.setAttribute('aria-selected', 'true');
+      trafficTabSimple.setAttribute('aria-selected', 'false');
       trafficTabSummary.setAttribute('aria-selected', 'false');
       if (trafficPanelDetails) trafficPanelDetails.style.display = '';
+      if (trafficPanelSimple) trafficPanelSimple.style.display = 'none';
       if (trafficPanelSummary) trafficPanelSummary.style.display = 'none';
     }
   }
@@ -4203,13 +4353,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const terminals = [];
     function dfs(nodeId, depth) {
       if (depth >= MAX_DEPTH) { terminals.push(nodeId); return; }
-      const outs = links.filter(l => l.source === nodeId && isLinkActive(l, productId));
+      const outs = getTraversableOutgoingEntries(nodeId, productId).map(entry => ({ target: entry.target, link: entry.link }));
       if (!outs.length) { terminals.push(nodeId); return; }
-      for (const l of outs) {
-        const key = `${l.target}|${productId}`;
+      for (const out of outs) {
+        const key = `${out.target}|${productId}`;
         if (visited.has(key)) continue;
         visited.add(key);
-        dfs(l.target, depth + 1);
+        dfs(out.target, depth + 1);
       }
     }
     visited.add(`${startNodeId}|${productId}`);
@@ -4323,6 +4473,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(trafficPointSearch) trafficPointSearch.value = '';
     renderTrafficPointRows();
     renderTrafficSummaryView(nodeId, trafficPointState.rows);
+    renderTrafficSimpleView(trafficPointState.rows);
     switchTrafficTab('summary');
 
     trafficPointModal.style.display = 'block';
@@ -4390,7 +4541,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
        continue;
      }
 
-     const outs = links.filter(l => l.source === cur.nodeId && isLinkActive(l, cur.productId));
+     const outs = getTraversableOutgoingEntries(cur.nodeId, cur.productId).map(entry => ({
+       id: entry.link.id,
+       label: entry.link.label,
+       target: entry.target,
+       linkObj: entry.link
+     }));
      if (!outs || outs.length === 0) {
        result.push(cur.path);
        continue;
@@ -4829,7 +4985,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
       // distinct parallel curves.
       let perpUx = 0, perpUy = 0, parallelOffset = 0;
       try {
-        const samePair = links.filter(x => x.source === l.source && x.target === l.target);
+        const samePair = links.filter(x =>
+          (x.source === l.source && x.target === l.target)
+          || (l.bidirectional && x.bidirectional && x.source === l.target && x.target === l.source)
+        );
         const pairCount = samePair.length;
         if (pairCount > 1) {
           const index = samePair.findIndex(x => x.id === l.id);
@@ -4853,7 +5012,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
       // Generate path based on routing style
       let d;
       const mappedEndpoints = (sRender.id !== s.id) || (tRender.id !== t.id);
-      if(l.routing === 'orthogonal' && !mappedEndpoints){
+      const shouldForceStraight = !!l.forceStraight || (
+        straightLineModifierActive
+        && selected
+        && selected.type === 'link'
+        && selected.id === l.id
+      );
+
+      if(shouldForceStraight){
+        d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+      } else if(l.routing === 'orthogonal' && !mappedEndpoints){
         d = orthogonalPath({x: a.x, y: a.y}, {x: b.x, y: b.y}, l.waypoints || []);
       } else {
         d = `M ${a.x} ${a.y} C ${cx1} ${cy1} ${cx2} ${cy2} ${b.x} ${b.y}`;
@@ -4914,6 +5082,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           }
           selected = {type:'link', id: l.id};
           selectedNodes.clear();
+          if((e.ctrlKey || e.metaKey) && !l.forceStraight){
+            pushHistory();
+            l.forceStraight = true;
+          }
           updateInspector();
           scheduleRender();
           linkGroup.focus && linkGroup.focus();
@@ -4936,6 +5108,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           // Select this link for visibility
           selected = { type: 'link', id: l.id };
           selectedNodes.clear();
+          if((e.ctrlKey || e.metaKey) && !l.forceStraight){
+            pushHistory();
+            l.forceStraight = true;
+          }
           updateInspector();
           scheduleRender();
 
@@ -5005,6 +5181,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const pathEl = linkGroup.querySelector('path');
       const textEl = linkGroup.querySelector('text');
       pathEl.setAttribute('d', d);
+      if(l.bidirectional) pathEl.setAttribute('marker-start','url(#arrow)');
+      else pathEl.removeAttribute('marker-start');
 
       try {
         const prevLen = linkLengths.get(l.id);
@@ -5213,8 +5391,19 @@ document.addEventListener('DOMContentLoaded', ()=> {
             function handleMove(me) {
               const clientX = me.clientX - rect.left;
               const clientY = me.clientY - rect.top;
-              const worldX = (clientX * (vb.width / rect.width) - panX) / zoom;
-              const worldY = (clientY * (vb.height / rect.height) - panY) / zoom;
+              let worldX = (clientX * (vb.width / rect.width) - panX) / zoom;
+              let worldY = (clientY * (vb.height / rect.height) - panY) / zoom;
+              if (me.ctrlKey || me.metaKey) {
+                // Snap dragged endpoint to horizontal/vertical relative to the opposite endpoint.
+                const anchor = { x: b.x, y: b.y };
+                const dx = worldX - anchor.x;
+                const dy = worldY - anchor.y;
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                  worldY = anchor.y;
+                } else {
+                  worldX = anchor.x;
+                }
+              }
               // Calculate angle from source node center to mouse position
               const cx = sourceNode.x + sourceNode.w/2;
               const cy = sourceNode.y + sourceNode.h/2;
@@ -5257,8 +5446,19 @@ document.addEventListener('DOMContentLoaded', ()=> {
             function handleMove(me) {
               const clientX = me.clientX - rect.left;
               const clientY = me.clientY - rect.top;
-              const worldX = (clientX * (vb.width / rect.width) - panX) / zoom;
-              const worldY = (clientY * (vb.height / rect.height) - panY) / zoom;
+              let worldX = (clientX * (vb.width / rect.width) - panX) / zoom;
+              let worldY = (clientY * (vb.height / rect.height) - panY) / zoom;
+              if (me.ctrlKey || me.metaKey) {
+                // Snap dragged endpoint to horizontal/vertical relative to the opposite endpoint.
+                const anchor = { x: a.x, y: a.y };
+                const dx = worldX - anchor.x;
+                const dy = worldY - anchor.y;
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                  worldY = anchor.y;
+                } else {
+                  worldX = anchor.x;
+                }
+              }
               // Calculate angle from target node center to mouse position
               const cx = targetNode.x + targetNode.w/2;
               const cy = targetNode.y + targetNode.h/2;
@@ -5389,9 +5589,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
             e.preventDefault();
             const delta = nudges[e.key];
             if(selected && selected.type==='node' && selected.id === nodeGroup.dataset.id){
-              pushHistory();
               const nobj = nodesById.get(nodeGroup.dataset.id);
-              if(nobj){ nobj.x += delta[0]; nobj.y += delta[1]; scheduleRender(); }
+              if(nobj && !nobj.locked){
+                pushHistory();
+                nobj.x += delta[0]; nobj.y += delta[1]; scheduleRender();
+              }
             } else {
               selected = {type:'node', id: nodeGroup.dataset.id};
               selectedNodes.clear();
@@ -5670,7 +5872,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
         // Skip rendering ports if at semantic-zoom level 2 (when dynamic zoom enabled)
         if (semLevel !== 2 && (n.type === 'multiplexer' || n.type === 'demultiplexer' || n.type === 'converter' || n.type === 'autoConverter' || n.type === 'productSplitter')) {
           if(n.type === 'multiplexer'){
-            const inputs = links.filter(l => l.target === n.id).map(l => l.source);
+            const inputs = links
+              .filter(l => l.target === n.id || (l.bidirectional && l.source === n.id))
+              .map(l => (l.target === n.id ? l.source : l.target));
             const count = Math.max(1, inputs.length || 2);
             for(let i=0;i<count;i++){
               const cy = Math.round((h/(count+1)) * (i+1));
@@ -5700,7 +5904,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
             inC.setAttribute('stroke', '#08303a');
             inC.setAttribute('stroke-width', 1);
             portsGroup.appendChild(inC);
-            const outputs = links.filter(l => l.source === n.id).map(l => l.target);
+            const outputs = links
+              .filter(l => l.source === n.id || (l.bidirectional && l.target === n.id))
+              .map(l => (l.source === n.id ? l.target : l.source));
             const count = Math.max(1, outputs.length || 2);
             for(let i=0;i<count;i++){
               const cy = Math.round((h/(count+1)) * (i+1));
@@ -5782,7 +5988,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         }
       }
 
-      const showHandles = selected && selected.type === 'node' && selected.id === n.id;
+      const showHandles = selected && selected.type === 'node' && selected.id === n.id && !n.locked;
       if(hg) hg.style.display = showHandles ? 'block' : 'none';
 
       nodesToKeep.add(n.id);
@@ -5852,13 +6058,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
     linkWidthInput.value = 2;
     linkWidthNum.value = 2;
     if(allowedInputsInput) allowedInputsInput.value = '';
+    if(allowedInputsReverseInput) allowedInputsReverseInput.value = '';
     if(multiplexCheckbox) multiplexCheckbox.checked = false;
     if(muxInputsInput) muxInputsInput.value = '';
+    if(muxInputsReverseInput) muxInputsReverseInput.value = '';
+    if(reverseRuleInputs) reverseRuleInputs.style.display = 'none';
 
     linkInspectorEl.style.display = 'none';
     linkInspectorEl.setAttribute('aria-hidden', 'true');
     nodeInspectorEl.style.display = 'block';
     if(borderRow) borderRow.style.display = 'none';
+    if(lockRow) lockRow.style.display = 'flex';
+    if(lockCheckbox) lockCheckbox.checked = false;
     if(statusRow) statusRow.style.display = 'flex';
     if(modeRow) modeRow.style.display = 'flex';
     if(muxConfig) muxConfig.style.display = 'none';
@@ -5896,6 +6107,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         shapeSelect.disabled = first.type === 'boundary';
         if(statusSelect) statusSelect.value = first.status || 'online';
         if(modeSelect) modeSelect.value = first.mode || 'live';
+        if(lockCheckbox) lockCheckbox.checked = !!first.locked;
         if(opacityRow) opacityRow.style.display = 'flex';
         const v = (typeof first.opacity === 'number') ? Math.round(first.opacity * 100) : 100;
         opacityInput.value = v;
@@ -5964,17 +6176,21 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(n.type === 'label'){
         if(statusRow) statusRow.style.display = 'none';
         if(modeRow) modeRow.style.display = 'none';
+        if(lockRow) lockRow.style.display = 'flex';
         if(borderRow) borderRow.style.display = 'flex';
         if(borderCheckbox) borderCheckbox.checked = !(n.border === false);
       } else if(n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary'){
         if(statusRow) statusRow.style.display = 'none';
         if(modeRow) modeRow.style.display = 'none';
+        if(lockRow) lockRow.style.display = 'flex';
         if(borderRow) borderRow.style.display = 'none';
       } else {
         if(statusRow) statusRow.style.display = 'flex';
         if(modeRow) modeRow.style.display = 'flex';
+        if(lockRow) lockRow.style.display = 'flex';
         if(borderRow) borderRow.style.display = 'none';
       }
+      if(lockCheckbox) lockCheckbox.checked = !!n.locked;
 
       if(n.type === 'arrow' || n.shape === 'arrow'){
         if(directionRow) directionRow.style.display = 'flex';
@@ -6044,6 +6260,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
 
       if(multiplexCheckbox) multiplexCheckbox.checked = !!l.multiplexed;
+      if(bidirectionalCheckbox) bidirectionalCheckbox.checked = !!l.bidirectional;
+      if(reverseRuleInputs) reverseRuleInputs.style.display = l.bidirectional ? 'block' : 'none';
+      if(muxInputsReverseInput){
+        muxInputsReverseInput.value = (Array.isArray(l.muxInputsReverse) && l.muxInputsReverse.length > 0) ? l.muxInputsReverse.join(',') : '';
+        muxInputsReverseInput.dataset.editingLinkId = l.id;
+      }
+      if(allowedInputsReverseInput){
+        allowedInputsReverseInput.value = (Array.isArray(l.allowedMuxInputsReverse) && l.allowedMuxInputsReverse.length > 0) ? l.allowedMuxInputsReverse.join(',') : '';
+        allowedInputsReverseInput.dataset.editingLinkId = l.id;
+      }
       
       // Route style
       const routeStyleSelect = document.getElementById('routeStyleSelect');
@@ -6081,6 +6307,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       linkInspectorEl.setAttribute('aria-hidden', 'false');
       nodeInspectorEl.style.display = 'none';
       if(opacityRow) opacityRow.style.display = 'none';
+      if(lockRow) lockRow.style.display = 'none';
       borderRow.style.display = 'none';
     }
   }
@@ -6236,13 +6463,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const v = Math.max(40, +e.target.value || 40);
     if(selectedNodes.size > 0){
       pushHistory();
-      selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n) n.w = v; });
+      selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n && !n.locked) n.w = v; });
       scheduleRender();
       return;
     }
     if(selected && selected.type==='node'){
       const n = nodesById.get(selected.id);
-      if(n){ pushHistory(); n.w = v; scheduleRender(); }
+      if(n && !n.locked){ pushHistory(); n.w = v; scheduleRender(); }
     }
   });
 
@@ -6251,13 +6478,32 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const v = Math.max(30, +e.target.value || 30);
     if(selectedNodes.size > 0){
       pushHistory();
-      selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n) n.h = v; });
+      selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n && !n.locked) n.h = v; });
       scheduleRender();
       return;
     }
     if(selected && selected.type==='node'){
       const n = nodesById.get(selected.id);
-      if(n){ pushHistory(); n.h = v; scheduleRender(); }
+      if(n && !n.locked){ pushHistory(); n.h = v; scheduleRender(); }
+    }
+  });
+
+  lockCheckbox.addEventListener('change', (e) => {
+    if(selectedNodes.size > 0){
+      pushHistory();
+      selectedNodes.forEach(id => {
+        const n = nodesById.get(id);
+        if(n) n.locked = !!e.target.checked;
+      });
+      scheduleRender();
+      return;
+    }
+    if(selected && selected.type === 'node'){
+      const n = nodesById.get(selected.id);
+      if(!n) return;
+      pushHistory();
+      n.locked = !!e.target.checked;
+      scheduleRender();
     }
   });
 
@@ -6559,6 +6805,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
           path.style.stroke = l.color;
           path.style.color = l.color;
           path.setAttribute('marker-end','url(#arrow)');
+          if(l.bidirectional) path.setAttribute('marker-start','url(#arrow)');
+          else path.removeAttribute('marker-start');
         }
       }
       scheduleRender();
@@ -6608,6 +6856,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
   });
 
+  bidirectionalCheckbox.addEventListener('change', (e)=>{
+    if(selected && selected.type === 'link'){
+      const l = linksById.get(selected.id);
+      if(!l) return;
+      pushHistory();
+      l.bidirectional = !!e.target.checked;
+      scheduleRender();
+      updateInspector();
+    }
+  });
+
   muxInputsInput.addEventListener('input', (e)=>{
     if(selected && selected.type === 'link'){
       const l = linksById.get(selected.id);
@@ -6642,6 +6901,53 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
   });
 
+  function commitMuxInputsReverseFromField(){
+    const linkId = (muxInputsReverseInput && muxInputsReverseInput.dataset && muxInputsReverseInput.dataset.editingLinkId)
+      || (selected && selected.type === 'link' ? selected.id : null);
+    if(!linkId) return;
+    const l = linksById.get(linkId);
+    if(!l) return;
+    const raw = String((muxInputsReverseInput && muxInputsReverseInput.value) || '').trim();
+    if(raw === '') delete l.muxInputsReverse;
+    else l.muxInputsReverse = raw.split(',').map(s=>s.trim()).filter(Boolean);
+  }
+
+  function commitAllowedInputsReverseFromField(){
+    const linkId = (allowedInputsReverseInput && allowedInputsReverseInput.dataset && allowedInputsReverseInput.dataset.editingLinkId)
+      || (selected && selected.type === 'link' ? selected.id : null);
+    if(!linkId) return;
+    const l = linksById.get(linkId);
+    if(!l) return;
+    const raw = String((allowedInputsReverseInput && allowedInputsReverseInput.value) || '').trim();
+    if(raw === '') delete l.allowedMuxInputsReverse;
+    else l.allowedMuxInputsReverse = raw.split(',').map(s=>s.trim()).filter(Boolean);
+  }
+
+  function commitReverseRuleFields(){
+    pushHistory();
+    commitMuxInputsReverseFromField();
+    commitAllowedInputsReverseFromField();
+    scheduleRender();
+  }
+
+  if(muxInputsReverseInput){
+    muxInputsReverseInput.addEventListener('focus', ()=>{
+      if(selected && selected.type === 'link') muxInputsReverseInput.dataset.editingLinkId = selected.id;
+    });
+    muxInputsReverseInput.addEventListener('input', commitReverseRuleFields);
+    muxInputsReverseInput.addEventListener('change', commitReverseRuleFields);
+    muxInputsReverseInput.addEventListener('blur', commitReverseRuleFields);
+  }
+
+  if(allowedInputsReverseInput){
+    allowedInputsReverseInput.addEventListener('focus', ()=>{
+      if(selected && selected.type === 'link') allowedInputsReverseInput.dataset.editingLinkId = selected.id;
+    });
+    allowedInputsReverseInput.addEventListener('input', commitReverseRuleFields);
+    allowedInputsReverseInput.addEventListener('change', commitReverseRuleFields);
+    allowedInputsReverseInput.addEventListener('blur', commitReverseRuleFields);
+  }
+
   borderCheckbox.addEventListener('change', (e) => {
     if(selected && selected.type === 'node'){
       const n = nodesById.get(selected.id);
@@ -6656,7 +6962,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   document.getElementById('filterStatus').addEventListener('change', e=>{ currentFilterStatus = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
   document.getElementById('filterMode').addEventListener('change', e=>{ currentFilterMode = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
   document.getElementById('hoverTrafficView').addEventListener('change', e=>{
-    hoverTrafficViewMode = (e.target.value === 'summary') ? 'summary' : 'full';
+    const mode = e.target.value;
+    hoverTrafficViewMode = (mode === 'basic' || mode === 'summary') ? mode : 'full';
     updateTopActionStateDisplay();
     if(hoveredNodeId) updateUpstreamTooltip();
   });
@@ -6750,6 +7057,21 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // Keyboard shortcuts & pan tracking
   document.addEventListener('keydown', (e) => {
+    const nextStraightLineModifierActive = !!(e.ctrlKey || e.metaKey);
+    // Only lock the selected link to straight when Ctrl/Meta is pressed alone (not as part of Ctrl+C etc)
+    if((e.key === 'Control' || e.key === 'Meta') && selected && selected.type === 'link'){
+      const selectedLink = linksById.get(selected.id);
+      if(selectedLink && !selectedLink.forceStraight){
+        pushHistory();
+        selectedLink.forceStraight = true;
+        scheduleRender();
+      }
+    }
+    if(nextStraightLineModifierActive !== straightLineModifierActive){
+      straightLineModifierActive = nextStraightLineModifierActive;
+      scheduleRender();
+    }
+
     const active = document.activeElement;
     const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
     if(e.code === 'Space' && !typing){
@@ -6770,6 +7092,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
   });
 
   document.addEventListener('keyup', (e) => {
+    const nextStraightLineModifierActive = !!(e.ctrlKey || e.metaKey);
+    if(nextStraightLineModifierActive !== straightLineModifierActive){
+      straightLineModifierActive = nextStraightLineModifierActive;
+      scheduleRender();
+    }
+
     const active = document.activeElement;
     const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
     if(e.code === 'Space' && !typing){
@@ -6778,10 +7106,46 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
   });
 
+  window.addEventListener('blur', () => {
+    if(!straightLineModifierActive) return;
+    straightLineModifierActive = false;
+    scheduleRender();
+  });
+
   // -----------------
   // Copy / Paste / Save / Load / Export
   // -----------------
   function copySelected(){
+    // If a link is selected (and no nodes), copy the link
+    if(selected && selected.type === 'link' && selectedNodes.size === 0){
+      const l = linksById.get(selected.id);
+      if(!l){ copyBuffer = null; return; }
+      copyBuffer = {
+        type: 'link',
+        linkData: {
+          source: l.source,
+          target: l.target,
+          label: l.label,
+          color: l.color,
+          strokeWidth: typeof l.strokeWidth === 'number' ? l.strokeWidth : 2,
+          routing: l.routing || defaultLinkRouting,
+          waypoints: Array.isArray(l.waypoints) ? l.waypoints.slice() : [],
+          sourceEndpointAngle: typeof l.sourceEndpointAngle === 'number' ? l.sourceEndpointAngle : undefined,
+          targetEndpointAngle: typeof l.targetEndpointAngle === 'number' ? l.targetEndpointAngle : undefined,
+          forceStraight: !!l.forceStraight,
+          bidirectional: !!l.bidirectional,
+          multiplexed: !!l.multiplexed,
+          muxInputs: Array.isArray(l.muxInputs) ? l.muxInputs.slice() : undefined,
+          allowedMuxInputs: Array.isArray(l.allowedMuxInputs) ? l.allowedMuxInputs.slice() : undefined,
+          muxInputsReverse: Array.isArray(l.muxInputsReverse) ? l.muxInputsReverse.slice() : undefined,
+          allowedMuxInputsReverse: Array.isArray(l.allowedMuxInputsReverse) ? l.allowedMuxInputsReverse.slice() : undefined,
+          url: typeof l.url === 'string' ? l.url : undefined
+        }
+      };
+      try { sessionStorage.setItem('topo_copy', JSON.stringify(copyBuffer)); } catch(e){}
+      statusBar.textContent = 'Link copied';
+      return;
+    }
     const ids = selectedNodes.size > 0 ? Array.from(selectedNodes) : (selected && selected.type==='node' ? [selected.id] : []);
     if(ids.length === 0){ copyBuffer = null; sessionStorage.removeItem('topo_copy'); statusBar.textContent=''; return; }
     const selNodes = nodes.filter(n => ids.includes(n.id));
@@ -6810,6 +7174,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       splitterOutputs: Array.isArray(n.splitterOutputs) ? n.splitterOutputs.slice() : undefined,
       splitterPrefixInputName: typeof n.splitterPrefixInputName === 'boolean' ? n.splitterPrefixInputName : undefined,
       splitterForwardNodeName: typeof n.splitterForwardNodeName === 'boolean' ? n.splitterForwardNodeName : undefined,
+      locked: !!n.locked,
       direction: typeof n.direction === 'number' ? n.direction : undefined
     }));
     const idToIndex = {};
@@ -6826,9 +7191,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
         waypoints: Array.isArray(l.waypoints) ? l.waypoints.slice() : [],
         sourceEndpointAngle: typeof l.sourceEndpointAngle === 'number' ? l.sourceEndpointAngle : undefined,
         targetEndpointAngle: typeof l.targetEndpointAngle === 'number' ? l.targetEndpointAngle : undefined,
+        forceStraight: !!l.forceStraight,
+        bidirectional: !!l.bidirectional,
         multiplexed: !!l.multiplexed,
         muxInputs: Array.isArray(l.muxInputs) ? l.muxInputs.slice() : undefined,
         allowedMuxInputs: Array.isArray(l.allowedMuxInputs) ? l.allowedMuxInputs.slice() : undefined,
+        muxInputsReverse: Array.isArray(l.muxInputsReverse) ? l.muxInputsReverse.slice() : undefined,
+        allowedMuxInputsReverse: Array.isArray(l.allowedMuxInputsReverse) ? l.allowedMuxInputsReverse.slice() : undefined,
         url: (typeof l.url === 'string') ? l.url : undefined
       }));
     copyBuffer = { nodes: bufNodes, links: bufLinks };
@@ -6837,6 +7206,26 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   function pasteCopiedAt(worldX, worldY){
+    // Handle link paste: duplicate it connecting the same nodes
+    if(copyBuffer && copyBuffer.type === 'link'){
+      const ld = copyBuffer.linkData;
+      if(!ld || !nodesById.has(ld.source) || !nodesById.has(ld.target)){
+        statusBar.textContent = 'Cannot paste link: source or target node no longer exists.';
+        return;
+      }
+      // addLink calls pushHistory internally; don't call it here too.
+      // Preserve endpoint angles so pasted links keep manually moved endpoint positions.
+      const pasteOpts = Object.assign({}, ld, { allowParallel: true, forceStraight: false });
+      const newLink = addLink(ld.source, ld.target, pasteOpts);
+      if(newLink){
+        selected = { type: 'link', id: newLink.id };
+        selectedNodes.clear();
+        updateInspector();
+        scheduleRender();
+        statusBar.textContent = 'Link pasted';
+      }
+      return;
+    }
     if(!copyBuffer || !copyBuffer.nodes || copyBuffer.nodes.length===0) return;
     pushHistory();
     const oldToNew = {};
@@ -6865,7 +7254,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         labelVPos: (typeof bn.labelVPos === 'string') ? bn.labelVPos : 'middle',
         fontColor: (typeof bn.fontColor === 'string') ? bn.fontColor : '#0f1724',
         fontFamily: (typeof bn.fontFamily === 'string') ? bn.fontFamily : "Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial",
-        fontStyle: (typeof bn.fontStyle === 'string') ? bn.fontStyle : 'normal'
+        fontStyle: (typeof bn.fontStyle === 'string') ? bn.fontStyle : 'normal',
+        locked: !!bn.locked
       };
       if(Array.isArray(bn.converterMappings)){
         newNode.converterMappings = bn.converterMappings.map(m => ({ from: m.from, to: m.to }));
@@ -6892,6 +7282,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(srcNew && tgtNew) {
         const remappedMuxInputs = Array.isArray(bl.muxInputs) ? bl.muxInputs.map(i => (oldToNew[i] || i)) : undefined;
         const remappedAllowed = Array.isArray(bl.allowedMuxInputs) ? bl.allowedMuxInputs.map(i => (oldToNew[i] || i)) : undefined;
+        const remappedMuxInputsReverse = Array.isArray(bl.muxInputsReverse) ? bl.muxInputsReverse.map(i => (oldToNew[i] || i)) : undefined;
+        const remappedAllowedReverse = Array.isArray(bl.allowedMuxInputsReverse) ? bl.allowedMuxInputsReverse.map(i => (oldToNew[i] || i)) : undefined;
         addLink(srcNew, tgtNew, {
           label: bl.label,
           color: bl.color,
@@ -6900,9 +7292,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
           waypoints: Array.isArray(bl.waypoints) ? bl.waypoints.slice() : [],
           sourceEndpointAngle: typeof bl.sourceEndpointAngle === 'number' ? bl.sourceEndpointAngle : undefined,
           targetEndpointAngle: typeof bl.targetEndpointAngle === 'number' ? bl.targetEndpointAngle : undefined,
+          forceStraight: !!bl.forceStraight,
+          bidirectional: !!bl.bidirectional,
           multiplexed: !!bl.multiplexed,
           muxInputs: remappedMuxInputs,
           allowedMuxInputs: remappedAllowed,
+          muxInputsReverse: remappedMuxInputsReverse,
+          allowedMuxInputsReverse: remappedAllowedReverse,
           url: (typeof bl.url === 'string') ? bl.url : undefined
         });
       }
@@ -7076,6 +7472,7 @@ if (fileInput) {
         if (typeof r.splitterForwardNodeName === 'boolean') nodeObj.splitterForwardNodeName = r.splitterForwardNodeName;
         else if(type === 'productSplitter') nodeObj.splitterForwardNodeName = true;
         if (typeof r.direction === 'number' && isFinite(r.direction)) nodeObj.direction = r.direction % 360;
+        if (typeof r.locked === 'boolean') nodeObj.locked = r.locked;
         sanitizedNodes.push(nodeObj);
         if (origId) originalToSanitized[origId] = chosen;
         labelToId[label] = chosen;
@@ -7114,10 +7511,14 @@ if (fileInput) {
         const sourceEndpointAngle = typeof rl.sourceEndpointAngle === 'number' ? rl.sourceEndpointAngle : undefined;
         const targetEndpointAngle = typeof rl.targetEndpointAngle === 'number' ? rl.targetEndpointAngle : undefined;
         const clean = { id, source: src, target: tgt, label, color, strokeWidth, routing, waypoints, sourceEndpointAngle, targetEndpointAngle };
+        if (typeof rl.forceStraight === 'boolean') clean.forceStraight = rl.forceStraight;
+        if (typeof rl.bidirectional === 'boolean') clean.bidirectional = rl.bidirectional;
         if (typeof rl.url === 'string') clean.url = rl.url;
         if (rl.multiplexed) clean.multiplexed = true;
         if (Array.isArray(rl.muxInputs)) clean.muxInputs = rl.muxInputs.slice();
         if (Array.isArray(rl.allowedMuxInputs)) clean.allowedMuxInputs = rl.allowedMuxInputs.slice();
+        if (Array.isArray(rl.muxInputsReverse)) clean.muxInputsReverse = rl.muxInputsReverse.slice();
+        if (Array.isArray(rl.allowedMuxInputsReverse)) clean.allowedMuxInputsReverse = rl.allowedMuxInputsReverse.slice();
         sanitizedLinks.push(clean);
       });
 
@@ -7206,7 +7607,9 @@ if (fileInput) {
             routing: normalizeRoutingStyle(sl.routing),
             waypoints: Array.isArray(sl.waypoints) ? sl.waypoints.slice() : [],
             sourceEndpointAngle: typeof sl.sourceEndpointAngle === 'number' ? sl.sourceEndpointAngle : undefined,
-            targetEndpointAngle: typeof sl.targetEndpointAngle === 'number' ? sl.targetEndpointAngle : undefined
+            targetEndpointAngle: typeof sl.targetEndpointAngle === 'number' ? sl.targetEndpointAngle : undefined,
+            forceStraight: !!sl.forceStraight,
+            bidirectional: !!sl.bidirectional
           };
           if (typeof sl.url === 'string') newLink.url = sl.url;
           if (sl.multiplexed) newLink.multiplexed = true;
@@ -7216,6 +7619,12 @@ if (fileInput) {
           }
           if (Array.isArray(sl.allowedMuxInputs)) {
             newLink.allowedMuxInputs = sl.allowedMuxInputs.map(i => (remap[i] || i)).filter(Boolean);
+          }
+          if (Array.isArray(sl.muxInputsReverse)) {
+            newLink.muxInputsReverse = sl.muxInputsReverse.map(i => (remap[i] || i)).filter(Boolean);
+          }
+          if (Array.isArray(sl.allowedMuxInputsReverse)) {
+            newLink.allowedMuxInputsReverse = sl.allowedMuxInputsReverse.map(i => (remap[i] || i)).filter(Boolean);
           }
           links.push(newLink);
           linksById.set(newLink.id, newLink);
@@ -7549,6 +7958,7 @@ if (fileInput) {
     if(allowParallelLinks) chips.push('Parallel Links');
     if(currentFilterStatus && currentFilterStatus !== 'any') chips.push(`Filter status: ${currentFilterStatus}`);
     if(currentFilterMode && currentFilterMode !== 'any') chips.push(`Filter mode: ${currentFilterMode}`);
+    if(hoverTrafficViewMode === 'basic') chips.push('Hover: basic details');
     if(hoverTrafficViewMode === 'summary') chips.push('Hover: summary traffic');
 
     if(chips.length === 0){
@@ -7736,6 +8146,33 @@ if (fileInput) {
     });
   }
 
+  const reverseLinkBtn = document.getElementById('reverseLinkBtn');
+  if(reverseLinkBtn){
+    reverseLinkBtn.addEventListener('click', ()=>{
+      if(!(selected && selected.type === 'link')) return;
+      const l = linksById.get(selected.id);
+      if(!l) return;
+
+      pushHistory();
+
+      const prevSource = l.source;
+      l.source = l.target;
+      l.target = prevSource;
+
+      const prevSourceAngle = l.sourceEndpointAngle;
+      l.sourceEndpointAngle = l.targetEndpointAngle;
+      l.targetEndpointAngle = prevSourceAngle;
+
+      if(Array.isArray(l.waypoints) && l.waypoints.length > 1){
+        l.waypoints = l.waypoints.slice().reverse();
+      }
+
+      scheduleRender();
+      updateInspector();
+      statusBar.textContent = 'Link direction reversed';
+    });
+  }
+
   // Click on canvas to add waypoint
   svg.addEventListener('click', (e)=>{
     if(addingWaypoint && selected && selected.type==='link'){
@@ -7879,17 +8316,26 @@ if (fileInput) {
     evt.preventDefault();
     const n = nodesById.get(nodeId);
     if(!n) return;
+    if(n.locked) return;
     const pt = getPointFromEvent(evt);
     
     // If dragging a boundary node, collect all child nodes
     let childNodes = [];
     let childStartPositions = {};
     if(n.type === 'boundary'){
-      childNodes = getNodesInsideBoundary(n);
+      childNodes = getNodesInsideBoundary(n).filter(child => !child.locked);
       childNodes.forEach(child => {
         childStartPositions[child.id] = { x: child.x, y: child.y };
       });
     }
+
+    const dragNodeIds = (selectedNodes.has(n.id) && selectedNodes.size > 1)
+      ? Array.from(selectedNodes).filter(id => {
+          const node = nodesById.get(id);
+          return !!(node && !node.locked);
+        })
+      : [nodeId];
+    if(dragNodeIds.length === 0) return;
     
     pointerState = { 
       type:'drag', 
@@ -7901,7 +8347,8 @@ if (fileInput) {
       pointerId: evt.pointerId,
       childNodeIds: childNodes.map(c => c.id),
       childStartPositions: childStartPositions,
-      isBoundaryDrag: n && n.type === 'boundary' && childNodes.length > 0
+      isBoundaryDrag: n && n.type === 'boundary' && childNodes.length > 0,
+      dragNodeIds
     };
     try { svg.setPointerCapture(evt.pointerId); } catch(e){}
   }
@@ -7909,6 +8356,7 @@ if (fileInput) {
     evt.preventDefault();
     const n = nodesById.get(nodeId);
     if(!n) return;
+    if(n.locked) return;
     const pt = getPointFromEvent(evt);
     pointerState = { type:'resize', nodeId, corner, startPointerX: pt.x, startPointerY: pt.y, startW: n.w, startH: n.h, startNodeX: n.x, startNodeY: n.y, pointerId: evt.pointerId };
     try { svg.setPointerCapture(evt.pointerId); } catch(e){}
@@ -7947,9 +8395,10 @@ if (fileInput) {
         }
       } else if(selectedNodes.has(n.id) && selectedNodes.size > 1){
         if(!pointerState.moved){ pushHistory(); pointerState.moved = true; }
-        selectedNodes.forEach(id=>{
+        const dragIds = Array.isArray(pointerState.dragNodeIds) ? pointerState.dragNodeIds : Array.from(selectedNodes);
+        dragIds.forEach(id=>{
           const nn = nodesById.get(id);
-          if(nn){ nn.x = nn.x + dx; nn.y = nn.y + dy; }
+          if(nn && !nn.locked){ nn.x = nn.x + dx; nn.y = nn.y + dy; }
         });
         pointerState.startPointerX = pt.x; pointerState.startPointerY = pt.y;
       } else {
@@ -8120,7 +8569,10 @@ if (fileInput) {
         const srcNode = nodesById.get(connectSource);
         const tgtNode = nodesById.get(id);
         if(srcNode && tgtNode && srcNode.type === 'multiplexer' && tgtNode.type === 'demultiplexer'){
-          const inputs = links.filter(x => x.target === srcNode.id).map(x => x.source).filter(Boolean);
+          const inputs = links
+            .filter(x => x.target === srcNode.id || (x.bidirectional && x.source === srcNode.id))
+            .map(x => (x.target === srcNode.id ? x.source : x.target))
+            .filter(Boolean);
           addLink(connectSource, id, { label: 'aggregated', color: '#111827', multiplexed: true, muxInputs: inputs });
         } else {
           addLink(connectSource, id, {});
@@ -8223,6 +8675,8 @@ if (fileInput) {
       nodeContextMenu.currentTargetHasTrafficAction = false;
       nodeContextMenu.currentTargetIsWatchedNode = false;
       nodeContextMenu.currentTargetHasWatchChanges = false;
+      nodeContextMenu.currentTargetHasBidirectionalAction = false;
+      nodeContextMenu.currentTargetIsBidirectional = false;
     }
 
     function getContextUrl(targetType, targetId){
@@ -8245,9 +8699,12 @@ if (fileInput) {
       const url = getContextUrl(targetType, targetId);
       // Show traffic action for any node (if rendering creates it, we can inspect it)
       const hasTrafficAction = targetType === 'node' && !!targetId;
+      const hasBidirectionalAction = targetType === 'link' && !!targetId;
       const node = hasTrafficAction ? nodesById.get(targetId) : null;
+      const link = hasBidirectionalAction ? linksById.get(targetId) : null;
       const isWatchedNode = !!(node && node.watchTraffic);
       const hasWatchChanges = !!(node && node.watchTraffic && node.watchHasTrafficChange);
+      const isBidirectional = !!(link && link.bidirectional);
 
       if(ctxShowTrafficAtPoint){
         ctxShowTrafficAtPoint.style.display = hasTrafficAction ? 'block' : 'none';
@@ -8268,6 +8725,12 @@ if (fileInput) {
           : 'View watched traffic changes (none)';
       }
 
+      if(ctxToggleBidirectional){
+        ctxToggleBidirectional.style.display = hasBidirectionalAction ? 'block' : 'none';
+        ctxToggleBidirectional.disabled = !hasBidirectionalAction;
+        ctxToggleBidirectional.textContent = isBidirectional ? 'Disable bidirectional' : 'Enable bidirectional';
+      }
+
       ctxGoToUrl.style.display = url ? 'block' : 'none';
       ctxGoToUrl.disabled = !url;
 
@@ -8277,8 +8740,10 @@ if (fileInput) {
       nodeContextMenu.currentTargetHasTrafficAction = hasTrafficAction;
       nodeContextMenu.currentTargetIsWatchedNode = isWatchedNode;
       nodeContextMenu.currentTargetHasWatchChanges = hasWatchChanges;
+      nodeContextMenu.currentTargetHasBidirectionalAction = hasBidirectionalAction;
+      nodeContextMenu.currentTargetIsBidirectional = isBidirectional;
 
-      return !!(hasTrafficAction || url);
+      return !!(hasTrafficAction || hasBidirectionalAction || url);
     }
 
     // Show context menu at client coordinates
@@ -8295,7 +8760,7 @@ if (fileInput) {
       nodeContextMenu.style.left = left + 'px';
       nodeContextMenu.style.top = top + 'px';
       // focus first actionable item
-      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxGoToUrl]
+      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxToggleBidirectional, ctxGoToUrl]
         .find(btn => !!(btn && btn.style.display !== 'none' && !btn.disabled));
       if(firstButton){
         setTimeout(()=> { firstButton.focus(); }, 0);
@@ -8409,6 +8874,22 @@ if (fileInput) {
       });
     }
 
+    if(ctxToggleBidirectional){
+      ctxToggleBidirectional.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        hideContextMenu();
+        if(targetType !== 'link' || !targetId) return;
+        const link = linksById.get(targetId);
+        if(!link) return;
+        pushHistory();
+        link.bidirectional = !link.bidirectional;
+        statusBar.textContent = link.bidirectional ? 'Bidirectional enabled for link' : 'Bidirectional disabled for link';
+        scheduleRender();
+        updateInspector();
+      });
+    }
+
     ctxGoToUrl.addEventListener('click', ()=>{
       const url = nodeContextMenu.currentTargetUrl || '';
       hideContextMenu();
@@ -8436,6 +8917,9 @@ if (fileInput) {
     if(trafficTabSummary){
       trafficTabSummary.addEventListener('click', () => switchTrafficTab('summary'));
     }
+    if(trafficTabSimple){
+      trafficTabSimple.addEventListener('click', () => switchTrafficTab('simple'));
+    }
     if(trafficTabDetails){
       trafficTabDetails.addEventListener('click', () => switchTrafficTab('details'));
     }
@@ -8454,6 +8938,7 @@ if (fileInput) {
         try {
           let txt = '';
           const summaryActive = trafficTabSummary && trafficTabSummary.classList.contains('active');
+          const simpleActive = trafficTabSimple && trafficTabSimple.classList.contains('active');
           if(summaryActive && trafficSummaryContent){
             // Build tab-separated text from both summary tables
             const lines = [];
@@ -8468,6 +8953,13 @@ if (fileInput) {
               }
             });
             txt = lines.join('\n').trimStart();
+          } else if(simpleActive){
+            const uniqueProducts = getUniqueTrafficProducts(trafficPointState.rows);
+            const lines = ['Product'];
+            uniqueProducts.forEach(row => {
+              lines.push(row.product || row.productId || '—');
+            });
+            txt = lines.join('\n');
           } else {
             const rows = getFilteredTrafficRows();
             txt = buildTrafficPointClipboardText(rows);
@@ -8482,7 +8974,13 @@ if (fileInput) {
             document.execCommand('copy');
             ta.remove();
           }
-          statusBar.textContent = summaryActive ? 'Traffic summary copied to clipboard' : 'Traffic table copied to clipboard';
+          if(summaryActive){
+            statusBar.textContent = 'Traffic summary copied to clipboard';
+          } else if(simpleActive){
+            statusBar.textContent = 'Simple traffic list copied to clipboard';
+          } else {
+            statusBar.textContent = 'Traffic table copied to clipboard';
+          }
         } catch(err) {
           console.error('Copy traffic failed', err);
           statusBar.textContent = 'Copy failed';
@@ -8671,6 +9169,18 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
       <strong style="color:#94a3b8;">Quick start:</strong> Use <em>File &rarr; Load</em> to open an existing topology, or start adding nodes from the Node Tools panel on the left. Right-click any node on the canvas for context actions.
     </p>
 
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;cursor:pointer;user-select:none;">
+        <input id="splashDontShow" type="checkbox" style="accent-color:#06b6d4;" />
+        Don't show this again
+      </label>
+      <button id="splashClose" type="button" style="background:#06b6d4;color:#0f172a;border:none;border-radius:7px;padding:9px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='#22d3ee'" onmouseout="this.style.background='#06b6d4'">Get started</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;cursor:pointer;user-select:none;">
         <input id="splashDontShow" type="checkbox" style="accent-color:#06b6d4;" />
