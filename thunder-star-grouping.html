@@ -895,6 +895,7 @@ body.menu-ui #inspectorPopupBtn.active{
       <button type="button" class="btn menu-trigger" aria-expanded="false" aria-haspopup="true">File</button>
       <div class="menu-panel" role="menu" aria-label="File menu">
         <button id="saveBtn" type="button" class="menu-item" role="menuitem">Save</button>
+        <button id="saveSelectedBtn" type="button" class="menu-item" role="menuitem">Save Selected</button>
         <button id="loadBtn" type="button" class="menu-item" role="menuitem">Load</button>
         <button id="copyJson" type="button" class="menu-item" role="menuitem">Copy JSON</button>
         <button id="exportJpg" type="button" class="menu-item" role="menuitem">Export JPG</button>
@@ -1974,11 +1975,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let defaultLinkRouting = 'curved';
 
   function addLink(src,tgt, opts = {}){ 
-    if(!src||!tgt||src===tgt) return;
+    const sourceDetachedPos = sanitizeDetachedEndpointPos(opts.sourceDetachedPos);
+    const targetDetachedPos = sanitizeDetachedEndpointPos(opts.targetDetachedPos);
+    if(!src && !tgt && !sourceDetachedPos && !targetDetachedPos) return;
+    if(src && tgt && src===tgt) return;
     // Duplicate prevention unless allowed by option or explicit opts.allowParallel
-    if(!(allowParallelLinks || opts.allowParallel) && links.some(l=>l.source===src && l.target===tgt)) return;
+    if(src && tgt && !(allowParallelLinks || opts.allowParallel) && links.some(l=>l.source===src && l.target===tgt)) return;
     pushHistory();
-    const l = { id: linkId(), source: src, target: tgt, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || defaultLinkRouting, waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined, forceStraight: !!opts.forceStraight, bidirectional: !!opts.bidirectional };
+    const l = { id: linkId(), source: src || null, target: tgt || null, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || defaultLinkRouting, waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointNorm: sanitizeEndpointNorm(opts.sourceEndpointNorm), targetEndpointNorm: sanitizeEndpointNorm(opts.targetEndpointNorm), sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined, sourceDetachedPos: sourceDetachedPos, targetDetachedPos: targetDetachedPos, forceStraight: !!opts.forceStraight, bidirectional: !!opts.bidirectional };
     if(typeof opts.url === 'string') l.url = opts.url;
     if(opts.multiplexed) l.multiplexed = true;
     if(Array.isArray(opts.muxInputs)) l.muxInputs = opts.muxInputs.slice();
@@ -2118,6 +2122,211 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   // geometry helpers
+  function sanitizeEndpointNorm(value){
+    if(!value || typeof value !== 'object') return undefined;
+    const x = Number(value.x);
+    const y = Number(value.y);
+    if(!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+    return {
+      x: Math.max(0, Math.min(1, x)),
+      y: Math.max(0, Math.min(1, y))
+    };
+  }
+
+  function endpointNormToWorld(node, endpointNorm){
+    const norm = sanitizeEndpointNorm(endpointNorm);
+    if(!norm || !node || !Number.isFinite(node.w) || !Number.isFinite(node.h)) return null;
+    return {
+      x: node.x + norm.x * node.w,
+      y: node.y + norm.y * node.h
+    };
+  }
+
+  function worldToEndpointNorm(node, worldPoint){
+    if(!node || !worldPoint || !Number.isFinite(node.w) || !Number.isFinite(node.h) || node.w === 0 || node.h === 0) return undefined;
+    return sanitizeEndpointNorm({
+      x: (worldPoint.x - node.x) / node.w,
+      y: (worldPoint.y - node.y) / node.h
+    });
+  }
+
+  function cloneEndpointNorm(endpointNorm){
+    const norm = sanitizeEndpointNorm(endpointNorm);
+    return norm ? { x: norm.x, y: norm.y } : undefined;
+  }
+
+  function sanitizeDetachedEndpointPos(value){
+    if(!value || typeof value !== 'object') return undefined;
+    const x = Number(value.x);
+    const y = Number(value.y);
+    if(!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+    return { x, y };
+  }
+
+  function cloneDetachedEndpointPos(value){
+    const point = sanitizeDetachedEndpointPos(value);
+    return point ? { x: point.x, y: point.y } : undefined;
+  }
+
+  function getNodeIdAtClientPoint(clientX, clientY){
+    if(typeof document.elementsFromPoint !== 'function') return null;
+    const elements = document.elementsFromPoint(clientX, clientY);
+    for(const el of elements){
+      if(!el || typeof el.closest !== 'function') continue;
+      const group = el.closest('g[data-id]');
+      if(group && group.parentNode === nodesG) return group.dataset.id || null;
+    }
+    return null;
+  }
+
+  function getLinkEndpointKeys(endpointKey){
+    return endpointKey === 'source'
+      ? { nodeKey: 'source', normKey: 'sourceEndpointNorm', angleKey: 'sourceEndpointAngle', detachedKey: 'sourceDetachedPos' }
+      : { nodeKey: 'target', normKey: 'targetEndpointNorm', angleKey: 'targetEndpointAngle', detachedKey: 'targetDetachedPos' };
+  }
+
+  function startLinkEndpointDrag(evt, linkObj, endpointKey, anchorPoint){
+    if(!linkObj) return;
+    evt.stopPropagation();
+    evt.preventDefault();
+
+    const { nodeKey, normKey, angleKey, detachedKey } = getLinkEndpointKeys(endpointKey);
+    const originalNodeId = linkObj[nodeKey] || null;
+    const originalNorm = cloneEndpointNorm(linkObj[normKey]);
+    const originalAngle = typeof linkObj[angleKey] === 'number' ? linkObj[angleKey] : undefined;
+    const originalDetached = cloneDetachedEndpointPos(linkObj[detachedKey]);
+    const startPoint = getPointFromEvent(evt);
+    let moved = false;
+
+    function applyPosition(me){
+      let worldPoint = getPointFromEvent(me);
+      if(me.ctrlKey || me.metaKey){
+        const dx = worldPoint.x - anchorPoint.x;
+        const dy = worldPoint.y - anchorPoint.y;
+        if(Math.abs(dx) >= Math.abs(dy)) worldPoint.y = anchorPoint.y;
+        else worldPoint.x = anchorPoint.x;
+      }
+
+      // Primary: element-based hit test (works when cursor is over filled/stroked area)
+      let hoveredNodeId = getNodeIdAtClientPoint(me.clientX, me.clientY);
+
+      // Fallback: world-space proximity snap — catches border/stroke areas that the
+      // element hit-test misses (thin strokes, boundary nodes with fill:none, zoom edges).
+      // Tolerance of 8 world pixels prevents immediate disconnection when dragging from
+      // the perimeter and allows reconnection when the cursor is near a node's border.
+      if(!hoveredNodeId){
+        const SNAP_TOL = 8;
+        let bestDist = SNAP_TOL;
+        nodes.forEach(n => {
+          if(!nodeVisible(n)) return;
+          if(!nodeElements.has(n.id)) return; // skip nodes not currently rendered
+          const ddx = Math.max(n.x - worldPoint.x, 0, worldPoint.x - (n.x + n.w));
+          const ddy = Math.max(n.y - worldPoint.y, 0, worldPoint.y - (n.y + n.h));
+          const dist = Math.sqrt(ddx * ddx + ddy * ddy);
+          if(dist <= bestDist){
+            bestDist = dist;
+            hoveredNodeId = n.id;
+          }
+        });
+      }
+
+      if(hoveredNodeId && nodesById.has(hoveredNodeId)){
+        const hoveredNode = nodesById.get(hoveredNodeId);
+        linkObj[nodeKey] = hoveredNodeId;
+        linkObj[detachedKey] = undefined;
+        linkObj[normKey] = worldToEndpointNorm(hoveredNode, worldPoint);
+        linkObj[angleKey] = undefined;
+      } else {
+        linkObj[nodeKey] = null;
+        linkObj[detachedKey] = { x: worldPoint.x, y: worldPoint.y };
+        linkObj[normKey] = undefined;
+        linkObj[angleKey] = undefined;
+      }
+      scheduleRender();
+    }
+
+    function restoreOriginal(){
+      linkObj[nodeKey] = originalNodeId;
+      linkObj[normKey] = originalNorm;
+      linkObj[angleKey] = originalAngle;
+      linkObj[detachedKey] = originalDetached;
+      scheduleRender();
+    }
+
+    function handleMove(me){
+      const pt = getPointFromEvent(me);
+      if(!moved){
+        const dx = pt.x - startPoint.x;
+        const dy = pt.y - startPoint.y;
+        if((dx * dx + dy * dy) < 4) return;
+        moved = true;
+      }
+      applyPosition(me);
+    }
+
+    function handleUp(me){
+      document.removeEventListener('pointermove', handleMove);
+      document.removeEventListener('pointerup', handleUp);
+      if(!moved){
+        restoreOriginal();
+        return;
+      }
+      applyPosition(me);
+      pushHistory();
+      statusBar.textContent = linkObj[nodeKey] ? 'Link endpoint reattached' : 'Link endpoint detached';
+    }
+
+    document.addEventListener('pointermove', handleMove);
+    document.addEventListener('pointerup', handleUp);
+  }
+
+  function rectPerimeterPoint(node, cos, sin){
+    const cx = node.x + node.w/2;
+    const cy = node.y + node.h/2;
+    const hw = node.w / 2;
+    const hh = node.h / 2;
+    let t = Math.max(hw, hh);
+    if (Math.abs(cos) > 1e-9) t = Math.min(t, hw / Math.abs(cos));
+    if (Math.abs(sin) > 1e-9) t = Math.min(t, hh / Math.abs(sin));
+    return { x: cx + cos * t, y: cy - sin * t };
+  }
+
+  function parsePolygonPoints(pointsStr){
+    if(!pointsStr || typeof pointsStr !== 'string') return [];
+    const nums = pointsStr.trim().split(/[\s,]+/).map(Number).filter(Number.isFinite);
+    const pts = [];
+    for(let i=0; i+1<nums.length; i+=2) pts.push({x: nums[i], y: nums[i+1]});
+    return pts;
+  }
+
+  function raySegmentIntersection(origin, dir, a, b){
+    const r = dir;
+    const s = { x: b.x - a.x, y: b.y - a.y };
+    const rxs = r.x * s.y - r.y * s.x;
+    if(Math.abs(rxs) < 1e-9) return null;
+    const qp = { x: a.x - origin.x, y: a.y - origin.y };
+    const t = (qp.x * s.y - qp.y * s.x) / rxs;
+    const u = (qp.x * r.y - qp.y * r.x) / rxs;
+    if(t >= 0 && u >= 0 && u <= 1) return { t, x: origin.x + t * r.x, y: origin.y + t * r.y };
+    return null;
+  }
+
+  function polygonPerimeterPoint(node, localPoints, cos, sin){
+    if(!Array.isArray(localPoints) || localPoints.length < 2) return null;
+    const origin = { x: node.x + node.w/2, y: node.y + node.h/2 };
+    const dir = { x: cos, y: -sin };
+    let best = null;
+    for(let i=0; i<localPoints.length; i++){
+      const p1 = localPoints[i];
+      const p2 = localPoints[(i+1) % localPoints.length];
+      const a = { x: node.x + p1.x, y: node.y + p1.y };
+      const b = { x: node.x + p2.x, y: node.y + p2.y };
+      const hit = raySegmentIntersection(origin, dir, a, b);
+      if(hit && (!best || hit.t < best.t)) best = hit;
+    }
+    return best ? { x: best.x, y: best.y } : null;
+  }
+
   // Helper: find point on node perimeter given angle (0=east, 90=north, 180=west, 270=south)
   function getPointOnPerimeter(node, angle) {
     const cx = node.x + node.w/2;
@@ -2125,25 +2334,78 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const rad = angle * Math.PI / 180;
     const cos = Math.cos(rad);
     const sin = Math.sin(rad);
-    const hw = node.w / 2;
-    const hh = node.h / 2;
-    // Find intersection of ray from center with node rectangle
-    let t = hw;
-    if (Math.abs(sin) > 0) {
-      const ty = hh / Math.abs(sin);
-      if (ty < t) t = ty;
+    const shape = (node && node.shape) ? node.shape : 'rect';
+
+    if(shape === 'ellipse'){
+      const rx = Math.max(1, node.w / 2);
+      const ry = Math.max(1, node.h / 2);
+      return { x: cx + rx * cos, y: cy - ry * sin };
     }
-    if (Math.abs(cos) > 0) {
-      const tx = hw / Math.abs(cos);
-      if (tx < t) t = tx;
+
+    if(shape === 'diamond'){
+      const hw = Math.max(1e-6, node.w / 2);
+      const hh = Math.max(1e-6, node.h / 2);
+      const t = 1 / ((Math.abs(cos) / hw) + (Math.abs(sin) / hh));
+      return { x: cx + cos * t, y: cy - sin * t };
     }
-    return { x: cx + cos * t, y: cy - sin * t }; // Note: y-axis inverted in SVG
+
+    if(shape === 'hexagon'){
+      const polyPt = polygonPerimeterPoint(node, parsePolygonPoints(hexagonPoints(node.w, node.h)), cos, sin);
+      if(polyPt) return polyPt;
+    }
+
+    if(shape === 'arrow'){
+      const polyPt = polygonPerimeterPoint(node, parsePolygonPoints(arrowPoints(node.w, node.h)), cos, sin);
+      if(polyPt) return polyPt;
+    }
+
+    if(shape === 'polygon'){
+      const polyPt = polygonPerimeterPoint(node, parsePolygonPoints(diamondPoints(node.w, node.h)), cos, sin);
+      if(polyPt) return polyPt;
+    }
+
+    return rectPerimeterPoint(node, cos, sin);
   }
 
-  function portPoint(node, other, customEndpoint){
-    // If custom endpoint angle is provided, use it
-    if (typeof customEndpoint === 'number') {
-      return getPointOnPerimeter(node, customEndpoint);
+  function clientToWorldPoint(clientX, clientY){
+    const rect = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    if(!rect || !vb || !rect.width || !rect.height || !vb.width || !vb.height) return null;
+    return {
+      x: ((clientX - rect.left) * (vb.width / rect.width) - panX) / zoom,
+      y: ((clientY - rect.top) * (vb.height / rect.height) - panY) / zoom
+    };
+  }
+
+  function getEndpointNormFromPointerEvent(nodeId, evt){
+    const node = nodesById.get(nodeId);
+    if(!node || !evt) return undefined;
+    const worldPoint = clientToWorldPoint(evt.clientX, evt.clientY);
+    return worldToEndpointNorm(node, worldPoint);
+  }
+
+  function getFacingSideCenterEndpointNorm(node, otherNode){
+    if(!node || !otherNode) return undefined;
+    const cx = node.x + node.w / 2;
+    const cy = node.y + node.h / 2;
+    const ox = otherNode.x + otherNode.w / 2;
+    const oy = otherNode.y + otherNode.h / 2;
+    const dx = ox - cx;
+    const dy = oy - cy;
+
+    if(Math.abs(dx) >= Math.abs(dy)){
+      return dx >= 0 ? { x: 1, y: 0.5 } : { x: 0, y: 0.5 };
+    }
+    return dy >= 0 ? { x: 0.5, y: 1 } : { x: 0.5, y: 0 };
+  }
+
+  function portPoint(node, other, customEndpointNorm, customEndpointAngle){
+    const endpointPoint = endpointNormToWorld(node, customEndpointNorm);
+    if(endpointPoint) return endpointPoint;
+
+    // Legacy support for saved files that still use angle endpoints.
+    if (typeof customEndpointAngle === 'number') {
+      return getPointOnPerimeter(node, customEndpointAngle);
     }
     
     // Default: calculate from geometry
@@ -4933,37 +5195,45 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // Links
     const linksToKeep = new Set();
     links.forEach(l=>{
-      const s = nodesById.get(l.source);
-      const t = nodesById.get(l.target);
-      if(!s || !t) return;
+      const s = l.source ? nodesById.get(l.source) : null;
+      const t = l.target ? nodesById.get(l.target) : null;
+      const sourceDetachedPos = cloneDetachedEndpointPos(l.sourceDetachedPos);
+      const targetDetachedPos = cloneDetachedEndpointPos(l.targetDetachedPos);
+      if(!s && !sourceDetachedPos) return;
+      if(!t && !targetDetachedPos) return;
 
       // In boundary summary mode, keep links visible by mapping hidden internal
       // endpoints to their containing boundary node.
       let sRender = s;
       let tRender = t;
-      if(hiddenByBoundaryCollapse.has(s.id)){
+      if(s && hiddenByBoundaryCollapse.has(s.id)){
         const repId = representativeByHiddenNode.get(s.id);
         if(repId && nodesById.has(repId)) sRender = nodesById.get(repId);
       }
-      if(hiddenByBoundaryCollapse.has(t.id)){
+      if(t && hiddenByBoundaryCollapse.has(t.id)){
         const repId = representativeByHiddenNode.get(t.id);
         if(repId && nodesById.has(repId)) tRender = nodesById.get(repId);
       }
 
-      if(!sRender || !tRender) return;
-      if(!nodeVisible(sRender) || !nodeVisible(tRender)) return;
+      if(sRender && !nodeVisible(sRender)) return;
+      if(tRender && !nodeVisible(tRender)) return;
 
-      const sourceHidden = hiddenByBoundaryCollapse.has(s.id);
-      const targetHidden = hiddenByBoundaryCollapse.has(t.id);
-      const sourceRep = representativeByHiddenNode.get(s.id);
-      const targetRep = representativeByHiddenNode.get(t.id);
+      const sourceHidden = !!(s && hiddenByBoundaryCollapse.has(s.id));
+      const targetHidden = !!(t && hiddenByBoundaryCollapse.has(t.id));
+      const sourceRep = s ? representativeByHiddenNode.get(s.id) : null;
+      const targetRep = t ? representativeByHiddenNode.get(t.id) : null;
       const isCollapsedInternalLink = sourceHidden && targetHidden && sourceRep && targetRep && sourceRep === targetRep;
 
       // compute ports and a baseline bezier control points
-      const renderSourceNode = isCollapsedInternalLink ? s : sRender;
-      const renderTargetNode = isCollapsedInternalLink ? t : tRender;
-      const a = portPoint(renderSourceNode,renderTargetNode, l.sourceEndpointAngle);
-      const b = portPoint(renderTargetNode,renderSourceNode, l.targetEndpointAngle);
+      const renderSourceNode = s ? (isCollapsedInternalLink ? s : sRender) : null;
+      const renderTargetNode = t ? (isCollapsedInternalLink ? t : tRender) : null;
+      const a = renderSourceNode
+        ? portPoint(renderSourceNode, renderTargetNode || targetDetachedPos, l.sourceEndpointNorm, l.sourceEndpointAngle)
+        : sourceDetachedPos;
+      const b = renderTargetNode
+        ? portPoint(renderTargetNode, renderSourceNode || sourceDetachedPos, l.targetEndpointNorm, l.targetEndpointAngle)
+        : targetDetachedPos;
+      if(!a || !b) return;
 
       const ddx = b.x - a.x;
       const ddy = b.y - a.y;
@@ -5011,7 +5281,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       // Generate path based on routing style
       let d;
-      const mappedEndpoints = (sRender.id !== s.id) || (tRender.id !== t.id);
+      const mappedEndpoints = !!(
+        (s && sRender && sRender.id !== s.id)
+        || (t && tRender && tRender.id !== t.id)
+      );
       const shouldForceStraight = !!l.forceStraight || (
         straightLineModifierActive
         && selected
@@ -5100,7 +5373,6 @@ document.addEventListener('DOMContentLoaded', ()=> {
         // Allow dragging orthogonal link paths to translate their waypoints
         path.addEventListener('pointerdown', (e) => {
           if (e.button !== 0) return;
-          if (l.routing !== 'orthogonal') return;
           // If we're adding waypoints, don't start a drag on pointerdown — allow the click handler to place a waypoint
           if (addingWaypoint) return;
           e.stopPropagation();
@@ -5114,6 +5386,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
           }
           updateInspector();
           scheduleRender();
+
+          if(e.shiftKey){
+            const startPt = getPointFromEvent(e);
+            const sourceDist = ((startPt.x - a.x) ** 2) + ((startPt.y - a.y) ** 2);
+            const targetDist = ((startPt.x - b.x) ** 2) + ((startPt.y - b.y) ** 2);
+            const endpointKey = sourceDist <= targetDist ? 'source' : 'target';
+            startLinkEndpointDrag(e, l, endpointKey, endpointKey === 'source' ? b : a);
+            return;
+          }
+
+          if (l.routing !== 'orthogonal') return;
 
           const startPt = getPointFromEvent(e);
           // Ensure waypoints exist; if empty, create sensible defaults
@@ -5369,7 +5652,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(selected && selected.type === 'link' && selected.id === l.id && waypointsGroup){
         const sourceNode = sRender;
         const targetNode = tRender;
-        if(sourceNode && targetNode){
+        if(a && b){
           // Source endpoint handle
           const sourceEpt = document.createElementNS(svgNS,'circle');
           sourceEpt.setAttribute('cx', a.x);
@@ -5382,46 +5665,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           sourceEpt.style.pointerEvents = 'auto';
           
           sourceEpt.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            const startX = e.clientX;
-            const startY = e.clientY;
-            const rect = svg.getBoundingClientRect();
-            const vb = svg.viewBox.baseVal;
-            
-            function handleMove(me) {
-              const clientX = me.clientX - rect.left;
-              const clientY = me.clientY - rect.top;
-              let worldX = (clientX * (vb.width / rect.width) - panX) / zoom;
-              let worldY = (clientY * (vb.height / rect.height) - panY) / zoom;
-              if (me.ctrlKey || me.metaKey) {
-                // Snap dragged endpoint to horizontal/vertical relative to the opposite endpoint.
-                const anchor = { x: b.x, y: b.y };
-                const dx = worldX - anchor.x;
-                const dy = worldY - anchor.y;
-                if (Math.abs(dx) >= Math.abs(dy)) {
-                  worldY = anchor.y;
-                } else {
-                  worldX = anchor.x;
-                }
-              }
-              // Calculate angle from source node center to mouse position
-              const cx = sourceNode.x + sourceNode.w/2;
-              const cy = sourceNode.y + sourceNode.h/2;
-              const dx = worldX - cx;
-              const dy = cy - worldY; // Note: y-axis inverted in SVG
-              let angle = Math.atan2(dy, dx) * 180 / Math.PI;
-              l.sourceEndpointAngle = angle;
-              scheduleRender();
-            }
-            
-            function handleUp() {
-              document.removeEventListener('pointermove', handleMove);
-              document.removeEventListener('pointerup', handleUp);
-              pushHistory();
-            }
-            
-            document.addEventListener('pointermove', handleMove);
-            document.addEventListener('pointerup', handleUp);
+            startLinkEndpointDrag(e, l, 'source', b);
           });
           waypointsGroup.appendChild(sourceEpt);
           
@@ -5437,46 +5681,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           targetEpt.style.pointerEvents = 'auto';
           
           targetEpt.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            const startX = e.clientX;
-            const startY = e.clientY;
-            const rect = svg.getBoundingClientRect();
-            const vb = svg.viewBox.baseVal;
-            
-            function handleMove(me) {
-              const clientX = me.clientX - rect.left;
-              const clientY = me.clientY - rect.top;
-              let worldX = (clientX * (vb.width / rect.width) - panX) / zoom;
-              let worldY = (clientY * (vb.height / rect.height) - panY) / zoom;
-              if (me.ctrlKey || me.metaKey) {
-                // Snap dragged endpoint to horizontal/vertical relative to the opposite endpoint.
-                const anchor = { x: a.x, y: a.y };
-                const dx = worldX - anchor.x;
-                const dy = worldY - anchor.y;
-                if (Math.abs(dx) >= Math.abs(dy)) {
-                  worldY = anchor.y;
-                } else {
-                  worldX = anchor.x;
-                }
-              }
-              // Calculate angle from target node center to mouse position
-              const cx = targetNode.x + targetNode.w/2;
-              const cy = targetNode.y + targetNode.h/2;
-              const dx = worldX - cx;
-              const dy = cy - worldY; // Note: y-axis inverted in SVG
-              let angle = Math.atan2(dy, dx) * 180 / Math.PI;
-              l.targetEndpointAngle = angle;
-              scheduleRender();
-            }
-            
-            function handleUp() {
-              document.removeEventListener('pointermove', handleMove);
-              document.removeEventListener('pointerup', handleUp);
-              pushHistory();
-            }
-            
-            document.addEventListener('pointermove', handleMove);
-            document.addEventListener('pointerup', handleUp);
+            startLinkEndpointDrag(e, l, 'target', a);
           });
           waypointsGroup.appendChild(targetEpt);
         }
@@ -7125,11 +7330,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
         linkData: {
           source: l.source,
           target: l.target,
+          sourceDetachedPos: cloneDetachedEndpointPos(l.sourceDetachedPos),
+          targetDetachedPos: cloneDetachedEndpointPos(l.targetDetachedPos),
           label: l.label,
           color: l.color,
           strokeWidth: typeof l.strokeWidth === 'number' ? l.strokeWidth : 2,
           routing: l.routing || defaultLinkRouting,
           waypoints: Array.isArray(l.waypoints) ? l.waypoints.slice() : [],
+          sourceEndpointNorm: cloneEndpointNorm(l.sourceEndpointNorm),
+          targetEndpointNorm: cloneEndpointNorm(l.targetEndpointNorm),
           sourceEndpointAngle: typeof l.sourceEndpointAngle === 'number' ? l.sourceEndpointAngle : undefined,
           targetEndpointAngle: typeof l.targetEndpointAngle === 'number' ? l.targetEndpointAngle : undefined,
           forceStraight: !!l.forceStraight,
@@ -7189,6 +7398,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         strokeWidth: (typeof l.strokeWidth === 'number' ? l.strokeWidth : 2),
         routing: l.routing || 'orthogonal',
         waypoints: Array.isArray(l.waypoints) ? l.waypoints.slice() : [],
+        sourceEndpointNorm: cloneEndpointNorm(l.sourceEndpointNorm),
+        targetEndpointNorm: cloneEndpointNorm(l.targetEndpointNorm),
         sourceEndpointAngle: typeof l.sourceEndpointAngle === 'number' ? l.sourceEndpointAngle : undefined,
         targetEndpointAngle: typeof l.targetEndpointAngle === 'number' ? l.targetEndpointAngle : undefined,
         forceStraight: !!l.forceStraight,
@@ -7209,12 +7420,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // Handle link paste: duplicate it connecting the same nodes
     if(copyBuffer && copyBuffer.type === 'link'){
       const ld = copyBuffer.linkData;
-      if(!ld || !nodesById.has(ld.source) || !nodesById.has(ld.target)){
+      if(!ld || (!ld.source && !ld.target && !ld.sourceDetachedPos && !ld.targetDetachedPos)){
+        statusBar.textContent = 'Cannot paste link: link has no valid endpoints.';
+        return;
+      }
+      if((ld.source && !nodesById.has(ld.source)) || (ld.target && !nodesById.has(ld.target))){
         statusBar.textContent = 'Cannot paste link: source or target node no longer exists.';
         return;
       }
       // addLink calls pushHistory internally; don't call it here too.
-      // Preserve endpoint angles so pasted links keep manually moved endpoint positions.
+      // Preserve endpoint metadata so pasted links keep manually moved endpoint positions.
       const pasteOpts = Object.assign({}, ld, { allowParallel: true, forceStraight: false });
       const newLink = addLink(ld.source, ld.target, pasteOpts);
       if(newLink){
@@ -7290,6 +7505,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           strokeWidth: bl.strokeWidth || 2,
           routing: bl.routing || 'orthogonal',
           waypoints: Array.isArray(bl.waypoints) ? bl.waypoints.slice() : [],
+          sourceEndpointNorm: cloneEndpointNorm(bl.sourceEndpointNorm),
+          targetEndpointNorm: cloneEndpointNorm(bl.targetEndpointNorm),
+          sourceDetachedPos: cloneDetachedEndpointPos(bl.sourceDetachedPos),
+          targetDetachedPos: cloneDetachedEndpointPos(bl.targetDetachedPos),
           sourceEndpointAngle: typeof bl.sourceEndpointAngle === 'number' ? bl.sourceEndpointAngle : undefined,
           targetEndpointAngle: typeof bl.targetEndpointAngle === 'number' ? bl.targetEndpointAngle : undefined,
           forceStraight: !!bl.forceStraight,
@@ -7329,13 +7548,113 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   function saveTopologyAsJson(){
-    const data = JSON.stringify({nodes,links},null,2);
+    return saveJsonToFile({ nodes, links }, 'topology.json');
+  }
+
+  function saveSelectedTopologyAsJson(){
+    const subset = getSelectedTopologySubset();
+    if(!subset){
+      statusBar.textContent = 'Nothing selected to save';
+      return;
+    }
+    return saveJsonToFile(subset, 'topology-selected.json');
+  }
+
+  function getSelectedTopologySubset(){
+    const selectedNodeIds = new Set(selectedNodes.size > 0
+      ? Array.from(selectedNodes)
+      : (selected && selected.type === 'node' ? [selected.id] : []));
+    const selectedLinkIds = new Set();
+
+    if(selected && selected.type === 'link'){
+      const link = linksById.get(selected.id);
+      if(link){
+        selectedLinkIds.add(link.id);
+        if(link.source) selectedNodeIds.add(link.source);
+        if(link.target) selectedNodeIds.add(link.target);
+      }
+    }
+
+    links.forEach(link => {
+      if(selectedNodeIds.has(link.source) && selectedNodeIds.has(link.target)){
+        selectedLinkIds.add(link.id);
+      }
+    });
+
+    if(selectedNodeIds.size === 0 && selectedLinkIds.size === 0) return null;
+
+    const subsetNodes = nodes
+      .filter(node => selectedNodeIds.has(node.id))
+      .map(node => cloneNodeForExport(node, selectedNodeIds));
+    const subsetLinks = links
+      .filter(link => selectedLinkIds.has(link.id))
+      .map(link => cloneLinkForExport(link, selectedNodeIds));
+
+    return { nodes: subsetNodes, links: subsetLinks };
+  }
+
+  function cloneNodeForExport(node, allowedNodeIds){
+    const clone = Object.assign({}, node);
+    if(Array.isArray(node.converterMappings)){
+      clone.converterMappings = node.converterMappings
+        .filter(mapping => mapping && allowedNodeIds.has(mapping.from) && allowedNodeIds.has(mapping.to))
+        .map(mapping => ({ from: mapping.from, to: mapping.to }));
+    }
+    if(typeof node.converterToProductType === 'string' && node.converterToProductType && !allowedNodeIds.has(node.converterToProductType)){
+      delete clone.converterToProductType;
+    }
+    if(Array.isArray(node.autoConverterRules)){
+      clone.autoConverterRules = node.autoConverterRules
+        .map(rule => {
+          if(!rule || typeof rule.input !== 'string' || !allowedNodeIds.has(rule.input)) return null;
+          const targets = Array.isArray(rule.targets) ? rule.targets.filter(target => allowedNodeIds.has(target)) : [];
+          const to = (typeof rule.to === 'string' && allowedNodeIds.has(rule.to)) ? rule.to : '';
+          if(!to && targets.length === 0) return null;
+          return {
+            input: rule.input,
+            mode: normalizeAutoConverterMode(rule.mode),
+            to,
+            targets
+          };
+        })
+        .filter(Boolean);
+    }
+    return clone;
+  }
+
+  function cloneLinkForExport(link, allowedNodeIds){
+    const clone = Object.assign({}, link);
+    if(Array.isArray(link.waypoints)) clone.waypoints = link.waypoints.slice();
+    clone.sourceEndpointNorm = cloneEndpointNorm(link.sourceEndpointNorm);
+    clone.targetEndpointNorm = cloneEndpointNorm(link.targetEndpointNorm);
+    clone.sourceDetachedPos = cloneDetachedEndpointPos(link.sourceDetachedPos);
+    clone.targetDetachedPos = cloneDetachedEndpointPos(link.targetDetachedPos);
+    if(Array.isArray(link.muxInputs)) clone.muxInputs = filterExportNodeRefs(link.muxInputs, allowedNodeIds);
+    if(Array.isArray(link.allowedMuxInputs)) clone.allowedMuxInputs = filterExportNodeRefs(link.allowedMuxInputs, allowedNodeIds);
+    if(Array.isArray(link.muxInputsReverse)) clone.muxInputsReverse = filterExportNodeRefs(link.muxInputsReverse, allowedNodeIds);
+    if(Array.isArray(link.allowedMuxInputsReverse)) clone.allowedMuxInputsReverse = filterExportNodeRefs(link.allowedMuxInputsReverse, allowedNodeIds);
+    return clone;
+  }
+
+  function filterExportNodeRefs(items, allowedNodeIds){
+    return items.filter(item => {
+      if(typeof item !== 'string') return true;
+      const trimmed = item.trim();
+      if(!trimmed) return false;
+      if(allowedNodeIds.has(trimmed)) return true;
+      if(nodesById.has(trimmed)) return false;
+      return true;
+    });
+  }
+
+  function saveJsonToFile(payload, suggestedName){
+    const data = JSON.stringify(payload,null,2);
     const blob = new Blob([data],{type:'application/json'});
     if(window.showSaveFilePicker){
       (async ()=>{
         try{
           const handle = await window.showSaveFilePicker({
-            suggestedName: 'topology.json',
+            suggestedName,
             types: [{
               description: 'JSON Files',
               accept: { 'application/json': ['.json'] }
@@ -7353,7 +7672,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'topology.json';
+        a.download = suggestedName;
         a.click();
         setTimeout(()=> URL.revokeObjectURL(a.href), 1500);
         statusBar.textContent = 'Downloaded';
@@ -7362,7 +7681,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'topology.json';
+    a.download = suggestedName;
     a.click();
     setTimeout(()=> URL.revokeObjectURL(a.href), 1500);
     statusBar.textContent = 'Downloaded';
@@ -7482,6 +7801,8 @@ if (fileInput) {
       rawLinks.forEach((rl, idx) => {
         if (!rl || typeof rl !== 'object') return;
         let src = rl.source, tgt = rl.target;
+        const sourceDetachedPos = sanitizeDetachedEndpointPos(rl.sourceDetachedPos);
+        const targetDetachedPos = sanitizeDetachedEndpointPos(rl.targetDetachedPos);
         if (typeof src === 'number') src = String(src);
         if (typeof tgt === 'number') tgt = String(tgt);
         if (src && originalToSanitized[src]) src = originalToSanitized[src];
@@ -7496,9 +7817,9 @@ if (fileInput) {
           const idxTgt = Number(rl.target);
           if (idxTgt >= 0 && idxTgt < sanitizedNodes.length) tgt = sanitizedNodes[idxTgt].id;
         }
-        const srcExists = sanitizedNodes.some(n => n.id === src);
-        const tgtExists = sanitizedNodes.some(n => n.id === tgt);
-        if (!srcExists || !tgtExists) {
+        const srcExists = !src || sanitizedNodes.some(n => n.id === src);
+        const tgtExists = !tgt || sanitizedNodes.some(n => n.id === tgt);
+        if ((!srcExists && !sourceDetachedPos) || (!tgtExists && !targetDetachedPos)) {
           console.warn(`Skipping link at index ${idx} because source/target not found (resolved source=${src}, target=${tgt})`, rl);
           return;
         }
@@ -7508,9 +7829,11 @@ if (fileInput) {
         const strokeWidth = (typeof rl.strokeWidth === 'number' && isFinite(rl.strokeWidth)) ? rl.strokeWidth : 2;
         const routing = normalizeRoutingStyle(rl.routing);
         const waypoints = Array.isArray(rl.waypoints) ? rl.waypoints.slice() : [];
+        const sourceEndpointNorm = sanitizeEndpointNorm(rl.sourceEndpointNorm);
+        const targetEndpointNorm = sanitizeEndpointNorm(rl.targetEndpointNorm);
         const sourceEndpointAngle = typeof rl.sourceEndpointAngle === 'number' ? rl.sourceEndpointAngle : undefined;
         const targetEndpointAngle = typeof rl.targetEndpointAngle === 'number' ? rl.targetEndpointAngle : undefined;
-        const clean = { id, source: src, target: tgt, label, color, strokeWidth, routing, waypoints, sourceEndpointAngle, targetEndpointAngle };
+        const clean = { id, source: src || null, target: tgt || null, label, color, strokeWidth, routing, waypoints, sourceEndpointNorm, targetEndpointNorm, sourceEndpointAngle, targetEndpointAngle, sourceDetachedPos, targetDetachedPos };
         if (typeof rl.forceStraight === 'boolean') clean.forceStraight = rl.forceStraight;
         if (typeof rl.bidirectional === 'boolean') clean.bidirectional = rl.bidirectional;
         if (typeof rl.url === 'string') clean.url = rl.url;
@@ -7590,10 +7913,10 @@ if (fileInput) {
 
         // Append links (remap endpoints and mux lists)
         sanitizedLinks.forEach(sl => {
-          const mappedSrc = remap[sl.source] || sl.source;
-          const mappedTgt = remap[sl.target] || sl.target;
-          // If mapped endpoints don't exist in current diagram, skip the link
-          if (!nodesById.has(mappedSrc) || !nodesById.has(mappedTgt)) {
+          const mappedSrc = sl.source ? (remap[sl.source] || sl.source) : null;
+          const mappedTgt = sl.target ? (remap[sl.target] || sl.target) : null;
+          // If mapped endpoints don't exist in current diagram, skip the link unless that endpoint is detached
+          if ((mappedSrc && !nodesById.has(mappedSrc) && !sl.sourceDetachedPos) || (mappedTgt && !nodesById.has(mappedTgt) && !sl.targetDetachedPos)) {
             console.warn('Skipping merged link because mapped endpoints not found', sl);
             return;
           }
@@ -7606,6 +7929,10 @@ if (fileInput) {
             strokeWidth: typeof sl.strokeWidth === 'number' ? sl.strokeWidth : 2,
             routing: normalizeRoutingStyle(sl.routing),
             waypoints: Array.isArray(sl.waypoints) ? sl.waypoints.slice() : [],
+            sourceEndpointNorm: cloneEndpointNorm(sl.sourceEndpointNorm),
+            targetEndpointNorm: cloneEndpointNorm(sl.targetEndpointNorm),
+            sourceDetachedPos: cloneDetachedEndpointPos(sl.sourceDetachedPos),
+            targetDetachedPos: cloneDetachedEndpointPos(sl.targetDetachedPos),
             sourceEndpointAngle: typeof sl.sourceEndpointAngle === 'number' ? sl.sourceEndpointAngle : undefined,
             targetEndpointAngle: typeof sl.targetEndpointAngle === 'number' ? sl.targetEndpointAngle : undefined,
             forceStraight: !!sl.forceStraight,
@@ -7651,6 +7978,7 @@ if (fileInput) {
 
   // UI wiring (buttons and export)
   document.getElementById('saveBtn').addEventListener('click', ()=> saveTopologyAsJson());
+  document.getElementById('saveSelectedBtn').addEventListener('click', ()=> saveSelectedTopologyAsJson());
   document.getElementById('copyBtn').addEventListener('click', ()=> copySelected());
   document.getElementById('pasteBtn').addEventListener('click', ()=> {
     if(lastPointerWorld) pasteCopiedAt(lastPointerWorld.x, lastPointerWorld.y);
@@ -8137,6 +8465,10 @@ if (fileInput) {
       if(selected && selected.type==='link'){
         const l = linksById.get(selected.id);
         if(l){
+          l.sourceDetachedPos = undefined;
+          l.targetDetachedPos = undefined;
+          l.sourceEndpointNorm = undefined;
+          l.targetEndpointNorm = undefined;
           l.sourceEndpointAngle = undefined;
           l.targetEndpointAngle = undefined;
           pushHistory();
@@ -8162,6 +8494,14 @@ if (fileInput) {
       const prevSourceAngle = l.sourceEndpointAngle;
       l.sourceEndpointAngle = l.targetEndpointAngle;
       l.targetEndpointAngle = prevSourceAngle;
+
+      const prevSourceNorm = cloneEndpointNorm(l.sourceEndpointNorm);
+      l.sourceEndpointNorm = cloneEndpointNorm(l.targetEndpointNorm);
+      l.targetEndpointNorm = prevSourceNorm;
+
+      const prevSourceDetachedPos = cloneDetachedEndpointPos(l.sourceDetachedPos);
+      l.sourceDetachedPos = cloneDetachedEndpointPos(l.targetDetachedPos);
+      l.targetDetachedPos = prevSourceDetachedPos;
 
       if(Array.isArray(l.waypoints) && l.waypoints.length > 1){
         l.waypoints = l.waypoints.slice().reverse();
@@ -8559,23 +8899,29 @@ if (fileInput) {
     if (connectMode) {
       evt.preventDefault();
       if (!connectSource) {
-        connectSource = id;
+        connectSource = { id };
         statusBar.textContent = 'Click target node to connect...';
         selected = { type: 'node', id };
         selectedNodes.clear();
         updateInspector();
         scheduleRender();
-      } else if (connectSource !== id) {
-        const srcNode = nodesById.get(connectSource);
+      } else if (connectSource.id !== id) {
+        const srcNode = nodesById.get(connectSource.id);
         const tgtNode = nodesById.get(id);
+        const sourceEndpointNorm = getFacingSideCenterEndpointNorm(srcNode, tgtNode);
+        const targetEndpointNorm = getFacingSideCenterEndpointNorm(tgtNode, srcNode);
+        const linkOpts = {
+          sourceEndpointNorm,
+          targetEndpointNorm
+        };
         if(srcNode && tgtNode && srcNode.type === 'multiplexer' && tgtNode.type === 'demultiplexer'){
           const inputs = links
             .filter(x => x.target === srcNode.id || (x.bidirectional && x.source === srcNode.id))
             .map(x => (x.target === srcNode.id ? x.source : x.target))
             .filter(Boolean);
-          addLink(connectSource, id, { label: 'aggregated', color: '#111827', multiplexed: true, muxInputs: inputs });
+          addLink(connectSource.id, id, Object.assign(linkOpts, { label: 'aggregated', color: '#111827', multiplexed: true, muxInputs: inputs }));
         } else {
-          addLink(connectSource, id, {});
+          addLink(connectSource.id, id, linkOpts);
         }
         connectSource = null;
         statusBar.textContent='Link added';
