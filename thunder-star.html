@@ -5,18 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Thunder Star - Network Builder</title>
 <style>
-:root{
-  --bg:#b8b8b8;
-  --panel:#393838;
-  --accent:#06b6d4;
-  --muted:#94a3b8;
-  --left-width:280px;
-  --right-width:320px;
-  --dynamic-zoom-enabled:0;
-}
+
 
 /* Layout & base */
-html,body{height:100%;margin:0;overflow:hidden;font-family:Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial;color:#e6eef6;background:var(--bg)}
+html,body{height:100%;margin:0;overflow:hidden}
 a.skip-link{position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden}
 a.skip-link:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px;border-radius:4px;z-index:99999}
 .app{display:grid;grid-template-columns:var(--left-width) var(--right-width) 1fr;gap:12px;height:100vh;padding:12px;box-sizing:border-box;transition:grid-template-columns 180ms ease}
@@ -30,6 +22,8 @@ a.skip-link:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px;bord
 .app > #mainPanel{grid-row:1;min-height:0;height:100%}
 .canvas-wrap{min-height:0}
 .panel-header{display:flex;align-items:center;justify-content:space-between}
+#watchChangeIndicator { display:none; background:#ef4444; color:#fff; font-weight:bold; font-size:12px; padding:3px 10px; border-radius:999px; white-space:nowrap; cursor:pointer; user-select:none; border:1px solid rgba(185,28,28,0.5); }
+#watchChangeIndicator.visible { display:inline-flex; align-items:center; gap:4px; }
 .collapse-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:4px 8px;border-radius:6px;cursor:pointer}
 .collapse-btn:focus{outline:3px solid rgba(6,182,212,0.18);outline-offset:2px}
 .btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px;border-radius:8px;cursor:pointer;text-align:left}
@@ -150,6 +144,8 @@ textarea{width:100%;height:120px;background:transparent;color:#dbeafe;border:1px
 .color-input { width:44px; height:30px; padding:0; border:1px solid rgba(255,255,255,0.06); background:transparent; border-radius:6px; }
 .select-input { padding:8px; border-radius:6px; background:#393838; color:#fafafa; border:1px solid rgba(255,255,255,0.04); }
 .link-label { font-size:12px; fill:#0f1724; pointer-events:none; user-select:none; }
+.link-endpoint-label { pointer-events:all; cursor:move; }
+.link-endpoint-label:hover { opacity:0.7; }
 .node text { fill:#0f1724; white-space:pre; }
 .url-icon { font-size:12px; fill:#0f1724; user-select:none; opacity:0.95; cursor:pointer; }
 svg a { cursor: pointer; }
@@ -157,10 +153,7 @@ svg a { cursor: pointer; }
 .waypoints-group circle { pointer-events: auto; }
 .waypoints-group circle:hover { r: 8; }
 #addWaypointBtn.active { background: rgba(6,182,212,0.2); border-color: var(--accent); }
-/* fallback coverage for older single-shape rules (kept minimal) */
-.node.no-border rect { stroke: none; }
-.node.no-border ellipse { stroke: none; }
-.node.no-border polygon { stroke: none; }
+
 
 .node.no-border rect,
 .node.no-border ellipse,
@@ -204,13 +197,9 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(6,182,212,0.
 
 /* inspector control sizing */
 #opacityInput { width:160px; margin:0 8px; vertical-align:middle; }
-.opacity-num { width:64px; padding:6px; border-radius:6px; background:transparent; color:#dbeafe; border:1px solid rgba(255,255,255,0.04); }
 #linkWidthInput { width:120px; margin:0 8px; vertical-align:middle; }
-.link-width-num { width:64px; padding:6px; border-radius:6px; background:transparent; color:#dbeafe; border:1px solid rgba(255,255,255,0.04); }
-
-/* font-size controls */
 #fontSizeInput { width:140px; margin:0 8px; vertical-align:middle; }
-.font-size-num { width:64px; padding:6px; border-radius:6px; background:transparent; color:#dbeafe; border:1px solid rgba(255,255,255,0.04); }
+.range-num { width:64px; padding:6px; border-radius:6px; background:transparent; color:#dbeafe; border:1px solid rgba(255,255,255,0.04); }
 
 /* shape select */
 #shapeSelect { width:100%; }
@@ -278,6 +267,38 @@ path.link { pointer-events: visibleStroke; }
   background: rgba(6,182,212,0.06);
   outline: none;
 }
+#ctx-layer-submenu {
+  display: none;
+  margin: 2px 0 0 0;
+  padding: 4px;
+  border-top: 1px solid rgba(65,55,43,0.12);
+}
+#ctx-layer-submenu .ctx-layer-opt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #2f2a23;
+  font-family: inherit;
+}
+#ctx-layer-submenu .ctx-layer-opt:hover, #ctx-layer-submenu .ctx-layer-opt:focus {
+  background: rgba(59,130,246,0.08);
+  outline: none;
+}
+#ctx-layer-submenu .ctx-layer-opt.ctx-layer-current {
+  font-weight: 600;
+  color: var(--accent, #3b82f6);
+}
+#ctx-layer-submenu .ctx-layer-swatch {
+  width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0;
+}
 
 /* Report modal */
 #reportModal {
@@ -286,7 +307,6 @@ path.link { pointer-events: visibleStroke; }
   top: 50%;
   transform: translate(-50%, -50%);
   width: 520px;
-  max-width: calc(100% - 32px);
   max-height: 70vh;
   overflow: auto;
   background: #0b1220;
@@ -420,6 +440,9 @@ path.link { pointer-events: visibleStroke; }
 
 /* Excalidraw-inspired UI theme overrides (functionality unchanged) */
 :root{
+  --left-width:280px;
+  --right-width:320px;
+  --dynamic-zoom-enabled:0;
   --bg:#f3efe6;
   --panel:#fffdf7;
   --accent:#3b82f6;
@@ -500,9 +523,7 @@ select,
 .picker-search,
 #trafficSummarySearch,
 #trafficPointSearch,
-.opacity-num,
-.link-width-num,
-.font-size-num{
+.range-num{
   background:#fffefb !important;
   color:#2e2922 !important;
   border:1px solid rgba(60,52,43,0.24) !important;
@@ -515,6 +536,22 @@ svg{
     linear-gradient(180deg,#fffcf5,#f8f2e9);
   border-radius:12px;
 }
+
+/* ── Layers panel ─────────────────────────────────────────────────── */
+.layers-list{display:flex;flex-direction:column;gap:4px;margin:6px 0;}
+.layer-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;background:rgba(30,25,18,0.05);border:1px solid transparent;transition:background 0.1s;}
+.layer-item:hover{background:rgba(30,25,18,0.09);}
+.layer-item.active-layer{border-color:var(--accent);background:rgba(59,130,246,0.08);}
+.layer-item.layer-hidden{opacity:0.5;}
+.layer-icon-btn{background:transparent;border:none;cursor:pointer;padding:2px 4px;border-radius:5px;font-size:14px;color:var(--muted);line-height:1;flex-shrink:0;}
+.layer-icon-btn:hover{background:rgba(30,25,18,0.1);}
+.layer-icon-btn:focus{outline:2px solid rgba(59,130,246,0.3);outline-offset:1px;}
+.layer-name-span{flex:1;font-size:13px;color:#2e2922;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.layer-name-input{flex:1;font-size:13px;padding:2px 5px;border-radius:5px;min-width:0;background:#fffefb !important;border:1px solid rgba(60,52,43,0.3) !important;color:#2e2922 !important;}
+.layer-color-swatch{width:12px;height:12px;border-radius:3px;border:1px solid rgba(30,25,18,0.2);flex-shrink:0;cursor:pointer;}
+.add-layer-btn{display:flex;align-items:center;gap:6px;margin-top:4px;width:100%;padding:6px 8px;border-radius:8px;background:rgba(59,130,246,0.08);border:1px dashed rgba(59,130,246,0.3);color:var(--accent);font-size:13px;cursor:pointer;}
+.add-layer-btn:hover{background:rgba(59,130,246,0.14);}
+.active-layer-label{font-size:11px;color:var(--accent);flex-shrink:0;font-weight:600;}
 
 .link{
   stroke:#3f3a33;
@@ -902,6 +939,19 @@ body.menu-ui #inspectorPopupBtn.active{
         <button id="showSchema" type="button" class="menu-item" role="menuitem">Show JSON Schema</button>
       </div>
     </div>
+    <div class="menu-dropdown" data-menu="arrange">
+      <button type="button" class="btn menu-trigger" aria-expanded="false" aria-haspopup="true">Arrange</button>
+      <div class="menu-panel" role="menu" aria-label="Arrange menu" style="min-width:240px;">
+        <button id="arrangeAlignLeftBtn" type="button" class="menu-item" role="menuitem">Align left edges</button>
+        <button id="arrangeAlignCenterBtn" type="button" class="menu-item" role="menuitem">Align vertical centers</button>
+        <button id="arrangeAlignRightBtn" type="button" class="menu-item" role="menuitem">Align right edges</button>
+        <button id="arrangeAlignTopBtn" type="button" class="menu-item" role="menuitem">Align top edges</button>
+        <button id="arrangeAlignMiddleBtn" type="button" class="menu-item" role="menuitem">Align horizontal centers</button>
+        <button id="arrangeAlignBottomBtn" type="button" class="menu-item" role="menuitem">Align bottom edges</button>
+        <button id="arrangeDistributeHorizBtn" type="button" class="menu-item" role="menuitem">Distribute horizontally</button>
+        <button id="arrangeDistributeVertBtn" type="button" class="menu-item" role="menuitem">Distribute vertically</button>
+      </div>
+    </div>
     <div class="menu-dropdown" data-menu="view">
       <button type="button" class="btn menu-trigger" aria-expanded="false" aria-haspopup="true">View</button>
       <div class="menu-panel" role="menu" aria-label="View menu" style="min-width:260px;gap:8px;">
@@ -930,6 +980,7 @@ body.menu-ui #inspectorPopupBtn.active{
     </div>
   </div>
   <div id="topActionStateDisplay" title="No toggled actions active" aria-live="polite">Modes: none</div>
+  <div id="watchChangeIndicator" title="Upstream watch change detected — click to dismiss">⬤ Watch change</div>
   <div id="lastLoadedFileDisplay" title="No file loaded" aria-live="polite">Last loaded: none</div>
   <button id="inspectorPopupBtn" type="button" class="btn" aria-label="Toggle inspector popup" aria-expanded="false">Inspector</button>
 </div>
@@ -996,6 +1047,15 @@ body.menu-ui #inspectorPopupBtn.active{
       </div>
     </div>
 
+    <div class="tool-section" id="layersSection" aria-label="Layers">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <h4 style="margin:0;color:var(--accent)" title="Manage diagram layers. New nodes are added to the active layer (highlighted in blue).">◫ Layers</h4>
+        <span style="font-size:11px;color:var(--muted)">Active = new items</span>
+      </div>
+      <div id="layersList" class="layers-list" role="list" aria-label="Layers"></div>
+      <button id="addLayerBtn" type="button" class="add-layer-btn" aria-label="Add new layer">＋ Add layer</button>
+    </div>
+
     <div style="margin-top:12px">
       <div class="hint">Click selects, Shift/Ctrl-click toggles multi-select. Use Ctrl/Cmd+C to copy and Ctrl/Cmd+V to paste. Scroll the mouse wheel over the canvas to zoom centered at the mouse. Hold Space or middle mouse button and drag to pan the view.</div>
       <div id="status" class="status" aria-live="polite">0 nodes · 0 links</div>
@@ -1031,6 +1091,10 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row">
         <label for="labelInput">Label</label>
         <input id="labelInput" aria-label="Node label" placeholder="Label" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
+        <button id="nodeLabelRotateBtn" class="btn" type="button" style="padding:4px 8px;font-size:11px;min-width:32px" title="Toggle label orientation (H/V)">H</button>
+      </div>
+      <div class="inspector-row" style="margin-top:2px;padding-left:86px">
+        <div style="color:var(--muted);font-size:11px">Alt+drag label text on canvas to reposition</div>
       </div>
 
       <div class="inspector-row">
@@ -1088,7 +1152,7 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row" id="opacityRow" style="margin-top:8px; display:flex;">
         <label for="opacityInput">Opacity</label>
         <input id="opacityInput" type="range" min="0" max="100" step="1" value="100" aria-label="Node opacity" />
-        <input id="opacityNum" class="opacity-num" type="number" min="0" max="100" value="100" aria-label="Node opacity percentage" />
+        <input id="opacityNum" class="range-num" type="number" min="0" max="100" value="100" aria-label="Node opacity percentage" />
         <div style="flex:1;color:var(--muted);font-size:13px">0 = fully transparent (fill), 100 = opaque</div>
       </div>
 
@@ -1105,7 +1169,6 @@ body.menu-ui #inspectorPopupBtn.active{
         <select id="modeSelect" class="select-input" aria-label="Node mode" style="flex:1">
           <option value="live">Live</option>
           <option value="standby">Standby</option>
-          <option value="both">Both</option>
         </select>
       </div>
 
@@ -1113,6 +1176,15 @@ body.menu-ui #inspectorPopupBtn.active{
         <label for="lockCheckbox">Locked</label>
         <input id="lockCheckbox" type="checkbox" aria-label="Lock node position and size" />
         <div style="flex:1;color:var(--muted);font-size:13px">Disable drag, resize, and keyboard nudge</div>
+      </div>
+
+      <div class="inspector-row" id="layerRow">
+        <label for="nodeLayerSelect">Primary</label>
+        <select id="nodeLayerSelect" class="select-input" aria-label="Set primary node layer" style="flex:1"></select>
+      </div>
+      <div class="inspector-row" id="layerMembershipRow" style="margin-top:4px">
+        <label>Membership</label>
+        <div id="nodeLayerMembershipText" style="flex:1;color:var(--muted);font-size:12px">Default</div>
       </div>
 
       <div class="inspector-row" id="borderRow" style="display:none">
@@ -1166,7 +1238,7 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row" id="fontSizeRow" style="margin-top:8px; display:flex;">
         <label for="fontSizeInput">Font size</label>
         <input id="fontSizeInput" type="range" min="8" max="128" step="1" value="13" aria-label="Node font size" />
-        <input id="fontSizeNum" class="font-size-num" type="number" min="8" max="128" value="13" aria-label="Node font size number" />
+        <input id="fontSizeNum" class="range-num" type="number" min="8" max="128" value="13" aria-label="Node font size number" />
         <div style="flex:1;color:var(--muted);font-size:13px">Change node label font size (px)</div>
       </div>
 
@@ -1256,9 +1328,30 @@ body.menu-ui #inspectorPopupBtn.active{
     <!-- Link inspector (outside nodeInspector so it can be shown/hidden independently) -->
     <div id="linkInspector" style="margin-top:12px;display:none" aria-hidden="true">
       <strong>Link</strong>
+      <div class="inspector-row" id="linkConnectionStatusRow" style="margin-top:8px">
+        <label>Connections</label>
+        <div id="linkConnectionStatus" style="flex:1;color:var(--muted);font-size:13px;white-space:pre-line">Both connected</div>
+      </div>
       <div class="inspector-row" style="margin-top:8px">
         <label for="linkLabelInput">Label</label>
         <input id="linkLabelInput" aria-label="Link label" placeholder="Link label" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
+        <button id="linkLabelRotateBtn" class="btn" type="button" style="padding:4px 8px;font-size:11px;min-width:32px" title="Toggle label orientation (H/V)">H</button>
+      </div>
+      <div class="inspector-row" style="margin-top:2px;padding-left:86px">
+        <div style="color:var(--muted);font-size:11px">Drag label on canvas to reposition</div>
+      </div>
+      <div class="inspector-row" style="margin-top:8px">
+        <label for="linkSourceLabelInput">Source label</label>
+        <input id="linkSourceLabelInput" aria-label="Source endpoint label" placeholder="Source endpoint label" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
+        <button id="linkSourceLabelRotateBtn" class="btn" type="button" style="padding:4px 8px;font-size:11px;min-width:32px" title="Toggle label orientation (H/V)">H</button>
+      </div>
+      <div class="inspector-row" style="margin-top:2px;padding-left:86px">
+        <div style="color:var(--muted);font-size:11px">Drag label on canvas to reposition</div>
+      </div>
+      <div class="inspector-row" style="margin-top:8px">
+        <label for="linkTargetLabelInput">Target label</label>
+        <input id="linkTargetLabelInput" aria-label="Target endpoint label" placeholder="Target endpoint label" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
+        <button id="linkTargetLabelRotateBtn" class="btn" type="button" style="padding:4px 8px;font-size:11px;min-width:32px" title="Toggle label orientation (H/V)">H</button>
       </div>
       <div class="inspector-row" style="margin-top:8px">
         <label for="linkColorInput">Color</label>
@@ -1269,7 +1362,7 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row" style="margin-top:8px">
         <label for="linkWidthInput">Thickness</label>
         <input id="linkWidthInput" type="range" min="1" max="12" step="1" value="2" aria-label="Link thickness"/>
-        <input id="linkWidthNum" class="link-width-num" type="number" min="1" max="12" value="2" aria-label="Link thickness number"/>
+        <input id="linkWidthNum" class="range-num" type="number" min="1" max="12" value="2" aria-label="Link thickness number"/>
         <div style="flex:1;color:var(--muted);font-size:13px">Stroke width in pixels</div>
       </div>
 
@@ -1367,7 +1460,10 @@ body.menu-ui #inspectorPopupBtn.active{
   <button id="ctxToggleNodeWatch" type="button" role="menuitem" style="display: none">Watch upstream traffic</button>
   <button id="ctxViewWatchChanges" type="button" role="menuitem" style="display: none">View watched traffic changes</button>
   <button id="ctxToggleBidirectional" type="button" role="menuitem" style="display: none">Enable bidirectional</button>
+  <button id="ctxToggleStraightLink" type="button" role="menuitem" style="display: none">Straighten link</button>
   <button id="ctxGoToUrl" type="button" role="menuitem" style="display: none">Go to URL...</button>
+  <button id="ctxMoveToLayer" type="button" role="menuitem" style="display: none">Add/remove layer ▶</button>
+  <div id="ctx-layer-submenu" role="group" aria-label="Select layer"></div>
 </div>
 
 <!-- Report modal -->
@@ -1635,6 +1731,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
   toggleLeftBtn.addEventListener('click', ()=> setLeftCollapsed(!leftPanel.classList.contains('collapsed')));
   toggleRightBtn.addEventListener('click', ()=> setRightCollapsed(!rightPanel.classList.contains('collapsed')));
+  const watchChangeIndicator = document.getElementById('watchChangeIndicator');
+  if(watchChangeIndicator) watchChangeIndicator.addEventListener('click', ()=>{
+    nodes.forEach(n => { if(n && n.watchTraffic && n.watchHasTrafficChange){ n.watchHasTrafficChange = false; n.watchTrafficDiff = null; } });
+    scheduleRender();
+  });
   if(nodeToolsHamburger) nodeToolsHamburger.addEventListener('click', ()=> setLeftCollapsed(!leftPanel.classList.contains('collapsed')));
   if(inspectorPopupBtn) inspectorPopupBtn.addEventListener('click', ()=> setRightCollapsed(!rightPanel.classList.contains('collapsed')));
   leftExpander.addEventListener('click', ()=> setLeftCollapsed(false));
@@ -1678,6 +1779,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // Inspector elements
   const labelInput = document.getElementById('labelInput');
+  const nodeLabelRotateBtn = document.getElementById('nodeLabelRotateBtn');
   const typeSelect = document.getElementById('typeSelect');
   const urlInput = document.getElementById('urlInput');
   const colorInput = document.getElementById('colorInput');
@@ -1701,7 +1803,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const fontSizeNum = document.getElementById('fontSizeNum');
 
   const linkInspectorEl = document.getElementById('linkInspector');
+  const linkConnectionStatusEl = document.getElementById('linkConnectionStatus');
   const linkLabelInput = document.getElementById('linkLabelInput');
+  const linkLabelRotateBtn = document.getElementById('linkLabelRotateBtn');
+  const linkSourceLabelInput = document.getElementById('linkSourceLabelInput');
+  const linkTargetLabelInput = document.getElementById('linkTargetLabelInput');
+  const linkSourceLabelRotateBtn = document.getElementById('linkSourceLabelRotateBtn');
+  const linkTargetLabelRotateBtn = document.getElementById('linkTargetLabelRotateBtn');
   const linkColorInput = document.getElementById('linkColorInput');
   const linkWidthInput = document.getElementById('linkWidthInput');
   const linkWidthNum = document.getElementById('linkWidthNum');
@@ -1722,6 +1830,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const modeRow = document.getElementById('modeRow');
   const lockRow = document.getElementById('lockRow');
   const lockCheckbox = document.getElementById('lockCheckbox');
+  const nodeLayerSelect = document.getElementById('nodeLayerSelect');
+  const nodeLayerMembershipText = document.getElementById('nodeLayerMembershipText');
   const borderRow = document.getElementById('borderRow');
   const borderCheckbox = document.getElementById('borderCheckbox');
 
@@ -1774,7 +1884,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const ctxToggleNodeWatch = document.getElementById('ctxToggleNodeWatch');
   const ctxViewWatchChanges = document.getElementById('ctxViewWatchChanges');
   const ctxToggleBidirectional = document.getElementById('ctxToggleBidirectional');
+  const ctxToggleStraightLink = document.getElementById('ctxToggleStraightLink');
   const ctxGoToUrl = document.getElementById('ctxGoToUrl');
+  const ctxMoveToLayer = document.getElementById('ctxMoveToLayer');
+  const ctxLayerSubmenu = document.getElementById('ctx-layer-submenu');
   const reportModal = document.getElementById('reportModal');
   const reportTitle = document.getElementById('reportTitle');
   const reportContent = document.getElementById('reportContent');
@@ -1822,6 +1935,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let selected = null; // {type:'node'|'link', id}
   let lastWatchSnapshotSelectionNodeId = null;
   let connectMode = false, connectSource = null;
+  let hoveredEndpointKey = null; // 'source' | 'target' | null — which endpoint handle the mouse is over
 
   // view transform
   let zoom = 1, panX = 0, panY = 0;
@@ -1856,6 +1970,95 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   let lastPointerWorld = {x:200,y:200};
 
+  // ----- Layers state -----
+  const DEFAULT_LAYER_COLORS = ['#6b7280','#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4'];
+  let layers = [{ id: 'default', name: 'Default', visible: true, locked: false, color: DEFAULT_LAYER_COLORS[0] }];
+  let activeLayerId = 'default';
+  let _layerCounter = 1;
+
+  function getLayer(id){ return layers.find(l => l.id === id) || null; }
+  function isLayerVisible(layerId){ const l = getLayer(layerId || 'default'); return !l || l.visible !== false; }
+  function isLayerLocked(layerId){ const l = getLayer(layerId || 'default'); return !!(l && l.locked); }
+  function normalizeNodeLayerIds(layerIds){
+    const validLayerIds = new Set(layers.map(l => l.id));
+    const unique = [];
+    if(Array.isArray(layerIds)){
+      layerIds.forEach(id => {
+        if(typeof id !== 'string' || !id) return;
+        if(!validLayerIds.has(id)) return;
+        if(unique.includes(id)) return;
+        unique.push(id);
+      });
+    }
+    if(unique.length === 0) unique.push('default');
+    return unique;
+  }
+
+  function layerIdsForNode(n){
+    if(!n || typeof n !== 'object') return ['default'];
+    if(Array.isArray(n.layerIds) && n.layerIds.length > 0) return normalizeNodeLayerIds(n.layerIds);
+    if(typeof n.layerId === 'string' && n.layerId) return normalizeNodeLayerIds([n.layerId]);
+    return ['default'];
+  }
+
+  function layerIdForNode(n){ return layerIdsForNode(n)[0] || 'default'; }
+  function nodeInLayer(n, layerId){ return !!(layerId && layerIdsForNode(n).includes(layerId)); }
+  function nodeLayerNamesForInspector(n){
+    return layerIdsForNode(n)
+      .map(id => getLayer(id))
+      .filter(Boolean)
+      .map(layer => layer.name + (layer.visible === false ? ' (hidden)' : '') + (layer.locked ? ' (locked)' : ''));
+  }
+
+  function setNodeLayerIds(n, layerIds){
+    if(!n || typeof n !== 'object') return;
+    const normalized = normalizeNodeLayerIds(layerIds);
+    n.layerIds = normalized;
+    // Keep legacy field for backward compatibility in older flows.
+    n.layerId = normalized[0] || 'default';
+  }
+
+  function addNodeToLayer(n, layerId){
+    if(!n || !layerId || !getLayer(layerId)) return;
+    const ids = layerIdsForNode(n);
+    if(ids.includes(layerId)) return;
+    ids.push(layerId);
+    setNodeLayerIds(n, ids);
+  }
+
+  function removeNodeFromLayer(n, layerId){
+    if(!n || !layerId) return;
+    const ids = layerIdsForNode(n).filter(id => id !== layerId);
+    setNodeLayerIds(n, ids);
+  }
+
+  function isNodeVisibleByLayer(n){
+    return layerIdsForNode(n).some(layerId => isLayerVisible(layerId));
+  }
+
+  function isNodeLockedByLayer(n){
+    return layerIdsForNode(n).some(layerId => isLayerLocked(layerId));
+  }
+
+  function layerIdForLink(l){ return (l && typeof l.layerId === 'string' && l.layerId) ? l.layerId : 'default'; }
+
+  function linkConnectsActiveLayer(linkObj){
+    if(!linkObj || !activeLayerId) return false;
+    const srcNode = nodesById.get(linkObj.source);
+    const tgtNode = nodesById.get(linkObj.target);
+    if(!srcNode || !tgtNode) return false;
+    return nodeInLayer(srcNode, activeLayerId) && nodeInLayer(tgtNode, activeLayerId);
+  }
+
+  function isLinkVisibleByLayer(linkObj){
+    if(!linkObj) return false;
+    // Normal behavior: link's own layer controls visibility.
+    if(isLayerVisible(layerIdForLink(linkObj))) return true;
+    // Fallback: while working in an active layer, keep links visible if both
+    // endpoints belong to that active layer so connections remain usable.
+    return linkConnectsActiveLayer(linkObj);
+  }
+
   // history
   const history = [];
   let historyIndex = -1;
@@ -1863,7 +2066,6 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // pan state helpers
   let spacePressed = false;
-  let straightLineModifierActive = false;
 
   // render scheduling
   let renderScheduled = false;
@@ -1915,7 +2117,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // -----------------
   function pushHistory(){
     if(historyIndex < history.length - 1) history.splice(historyIndex+1);
-    const snapshot = JSON.stringify({nodes,links});
+    const snapshot = JSON.stringify({nodes,links,layers,activeLayerId});
     history.push(snapshot);
     if(history.length > HISTORY_LIMIT) history.shift();
     historyIndex = history.length - 1;
@@ -1958,9 +2160,23 @@ document.addEventListener('DOMContentLoaded', ()=> {
       });
       nodesById = new Map(nodes.map(n=>[n.id, n]));
       linksById = new Map(links.map(l=>[l.id, l]));
+      if(Array.isArray(obj.layers) && obj.layers.length > 0){
+        layers = obj.layers;
+        // ensure default layer always exists
+        if(!layers.find(l => l.id === 'default')){
+          layers.unshift({ id:'default', name:'Default', visible:true, locked:false, color: DEFAULT_LAYER_COLORS[0] });
+        }
+      }
+      if(typeof obj.activeLayerId === 'string' && layers.find(l => l.id === obj.activeLayerId)){
+        activeLayerId = obj.activeLayerId;
+      } else {
+        activeLayerId = 'default';
+      }
+      nodes.forEach(n => setNodeLayerIds(n, layerIdsForNode(n)));
       initNodeCounter();
       selected = null;
       selectedNodes.clear();
+      renderLayersPanel();
       scheduleRender();
       updateInspector();
     }catch(e){ console.warn('restore snapshot failed',e); }
@@ -2179,6 +2395,38 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return null;
   }
 
+  function startEndpointLabelDrag(el, linkId, offsetKey){
+    el.addEventListener('pointerdown', (e)=>{
+      if(e.button !== 0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const vb = svg.viewBox.baseVal;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const lnk = linksById.get(linkId);
+      if(!lnk) return;
+      const origOff = Object.assign({dx:0, dy:-10}, lnk[offsetKey]);
+      function onMove(me){
+        const dx = me.clientX - startX;
+        const dy = me.clientY - startY;
+        const wdx = dx * (vb.width / rect.width) / zoom;
+        const wdy = dy * (vb.height / rect.height) / zoom;
+        const l2 = linksById.get(linkId);
+        if(!l2) return;
+        l2[offsetKey] = { dx: origOff.dx + wdx, dy: origOff.dy + wdy };
+        scheduleRender();
+      }
+      function onUp(){
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        pushHistory();
+      }
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+    });
+  }
+
   function getLinkEndpointKeys(endpointKey){
     return endpointKey === 'source'
       ? { nodeKey: 'source', normKey: 'sourceEndpointNorm', angleKey: 'sourceEndpointAngle', detachedKey: 'sourceDetachedPos' }
@@ -2209,6 +2457,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       // Primary: element-based hit test (works when cursor is over filled/stroked area)
       let hoveredNodeId = getNodeIdAtClientPoint(me.clientX, me.clientY);
+      if(hoveredNodeId){
+        const hoveredCandidate = nodesById.get(hoveredNodeId);
+        if(!isEndpointConnectableNode(hoveredCandidate)) hoveredNodeId = null;
+      }
 
       // Fallback: world-space proximity snap — catches border/stroke areas that the
       // element hit-test misses (thin strokes, boundary nodes with fill:none, zoom edges).
@@ -2218,6 +2470,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         const SNAP_TOL = 8;
         let bestDist = SNAP_TOL;
         nodes.forEach(n => {
+          if(originalNodeId && n.id === originalNodeId) return;
+          if(!isEndpointConnectableNode(n)) return;
           if(!nodeVisible(n)) return;
           if(!nodeElements.has(n.id)) return; // skip nodes not currently rendered
           const ddx = Math.max(n.x - worldPoint.x, 0, worldPoint.x - (n.x + n.w));
@@ -2242,6 +2496,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         linkObj[normKey] = undefined;
         linkObj[angleKey] = undefined;
       }
+      refreshSelectedLinkConnectionStatus(linkObj);
       scheduleRender();
     }
 
@@ -2250,6 +2505,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       linkObj[normKey] = originalNorm;
       linkObj[angleKey] = originalAngle;
       linkObj[detachedKey] = originalDetached;
+      refreshSelectedLinkConnectionStatus(linkObj);
       scheduleRender();
     }
 
@@ -2597,6 +2853,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const PARTICLE_MIN_R = 9;
   const PARTICLE_MAX_R = 16;
   const PARTICLE_STROKE_OFFSET = 4; // particle radius = strokeWidth + offset (clamped)
+  const MAX_PARTICLE_HOPS = 60; // prevent particles from looping indefinitely in resilient/cyclic graphs
 
   function pid(){ return 'p' + (particleCounter++); }
 
@@ -3020,7 +3277,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
     flowsG.appendChild(circle);
 
     // store color on particle so it can change on conversion
-    const particle = { id: pId, linkId, el: circle, len, pos: 0, speed, radius: r, color, productId: sourceProductId };
+    // visitedNodes tracks which nodes this particle has already passed through so
+    // continueParticleAtLinkEnd can avoid sending it back into cycles.
+    const visitedNodes = opts.visitedNodes ? new Set(opts.visitedNodes) : new Set([linkObj.source]);
+    const particle = { id: pId, linkId, el: circle, len, pos: 0, speed, radius: r, color, productId: sourceProductId, hops: opts.hops || 0, visitedNodes };
     particles.set(pId, particle);
     return particle;
   }
@@ -3030,6 +3290,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(!l) return null;
     const tgt = nodesById.get(l.target);
     if(!tgt) return null;
+
+    // Loop prevention: terminate particles that have taken too many hops.
+    const nextHops = (p.hops || 0) + 1;
+    if(nextHops > MAX_PARTICLE_HOPS) return null;
+
+    // Build the updated visited-node set for the next particle.
+    // The node we just arrived at is now considered visited.
+    const nextVisited = p.visitedNodes ? new Set(p.visitedNodes) : new Set();
+    nextVisited.add(tgt.id);
 
     // If arriving node is a converter, produce one-or-many outgoing product options.
     const incomingProduct = p.productId;
@@ -3050,7 +3319,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
     });
 
     if(candidates.length === 0) return null;
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+    // Prefer candidates whose destination node hasn't been visited yet so that
+    // particles naturally explore new paths instead of looping through the same
+    // nodes.  If every available candidate leads to an already-visited node
+    // (i.e. there is no escape from the cycle), fall back to the full pool so
+    // the particle can still flow rather than appearing to freeze.
+    const unvisitedCandidates = candidates.filter(c => !nextVisited.has(c.linkObj.target));
+    const pool = unvisitedCandidates.length > 0 ? unvisitedCandidates : candidates;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
     const chosenLink = chosen.linkObj;
     const chosenId = chosenLink && chosenLink.id ? chosenLink.id : chosenLink;
 
@@ -3063,7 +3340,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(prodNode && prodNode.fillColor) newColor = prodNode.fillColor;
     }
 
-    const newP = spawnParticleOnLink(chosenId, { color: newColor, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId });
+    const newP = spawnParticleOnLink(chosenId, { color: newColor, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited });
     return newP;
   }
 
@@ -3076,13 +3353,52 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return (n && (n.label || n.id)) || id;
   }
 
+  function isEndpointConnectableNode(nodeObj){
+    if(!nodeObj) return false;
+    return nodeObj.type !== 'boundary' && nodeObj.type !== 'label';
+  }
+
+  function isLinkEndpointConnected(linkObj, endpointKey){
+    if(!linkObj) return false;
+    const nodeId = endpointKey === 'source' ? linkObj.source : linkObj.target;
+    if(!nodeId || !nodesById.has(nodeId)) return false;
+    return isEndpointConnectableNode(nodesById.get(nodeId));
+  }
+
+  function getLinkConnectionStatus(linkObj){
+    const sourceConnected = isLinkEndpointConnected(linkObj, 'source');
+    const destinationConnected = isLinkEndpointConnected(linkObj, 'target');
+    let summary = 'Both connected';
+    if(!sourceConnected && !destinationConnected) summary = 'Source and destination not connected';
+    else if(!sourceConnected) summary = 'Source not connected';
+    else if(!destinationConnected) summary = 'Destination not connected';
+    return {
+      sourceConnected,
+      destinationConnected,
+      summary,
+      inspectorText: summary
+    };
+  }
+
+  function refreshSelectedLinkConnectionStatus(linkObj){
+    if(!linkConnectionStatusEl) return;
+    const selectedLink = linkObj || ((selected && selected.type === 'link') ? linksById.get(selected.id) : null);
+    if(!selectedLink){
+      linkConnectionStatusEl.textContent = 'Both connected';
+      return;
+    }
+    linkConnectionStatusEl.textContent = getLinkConnectionStatus(selectedLink).inspectorText;
+  }
+
   // New: build flow summary for a link (mux inputs, allowed inputs, active particle counts and product ids)
   function getLinkFlowInfo(linkId){
     const l = linksById.get(linkId);
     if(!l) return '';
     const lines = [];
+    const connectionStatus = getLinkConnectionStatus(l);
     lines.push(`Link: ${l.label || l.id}`);
     lines.push(`From: ${nodeLabelFor(l.source)} → To: ${nodeLabelFor(l.target)}`);
+    lines.push(`Connection status: ${connectionStatus.summary}`);
     lines.push('');
     lines.push(`Multiplexed: ${l.multiplexed ? 'yes' : 'no'}`);
     if(l.multiplexed){
@@ -3950,68 +4266,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return validProducts;
   }
 
-  function buildReachableLinkProductMap(){
-    const trafficByLinkId = new Map();
-    const outMap = buildTraversalMap();
-
-    const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
-    for(const prod of productNodes){
-      const visited = new Set();
-      // productSplitter seeds all of its outputs simultaneously
-      const seedProducts = (prod.type === 'productSplitter')
-        ? getSplitterSeedProducts(prod)
-        : [prod.id];
-      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp }));
-
-      while(q.length){
-        const cur = q.shift();
-        const key = cur.nodeId + '|' + cur.productId;
-        if(visited.has(key)) continue;
-        visited.add(key);
-
-        const neighbors = outMap.get(cur.nodeId) || [];
-        for(const entry of neighbors){
-          const nb = entry.target;
-          const l = entry.link;
-
-          if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
-
-          if(!trafficByLinkId.has(l.id)) trafficByLinkId.set(l.id, new Set());
-          trafficByLinkId.get(l.id).add(cur.productId);
-
-          const nbNode = nodesById.get(nb);
-          if(!nbNode) continue;
-
-          const converted = applyNodeConversion(nbNode, cur.productId);
-          const nextProducts = (converted && Array.isArray(converted.products) && converted.products.length)
-            ? converted.products
-            : [cur.productId];
-
-          for(const nextProductId of nextProducts){
-            const conversionOccurred = isConvertedProduct(cur.productId, nextProductId);
-
-            if(nbNode.type === 'converter' && conversionOccurred && nbNode.converterBlock){
-              continue;
-            }
-
-            if(nbNode.status === 'offline' || (nbNode.mode !== 'live' && nbNode.mode !== 'both')){
-              continue;
-            }
-
-            const nextKey = nb + '|' + nextProductId;
-            if(!visited.has(nextKey)){
-              q.push({ nodeId: nb, productId: nextProductId });
-            }
-          }
-        }
-      }
-    }
-
-    return trafficByLinkId;
-  }
-
-  function buildReachableLinkOriginMap(){
-    const originsByLinkId = new Map();
+  // ── Unified BFS traffic map builder ─────────────────────────────────────
+  function buildLinkTrafficMaps(){
+    const trafficByLinkId = new Map(); // Map<linkId, Set<productId>>
+    const originsByLinkId = new Map(); // Map<linkId, Map<productId, Set<originId>>>
     const outMap = buildTraversalMap();
 
     const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
@@ -4034,6 +4292,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const l = entry.link;
 
           if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
+
+          if(!trafficByLinkId.has(l.id)) trafficByLinkId.set(l.id, new Set());
+          trafficByLinkId.get(l.id).add(cur.productId);
 
           if(!originsByLinkId.has(l.id)) originsByLinkId.set(l.id, new Map());
           const byProduct = originsByLinkId.get(l.id);
@@ -4068,8 +4329,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
     }
 
-    return originsByLinkId;
+    return { trafficByLinkId, originsByLinkId };
   }
+
+  function buildReachableLinkProductMap(){
+    return buildLinkTrafficMaps().trafficByLinkId;
+  }
+
+  function buildReachableLinkOriginMap(){
+    return buildLinkTrafficMaps().originsByLinkId;
+  }
+
 
   function updateUpstreamTooltip(){
     if(!hoveredNodeId) return;
@@ -5066,6 +5336,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(!n) return false;
     if (currentFilterStatus !== 'any' && n.status !== currentFilterStatus) return false;
     if (currentFilterMode !== 'any' && n.mode !== currentFilterMode) return false;
+    if (!isNodeVisibleByLayer(n)) return false;
     return true;
   }
 
@@ -5177,13 +5448,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   function render(){
     applyTransform();
-    updateStatus();
 
     const watchedNodes = nodes.filter(n => !!(n && n.watchTraffic));
     if(watchedNodes.length > 0){
       const watchTrafficByLinkId = buildReachableLinkProductMap();
       watchedNodes.forEach(n => updateWatchedNodeTrafficState(n, watchTrafficByLinkId));
     }
+
+    updateStatus();
 
     // Boundary summary mode:
     // - nested boundaries collapse progressively from inner-most to outer-most
@@ -5195,6 +5467,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // Links
     const linksToKeep = new Set();
     links.forEach(l=>{
+      // Skip links hidden by layer rules unless they connect active-layer nodes.
+      if(!isLinkVisibleByLayer(l)) return;
+
       const s = l.source ? nodesById.get(l.source) : null;
       const t = l.target ? nodesById.get(l.target) : null;
       const sourceDetachedPos = cloneDetachedEndpointPos(l.sourceDetachedPos);
@@ -5285,12 +5560,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         (s && sRender && sRender.id !== s.id)
         || (t && tRender && tRender.id !== t.id)
       );
-      const shouldForceStraight = !!l.forceStraight || (
-        straightLineModifierActive
-        && selected
-        && selected.type === 'link'
-        && selected.id === l.id
-      );
+      const shouldForceStraight = !!l.forceStraight;
 
       if(shouldForceStraight){
         d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
@@ -5318,11 +5588,25 @@ document.addEventListener('DOMContentLoaded', ()=> {
         path.setAttribute('marker-end','url(#arrow)');
 
         const txt = document.createElementNS(svgNS,'text');
-        txt.classList.add('link-label');
+        txt.classList.add('link-label','link-mid-label','link-endpoint-label');
         txt.setAttribute('font-size', 12);
         txt.setAttribute('text-anchor','middle');
-        txt.setAttribute('pointer-events','none');
         txt.setAttribute('fill','#0f1724');
+        startEndpointLabelDrag(txt, l.id, 'labelOffset');
+
+        const srcTxt = document.createElementNS(svgNS,'text');
+        srcTxt.classList.add('link-label','link-src-label','link-endpoint-label');
+        srcTxt.setAttribute('font-size', 10);
+        srcTxt.setAttribute('text-anchor','middle');
+        srcTxt.setAttribute('fill','#0f1724');
+        startEndpointLabelDrag(srcTxt, l.id, 'sourceLabelOffset');
+
+        const tgtTxt = document.createElementNS(svgNS,'text');
+        tgtTxt.classList.add('link-label','link-tgt-label','link-endpoint-label');
+        tgtTxt.setAttribute('font-size', 10);
+        tgtTxt.setAttribute('text-anchor','middle');
+        tgtTxt.setAttribute('fill','#0f1724');
+        startEndpointLabelDrag(tgtTxt, l.id, 'targetLabelOffset');
 
         // Waypoints group for orthogonal routing
         const waypointsGroup = document.createElementNS(svgNS,'g');
@@ -5355,10 +5639,6 @@ document.addEventListener('DOMContentLoaded', ()=> {
           }
           selected = {type:'link', id: l.id};
           selectedNodes.clear();
-          if((e.ctrlKey || e.metaKey) && !l.forceStraight){
-            pushHistory();
-            l.forceStraight = true;
-          }
           updateInspector();
           scheduleRender();
           linkGroup.focus && linkGroup.focus();
@@ -5380,10 +5660,6 @@ document.addEventListener('DOMContentLoaded', ()=> {
           // Select this link for visibility
           selected = { type: 'link', id: l.id };
           selectedNodes.clear();
-          if((e.ctrlKey || e.metaKey) && !l.forceStraight){
-            pushHistory();
-            l.forceStraight = true;
-          }
           updateInspector();
           scheduleRender();
 
@@ -5456,6 +5732,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
         linkGroup.appendChild(path);
         linkGroup.appendChild(txt);
+        linkGroup.appendChild(srcTxt);
+        linkGroup.appendChild(tgtTxt);
         linkGroup.appendChild(waypointsGroup);
         linksG.appendChild(linkGroup);
         linkElements.set(l.id, linkGroup);
@@ -5516,8 +5794,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const p3 = {x: b.x, y: b.y};
       const mid = cubicPoint(0.5, p0,p1,p2,p3);
       // If parallel offset applied, mid follows the shifted curve already; ensure label follows
-      textEl.setAttribute('x', mid.x);
-      textEl.setAttribute('y', mid.y - 6);
+      const midOff = l.labelOffset || { dx: 0, dy: -6 };
+      const midLX = mid.x + midOff.dx;
+      const midLY = mid.y + midOff.dy;
+      textEl.setAttribute('x', midLX);
+      textEl.setAttribute('y', midLY);
+      if(l.labelRotate){
+        textEl.setAttribute('transform', `rotate(-90,${midLX},${midLY})`);
+      } else {
+        textEl.removeAttribute('transform');
+      }
       textEl.style.display = isCollapsedInternalLink ? 'none' : '';
       
       // Shorten link label at semantic-zoom levels 1+ (when dynamic zoom enabled and zoomed out)
@@ -5532,6 +5818,38 @@ document.addEventListener('DOMContentLoaded', ()=> {
         }
       }
       textEl.textContent = displayLabel;
+
+      // Endpoint labels
+      const srcLabelEl = linkGroup.querySelector('text.link-src-label');
+      const tgtLabelEl = linkGroup.querySelector('text.link-tgt-label');
+      if(srcLabelEl){
+        const srcOff = l.sourceLabelOffset || { dx: 0, dy: -10 };
+        const srcLX = a.x + srcOff.dx;
+        const srcLY = a.y + srcOff.dy;
+        srcLabelEl.setAttribute('x', srcLX);
+        srcLabelEl.setAttribute('y', srcLY);
+        srcLabelEl.textContent = l.sourceLabel || '';
+        if(l.sourceLabelRotate){
+          srcLabelEl.setAttribute('transform', `rotate(-90,${srcLX},${srcLY})`);
+        } else {
+          srcLabelEl.removeAttribute('transform');
+        }
+        srcLabelEl.style.display = isCollapsedInternalLink ? 'none' : '';
+      }
+      if(tgtLabelEl){
+        const tgtOff = l.targetLabelOffset || { dx: 0, dy: -10 };
+        const tgtLX = b.x + tgtOff.dx;
+        const tgtLY = b.y + tgtOff.dy;
+        tgtLabelEl.setAttribute('x', tgtLX);
+        tgtLabelEl.setAttribute('y', tgtLY);
+        tgtLabelEl.textContent = l.targetLabel || '';
+        if(l.targetLabelRotate){
+          tgtLabelEl.setAttribute('transform', `rotate(-90,${tgtLX},${tgtLY})`);
+        } else {
+          tgtLabelEl.removeAttribute('transform');
+        }
+        tgtLabelEl.style.display = isCollapsedInternalLink ? 'none' : '';
+      }
 
       if(hasAllowedInputFilter){
         // Keep filtered links visually obvious at far zoom levels.
@@ -5663,7 +5981,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
           sourceEpt.setAttribute('stroke-width', 1.5);
           sourceEpt.setAttribute('cursor', 'grab');
           sourceEpt.style.pointerEvents = 'auto';
-          
+          sourceEpt.addEventListener('pointerenter', () => { hoveredEndpointKey = 'source'; });
+          sourceEpt.addEventListener('pointerleave', () => { if(hoveredEndpointKey === 'source') hoveredEndpointKey = null; });
           sourceEpt.addEventListener('pointerdown', (e) => {
             startLinkEndpointDrag(e, l, 'source', b);
           });
@@ -5679,7 +5998,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
           targetEpt.setAttribute('stroke-width', 1.5);
           targetEpt.setAttribute('cursor', 'grab');
           targetEpt.style.pointerEvents = 'auto';
-          
+          targetEpt.addEventListener('pointerenter', () => { hoveredEndpointKey = 'target'; });
+          targetEpt.addEventListener('pointerleave', () => { if(hoveredEndpointKey === 'target') hoveredEndpointKey = null; });
           targetEpt.addEventListener('pointerdown', (e) => {
             startLinkEndpointDrag(e, l, 'target', a);
           });
@@ -5716,6 +6036,35 @@ document.addEventListener('DOMContentLoaded', ()=> {
         const shape = createShapeElement(n.shape, n);
         const text = document.createElementNS(svgNS,'text');
         text.setAttribute('id', `${n.id}-label`);
+        text.style.pointerEvents = 'all';
+        text.addEventListener('pointerdown', (e) => {
+          if(e.button !== 0 || !e.altKey) return;
+          e.stopPropagation();
+          e.preventDefault();
+          const rect = svg.getBoundingClientRect();
+          const vb = svg.viewBox.baseVal;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const nd = nodesById.get(n.id);
+          if(!nd) return;
+          const origOff = { dx: (nd.labelOffset && typeof nd.labelOffset.dx === 'number') ? nd.labelOffset.dx : 0,
+                            dy: (nd.labelOffset && typeof nd.labelOffset.dy === 'number') ? nd.labelOffset.dy : 0 };
+          function onLabelMove(me) {
+            const wdx = (me.clientX - startX) * (vb.width / rect.width) / zoom;
+            const wdy = (me.clientY - startY) * (vb.height / rect.height) / zoom;
+            const nd2 = nodesById.get(n.id);
+            if(!nd2) return;
+            nd2.labelOffset = { dx: origOff.dx + wdx, dy: origOff.dy + wdy };
+            scheduleRender();
+          }
+          function onLabelUp() {
+            document.removeEventListener('pointermove', onLabelMove);
+            document.removeEventListener('pointerup', onLabelUp);
+            pushHistory();
+          }
+          document.addEventListener('pointermove', onLabelMove);
+          document.addEventListener('pointerup', onLabelUp);
+        });
 
         const urlAnchor = document.createElementNS(svgNS,'a');
         urlAnchor.classList.add('url-icon-anchor');
@@ -5739,6 +6088,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
         commentText.textContent = n.comment || '';
 
         nodeGroup.appendChild(shape);
+        const imgEl = document.createElementNS(svgNS, 'image');
+        imgEl.classList.add('node-img-el');
+        imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        imgEl.style.display = 'none';
+        nodeGroup.appendChild(imgEl);
         nodeGroup.appendChild(text);
         nodeGroup.appendChild(urlAnchor);
         nodeGroup.appendChild(badge);
@@ -5893,6 +6247,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
         shapeEl.setAttribute('stroke', borderColor);
         shapeEl.setAttribute('stroke-width', '2');
         shapeEl.setAttribute('stroke-dasharray','6 4');
+      } else if (n.type === 'image') {
+        shapeEl.setAttribute('fill', 'none');
+        shapeEl.setAttribute('fill-opacity', '0');
+        shapeEl.setAttribute('stroke', 'none');
+        shapeEl.setAttribute('stroke-width', '0');
       } else {
         shapeEl.setAttribute('fill', n.fillColor || '#b7b7b7');
         const op = (typeof n.opacity === 'number') ? Math.max(0, Math.min(1, n.opacity)) : 1;
@@ -5908,6 +6267,28 @@ document.addEventListener('DOMContentLoaded', ()=> {
             shapeEl.removeAttribute('stroke-width');
           }
         } catch (e) {}
+      }
+
+      // Image node overlay
+      let imgEl = nodeGroup.querySelector('image.node-img-el');
+      if (!imgEl) {
+        imgEl = document.createElementNS(svgNS, 'image');
+        imgEl.classList.add('node-img-el');
+        imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        const textEl = nodeGroup.querySelector('text');
+        nodeGroup.insertBefore(imgEl, textEl);
+      }
+      if (n.imageSrc) {
+        imgEl.setAttribute('href', n.imageSrc);
+        imgEl.setAttribute('x', '0');
+        imgEl.setAttribute('y', '0');
+        imgEl.setAttribute('width', w);
+        imgEl.setAttribute('height', h);
+        const imgOp = (typeof n.opacity === 'number') ? Math.max(0, Math.min(1, n.opacity)) : 1;
+        imgEl.setAttribute('opacity', String(imgOp));
+        imgEl.style.display = '';
+      } else {
+        imgEl.style.display = 'none';
       }
 
       const text = nodeGroup.querySelector('text#' + `${n.id}-label`);
@@ -5963,7 +6344,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(vpos === 'top') dy = pad - bbox.y;
         else if(vpos === 'bottom') dy = (h - pad) - (bbox.y + bbox.height);
         else dy = (h/2) - (bbox.y + bbox.height/2);
-        text.setAttribute('transform', `translate(${dx},${dy})`);
+        const ox = (n.labelOffset && typeof n.labelOffset.dx === 'number') ? n.labelOffset.dx : 0;
+        const oy = (n.labelOffset && typeof n.labelOffset.dy === 'number') ? n.labelOffset.dy : 0;
+        const rotSuffix = n.labelRotate ? ' rotate(-90)' : '';
+        text.setAttribute('transform', `translate(${dx+ox},${dy+oy})${rotSuffix}`);
       }catch(err){ /* ignore bbox errors */ }
 
 
@@ -5998,7 +6382,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       const badge = nodeGroup.querySelector('circle.badge');
       if(badge){
-        if(n.type === 'label' || n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary'){
+        if(n.type === 'label' || n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary' || n.type === 'image'){
           badge.style.display = 'none';
         } else {
           // Hide badge at semantic-zoom level 2 (far zoomed out) when dynamic zoom enabled
@@ -6025,12 +6409,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
                   // Fallback: let CSS/theme control visuals
                   badge.style.fill = 'stroke'
                 }
+            // Override with purple when a watch upstream change is detected
+            if (n.watchTraffic && n.watchHasTrafficChange) {
+              badge.style.fill = '#a855f7';
+            }
           }
         }
       }
       const modeText = nodeGroup.querySelector('text.mode-text');
       if(modeText){
-        if(n.type === 'label' || n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary'){
+        if(n.type === 'label' || n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary' || n.type === 'image'){
           modeText.style.display = 'none';
         } else {
           // Hide mode text at semantic-zoom level 1+ (zoomed out) when dynamic zoom enabled
@@ -6051,7 +6439,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       const watchIcon = nodeGroup.querySelector('text.watch-icon');
       if(watchIcon){
-        if(n.watchTraffic){
+        if(n.watchTraffic && n.type !== 'image'){
           watchIcon.style.display = '';
           watchIcon.setAttribute('x', w - 50);
           watchIcon.setAttribute('y', h - 8);
@@ -6226,14 +6614,219 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
   } // end render
 
-  function updateStatus(){ statusBar.textContent = `${nodes.length} nodes · ${links.length} links`; }
+  function updateStatus(){
+    statusBar.textContent = `${nodes.length} nodes · ${links.length} links`;
+    const watchIndicator = document.getElementById('watchChangeIndicator');
+    if(watchIndicator){
+      const anyChange = nodes.some(n => n && n.watchTraffic && n.watchHasTrafficChange);
+      watchIndicator.classList.toggle('visible', anyChange);
+    }
+  }
 
   // -----------------
+  // ─── Layers panel management ─────────────────────────────────────────────
+
+  function renderLayersPanel(){
+    const list = document.getElementById('layersList');
+    if(!list) return;
+    list.innerHTML = '';
+    layers.forEach(layer => {
+      const item = document.createElement('div');
+      item.className = 'layer-item' + (layer.id === activeLayerId ? ' active-layer' : '') + (!layer.visible ? ' layer-hidden' : '');
+      item.setAttribute('role','listitem');
+      item.dataset.layerId = layer.id;
+
+      // Color swatch
+      const swatch = document.createElement('div');
+      swatch.className = 'layer-color-swatch';
+      swatch.style.background = layer.color || '#6b7280';
+      swatch.title = 'Click to change layer color';
+      const colorPicker = document.createElement('input');
+      colorPicker.type = 'color';
+      colorPicker.value = layer.color || '#6b7280';
+      colorPicker.style.cssText = 'position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;';
+      swatch.appendChild(colorPicker);
+      swatch.addEventListener('click', (e) => { e.stopPropagation(); colorPicker.click(); });
+      colorPicker.addEventListener('input', (e) => {
+        layer.color = e.target.value;
+        swatch.style.background = layer.color;
+        pushHistory();
+        scheduleRender();
+      });
+      item.appendChild(swatch);
+
+      // Layer name (click to activate)
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'layer-name-span';
+      nameSpan.textContent = layer.name;
+      nameSpan.title = (layer.id === activeLayerId ? 'Active layer — new nodes go here' : 'Click to make active layer');
+      nameSpan.addEventListener('click', () => {
+        activeLayerId = layer.id;
+        renderLayersPanel();
+        updateInspector();
+      });
+      item.appendChild(nameSpan);
+
+      // Rename button
+      const renameBtn = document.createElement('button');
+      renameBtn.className = 'layer-icon-btn';
+      renameBtn.textContent = '✏️';
+      renameBtn.title = 'Rename layer';
+      renameBtn.setAttribute('aria-label', 'Rename layer');
+      renameBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startInlineRename(item, nameSpan, layer);
+      });
+      if(layer.id === activeLayerId){
+        const badge = document.createElement('span');
+        badge.className = 'active-layer-label';
+        badge.textContent = 'active';
+        item.appendChild(badge);
+      }
+
+      item.appendChild(renameBtn);
+
+      // Visibility toggle
+      const visBtn = document.createElement('button');
+      visBtn.className = 'layer-icon-btn';
+      visBtn.textContent = layer.visible ? '👁' : '🙈';
+      visBtn.title = layer.visible ? 'Hide layer' : 'Show layer';
+      visBtn.setAttribute('aria-label', layer.visible ? 'Hide layer' : 'Show layer');
+      visBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        layer.visible = !layer.visible;
+        // If we just hid the active layer, switch active to the first still-visible layer
+        if(!layer.visible && activeLayerId === layer.id){
+          const fallback = layers.find(l => l.id !== layer.id && l.visible !== false);
+          activeLayerId = fallback ? fallback.id : (layers.find(l => l.id !== layer.id) || layer).id;
+        }
+        pushHistory();
+        renderLayersPanel();
+        scheduleRender();
+        updateInspector();
+      });
+      item.appendChild(visBtn);
+
+      // Lock toggle
+      const lockBtn = document.createElement('button');
+      lockBtn.className = 'layer-icon-btn';
+      lockBtn.textContent = layer.locked ? '🔒' : '🔓';
+      lockBtn.title = layer.locked ? 'Unlock layer' : 'Lock layer (prevents moving/resizing nodes)';
+      lockBtn.setAttribute('aria-label', layer.locked ? 'Unlock layer' : 'Lock layer');
+      lockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        layer.locked = !layer.locked;
+        pushHistory();
+        renderLayersPanel();
+      });
+      item.appendChild(lockBtn);
+
+      // Delete button (disabled for default layer if it's the only one)
+      if(layers.length > 1){
+        const delBtn = document.createElement('button');
+        delBtn.className = 'layer-icon-btn';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Delete layer (nodes move to Default)';
+        delBtn.setAttribute('aria-label', 'Delete layer');
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteLayer(layer.id);
+        });
+        item.appendChild(delBtn);
+      }
+
+      list.appendChild(item);
+    });
+  }
+
+  function startInlineRename(item, nameSpan, layer){
+    // Prevent opening two inputs
+    if(item.querySelector('.layer-name-input')) return;
+
+    const inp = document.createElement('input');
+    inp.className = 'layer-name-input';
+    inp.value = layer.name;
+    inp.setAttribute('aria-label', 'Rename layer');
+    inp.addEventListener('click', e => e.stopPropagation());
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'Enter'){ e.preventDefault(); commitRename(); }
+      if(e.key === 'Escape'){ e.stopPropagation(); cancelRename(); }
+    });
+    let committed = false;
+    inp.addEventListener('blur', () => { if(!committed) commitRename(); });
+
+    function commitRename(){
+      if(committed) return;
+      committed = true;
+      const v = inp.value.trim();
+      if(v) { layer.name = v; pushHistory(); }
+      renderLayersPanel();
+    }
+    function cancelRename(){
+      if(committed) return;
+      committed = true;
+      renderLayersPanel();
+    }
+
+    nameSpan.replaceWith(inp);
+    inp.focus();
+    inp.select();
+  }
+
+  function deleteLayer(id){
+    if(id === 'default') return; // cannot delete default
+    // Remove the layer from node memberships and ensure each node still has at least one layer.
+    nodes.forEach(n => {
+      if(!nodeInLayer(n, id)) return;
+      removeNodeFromLayer(n, id);
+    });
+    links.forEach(l => { if(layerIdForLink(l) === id){ l.layerId = 'default'; } });
+    layers = layers.filter(l => l.id !== id);
+    if(activeLayerId === id) activeLayerId = 'default';
+    pushHistory();
+    renderLayersPanel();
+    scheduleRender();
+    updateInspector();
+  }
+
+  // Add Layer button handler (set up after DOM ready — wired below)
+  function handleAddLayer(){
+    _layerCounter++;
+    const colorIndex = (layers.length) % DEFAULT_LAYER_COLORS.length;
+    const newLayer = {
+      id: 'layer_' + _layerCounter,
+      name: 'Layer ' + _layerCounter,
+      visible: true,
+      locked: false,
+      color: DEFAULT_LAYER_COLORS[colorIndex]
+    };
+    layers.push(newLayer);
+    activeLayerId = newLayer.id;
+    pushHistory();
+    renderLayersPanel();
+    updateInspector();
+    // Enter rename mode immediately
+    const list = document.getElementById('layersList');
+    if(list){
+      const lastItem = list.lastElementChild;
+      if(lastItem){
+        const nameSpan = lastItem.querySelector('.layer-name-span');
+        if(nameSpan) startInlineRename(lastItem, nameSpan, newLayer);
+      }
+    }
+  }
+
+  document.getElementById('addLayerBtn').addEventListener('click', handleAddLayer);
+
+  // Initial render of layers panel
+  renderLayersPanel();
+
   // Inspector & handlers (wiring)
   // -----------------
   function updateInspector(){
     selTypeEl.textContent = 'None selected';
     labelInput.value = '';
+    if(nodeLabelRotateBtn) nodeLabelRotateBtn.textContent = 'H';
     urlInput.value = '';
     colorInput.value = '#b7b7b7';
     textAlignSelect.value = 'start';
@@ -6259,9 +6852,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
     fontStyleSelect.value = 'normal';
 
     linkLabelInput.value = '';
+    if(linkLabelRotateBtn) linkLabelRotateBtn.textContent = 'H';
+    if(linkSourceLabelInput) linkSourceLabelInput.value = '';
+    if(linkTargetLabelInput) linkTargetLabelInput.value = '';
+    if(linkSourceLabelRotateBtn) linkSourceLabelRotateBtn.textContent = 'H';
+    if(linkTargetLabelRotateBtn) linkTargetLabelRotateBtn.textContent = 'H';
     linkColorInput.value = '#475569';
     linkWidthInput.value = 2;
     linkWidthNum.value = 2;
+    refreshSelectedLinkConnectionStatus(null);
     if(allowedInputsInput) allowedInputsInput.value = '';
     if(allowedInputsReverseInput) allowedInputsReverseInput.value = '';
     if(multiplexCheckbox) multiplexCheckbox.checked = false;
@@ -6275,6 +6874,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(borderRow) borderRow.style.display = 'none';
     if(lockRow) lockRow.style.display = 'flex';
     if(lockCheckbox) lockCheckbox.checked = false;
+    // Populate layer selector
+    if(nodeLayerSelect){
+      nodeLayerSelect.innerHTML = '';
+      layers.forEach(layer => {
+        const opt = document.createElement('option');
+        opt.value = layer.id;
+        opt.textContent = layer.name + (layer.visible ? '' : ' (hidden)') + (layer.locked ? ' [locked]' : '');
+        nodeLayerSelect.appendChild(opt);
+      });
+      nodeLayerSelect.value = 'default';
+    }
+    if(nodeLayerMembershipText) nodeLayerMembershipText.textContent = 'None selected';
     if(statusRow) statusRow.style.display = 'flex';
     if(modeRow) modeRow.style.display = 'flex';
     if(muxConfig) muxConfig.style.display = 'none';
@@ -6331,6 +6942,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         fontFamilySelect.value = first.fontFamily || "Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial";
         fontStyleSelect.value = first.fontStyle || 'normal';
       }
+      if(nodeLayerMembershipText) nodeLayerMembershipText.textContent = 'Multiple nodes selected';
       return;
     }
 
@@ -6347,6 +6959,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(!n){ selected=null; updateInspector(); return; }
       selTypeEl.textContent = `Node • ${n.id}`;
       labelInput.value = n.label || '';
+      if(nodeLabelRotateBtn) nodeLabelRotateBtn.textContent = n.labelRotate ? 'V' : 'H';
       urlInput.value = n.url || '';
       colorInput.value = (n.type === 'boundary')
         ? (n.borderColor || n.fillColor || '#b7b7b7')
@@ -6396,6 +7009,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(borderRow) borderRow.style.display = 'none';
       }
       if(lockCheckbox) lockCheckbox.checked = !!n.locked;
+      if(nodeLayerSelect) nodeLayerSelect.value = layerIdForNode(n);
+      if(nodeLayerMembershipText){
+        const membershipNames = nodeLayerNamesForInspector(n);
+        nodeLayerMembershipText.textContent = membershipNames.length > 0 ? membershipNames.join(', ') : 'Default';
+      }
 
       if(n.type === 'arrow' || n.shape === 'arrow'){
         if(directionRow) directionRow.style.display = 'flex';
@@ -6452,7 +7070,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const l = linksById.get(selected.id);
       if(!l){ selected=null; updateInspector(); return; }
       selTypeEl.textContent = `Link • ${l.id}`;
+      refreshSelectedLinkConnectionStatus(l);
       if(linkLabelInput) linkLabelInput.value = l.label || '';
+      if(linkLabelRotateBtn) linkLabelRotateBtn.textContent = l.labelRotate ? 'V' : 'H';
+      if(linkSourceLabelInput) linkSourceLabelInput.value = l.sourceLabel || '';
+      if(linkTargetLabelInput) linkTargetLabelInput.value = l.targetLabel || '';
+      if(linkSourceLabelRotateBtn) linkSourceLabelRotateBtn.textContent = l.sourceLabelRotate ? 'V' : 'H';
+      if(linkTargetLabelRotateBtn) linkTargetLabelRotateBtn.textContent = l.targetLabelRotate ? 'V' : 'H';
       if(linkColorInput) linkColorInput.value = l.color || '#475569';
       const sw = (typeof l.strokeWidth === 'number' && isFinite(l.strokeWidth)) ? l.strokeWidth : 2;
       if(linkWidthInput) linkWidthInput.value = sw;
@@ -6518,6 +7142,21 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   // Inspector handlers...
+
+  // ── applyToNodes — shared inspector helper ──────────────────────────────
+  function applyToNodes(setter){
+    if(selectedNodes.size > 0){
+      pushHistory();
+      selectedNodes.forEach(id => { const n = nodesById.get(id); if(n) setter(n); });
+      scheduleRender();
+      return;
+    }
+    if(selected && selected.type === 'node'){
+      const n = nodesById.get(selected.id);
+      if(n){ pushHistory(); setter(n); scheduleRender(); }
+    }
+  }
+
   // IMPORTANT: prefer applying to selectedNodes when there is a multi-selection.
   labelInput.addEventListener('input', e=>{
     if(selectedNodes.size > 0){
@@ -6529,6 +7168,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(selected && selected.type==='node'){
       const n = nodesById.get(selected.id);
       if(n){ pushHistory(); n.label = e.target.value; scheduleRender(); }
+    }
+  });
+  if(nodeLabelRotateBtn) nodeLabelRotateBtn.addEventListener('click', ()=>{
+    if(selected && selected.type === 'node'){
+      const n = nodesById.get(selected.id);
+      if(n){ pushHistory(); n.labelRotate = !n.labelRotate; scheduleRender(); updateInspector(); }
     }
   });
 
@@ -6874,66 +7519,27 @@ document.addEventListener('DOMContentLoaded', ()=> {
     });
   }
 
-  // Font controls (patched)
-  function applyFontColorToSelection(col){
-    if(!col) return;
-    if (selectedNodes.size > 0){
-      pushHistory();
-      selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n){ n.fontColor = col; } });
-      scheduleRender();
-      return;
-    }
-    if(selected && selected.type === 'node'){
-      const n = nodesById.get(selected.id);
-      if(!n) return;
-      pushHistory();
-      n.fontColor = col;
-      scheduleRender();
-    }
-  }
+
+  // Font controls (unified via applyToNodes)
   fontColorInput.addEventListener('input', (e)=>{
-    applyFontColorToSelection(e.target.value);
+    const col = e.target.value;
+    if(!col) return;
+    applyToNodes(n => { n.fontColor = col; });
   });
 
-  function applyFontFamilyToSelection(fam){
-    if(!fam) return;
-    if (selectedNodes.size > 0){
-      pushHistory();
-      selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n){ n.fontFamily = fam; } });
-      scheduleRender();
-      return;
-    }
-    if(selected && selected.type === 'node'){
-      const n = nodesById.get(selected.id);
-      if(!n) return;
-      pushHistory();
-      n.fontFamily = fam;
-      scheduleRender();
-    }
-  }
   fontFamilySelect.addEventListener('change', (e)=>{
-    applyFontFamilyToSelection(e.target.value);
+    const fam = e.target.value;
+    if(!fam) return;
+    applyToNodes(n => { n.fontFamily = fam; });
   });
 
-  function applyFontStyleToSelection(style){
-    if(!style) return;
-    if (selectedNodes.size > 0){
-      pushHistory();
-      selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n){ n.fontStyle = style; } });
-      scheduleRender();
-      return;
-    }
-    if(selected && selected.type === 'node'){
-      const n = nodesById.get(selected.id);
-      if(!n) return;
-      pushHistory();
-      n.fontStyle = style;
-      scheduleRender();
-    }
-  }
   fontStyleSelect.addEventListener('change', (e)=>{
-    applyFontStyleToSelection(e.target.value);
+    const style = e.target.value;
+    if(!style) return;
+    applyToNodes(n => { n.fontStyle = style; });
   });
+
+
 
   function applyOpacityToSelection(percent){
     const value = Math.max(0, Math.min(100, Number(percent) || 0));
@@ -7046,6 +7652,36 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(selected && selected.type === 'link'){
       const l = linksById.get(selected.id);
       if(l){ pushHistory(); l.label = e.target.value; scheduleRender(); }
+    }
+  });
+  if(linkLabelRotateBtn) linkLabelRotateBtn.addEventListener('click', ()=>{
+    if(selected && selected.type === 'link'){
+      const l = linksById.get(selected.id);
+      if(l){ pushHistory(); l.labelRotate = !l.labelRotate; scheduleRender(); updateInspector(); }
+    }
+  });
+  linkSourceLabelInput.addEventListener('input', (e)=>{
+    if(selected && selected.type === 'link'){
+      const l = linksById.get(selected.id);
+      if(l){ pushHistory(); l.sourceLabel = e.target.value; scheduleRender(); }
+    }
+  });
+  linkTargetLabelInput.addEventListener('input', (e)=>{
+    if(selected && selected.type === 'link'){
+      const l = linksById.get(selected.id);
+      if(l){ pushHistory(); l.targetLabel = e.target.value; scheduleRender(); }
+    }
+  });
+  if(linkSourceLabelRotateBtn) linkSourceLabelRotateBtn.addEventListener('click', ()=>{
+    if(selected && selected.type === 'link'){
+      const l = linksById.get(selected.id);
+      if(l){ pushHistory(); l.sourceLabelRotate = !l.sourceLabelRotate; scheduleRender(); updateInspector(); }
+    }
+  });
+  if(linkTargetLabelRotateBtn) linkTargetLabelRotateBtn.addEventListener('click', ()=>{
+    if(selected && selected.type === 'link'){
+      const l = linksById.get(selected.id);
+      if(l){ pushHistory(); l.targetLabelRotate = !l.targetLabelRotate; scheduleRender(); updateInspector(); }
     }
   });
 
@@ -7163,6 +7799,36 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
   });
 
+  if(nodeLayerSelect){
+    nodeLayerSelect.addEventListener('change', (e) => {
+      const layerId = e.target.value;
+      if(!layerId) return;
+      if(selectedNodes.size > 0){
+        pushHistory();
+        selectedNodes.forEach(id => {
+          const n = nodesById.get(id);
+          if(!n) return;
+          const nextIds = [layerId].concat(layerIdsForNode(n).filter(id2 => id2 !== layerId));
+          setNodeLayerIds(n, nextIds);
+        });
+        renderLayersPanel();
+        scheduleRender();
+        updateInspector();
+        return;
+      }
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n) return;
+        pushHistory();
+        const nextIds = [layerId].concat(layerIdsForNode(n).filter(id2 => id2 !== layerId));
+        setNodeLayerIds(n, nextIds);
+        renderLayersPanel();
+        scheduleRender();
+        updateInspector();
+      }
+    });
+  }
+
   // Filters
   document.getElementById('filterStatus').addEventListener('change', e=>{ currentFilterStatus = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
   document.getElementById('filterMode').addEventListener('change', e=>{ currentFilterMode = e.target.value; updateTopActionStateDisplay(); scheduleRender(); });
@@ -7260,23 +7926,126 @@ document.addEventListener('DOMContentLoaded', ()=> {
     pushHistory(); scheduleRender();
   });
 
-  // Keyboard shortcuts & pan tracking
-  document.addEventListener('keydown', (e) => {
-    const nextStraightLineModifierActive = !!(e.ctrlKey || e.metaKey);
-    // Only lock the selected link to straight when Ctrl/Meta is pressed alone (not as part of Ctrl+C etc)
-    if((e.key === 'Control' || e.key === 'Meta') && selected && selected.type === 'link'){
-      const selectedLink = linksById.get(selected.id);
-      if(selectedLink && !selectedLink.forceStraight){
-        pushHistory();
-        selectedLink.forceStraight = true;
-        scheduleRender();
+  function getArrangableSelection(minCount, actionLabel){
+    const selectedIds = selectedNodes.size > 0
+      ? Array.from(selectedNodes)
+      : (selected && selected.type === 'node' ? [selected.id] : []);
+    const arrangableNodes = [];
+    let skippedCount = 0;
+    selectedIds.forEach(id => {
+      const node = nodesById.get(id);
+      if(!node) return;
+      if(node.locked || isNodeLockedByLayer(node) || !isNodeVisibleByLayer(node)){
+        skippedCount += 1;
+        return;
       }
+      arrangableNodes.push(node);
+    });
+    if(arrangableNodes.length < minCount){
+      const requirementText = minCount === 2 ? 'at least 2 unlocked nodes' : `at least ${minCount} unlocked nodes`;
+      const skippedText = skippedCount > 0 ? ` ${skippedCount} selected node(s) were unavailable.` : '';
+      statusBar.textContent = `${actionLabel} requires ${requirementText}.${skippedText}`.trim();
+      return null;
     }
-    if(nextStraightLineModifierActive !== straightLineModifierActive){
-      straightLineModifierActive = nextStraightLineModifierActive;
-      scheduleRender();
+    return { nodes: arrangableNodes, skippedCount };
+  }
+
+  function alignOrDistributeSelectedNodes(action){
+    const distribution = action === 'distribute-horizontal' || action === 'distribute-vertical';
+    const selection = getArrangableSelection(
+      distribution ? 3 : 2,
+      distribution ? 'Distribution' : 'Alignment'
+    );
+    if(!selection) return;
+
+    const selectedList = selection.nodes.slice();
+    pushHistory();
+
+    if(action === 'align-left'){
+      const targetX = Math.min(...selectedList.map(n => n.x));
+      selectedList.forEach(n => { n.x = targetX; });
+    } else if(action === 'align-center'){
+      const minLeft = Math.min(...selectedList.map(n => n.x));
+      const maxRight = Math.max(...selectedList.map(n => n.x + n.w));
+      const centerX = (minLeft + maxRight) / 2;
+      selectedList.forEach(n => { n.x = centerX - (n.w / 2); });
+    } else if(action === 'align-right'){
+      const targetRight = Math.max(...selectedList.map(n => n.x + n.w));
+      selectedList.forEach(n => { n.x = targetRight - n.w; });
+    } else if(action === 'align-top'){
+      const targetY = Math.min(...selectedList.map(n => n.y));
+      selectedList.forEach(n => { n.y = targetY; });
+    } else if(action === 'align-middle'){
+      const minTop = Math.min(...selectedList.map(n => n.y));
+      const maxBottom = Math.max(...selectedList.map(n => n.y + n.h));
+      const centerY = (minTop + maxBottom) / 2;
+      selectedList.forEach(n => { n.y = centerY - (n.h / 2); });
+    } else if(action === 'align-bottom'){
+      const targetBottom = Math.max(...selectedList.map(n => n.y + n.h));
+      selectedList.forEach(n => { n.y = targetBottom - n.h; });
+    } else if(action === 'distribute-horizontal'){
+      const sorted = selectedList.slice().sort((a, b) => a.x - b.x || a.id.localeCompare(b.id));
+      const leftEdge = sorted[0].x;
+      const rightEdge = Math.max(...sorted.map(n => n.x + n.w));
+      const totalWidth = sorted.reduce((sum, n) => sum + n.w, 0);
+      const gap = (rightEdge - leftEdge - totalWidth) / (sorted.length - 1);
+      let nextX = leftEdge;
+      sorted.forEach(n => {
+        n.x = nextX;
+        nextX += n.w + gap;
+      });
+    } else if(action === 'distribute-vertical'){
+      const sorted = selectedList.slice().sort((a, b) => a.y - b.y || a.id.localeCompare(b.id));
+      const topEdge = sorted[0].y;
+      const bottomEdge = Math.max(...sorted.map(n => n.y + n.h));
+      const totalHeight = sorted.reduce((sum, n) => sum + n.h, 0);
+      const gap = (bottomEdge - topEdge - totalHeight) / (sorted.length - 1);
+      let nextY = topEdge;
+      sorted.forEach(n => {
+        n.y = nextY;
+        nextY += n.h + gap;
+      });
+    } else {
+      return;
     }
 
+    const actionLabels = {
+      'align-left': 'Aligned left edges',
+      'align-center': 'Aligned vertical centers',
+      'align-right': 'Aligned right edges',
+      'align-top': 'Aligned top edges',
+      'align-middle': 'Aligned horizontal centers',
+      'align-bottom': 'Aligned bottom edges',
+      'distribute-horizontal': 'Distributed nodes horizontally',
+      'distribute-vertical': 'Distributed nodes vertically'
+    };
+    const skippedText = selection.skippedCount > 0
+      ? ` ${selection.skippedCount} locked or hidden node(s) were skipped.`
+      : '';
+    statusBar.textContent = `${actionLabels[action]}.${skippedText}`.trim();
+    updateInspector();
+    scheduleRender();
+  }
+
+  [
+    ['arrangeAlignLeftBtn', 'align-left'],
+    ['arrangeAlignCenterBtn', 'align-center'],
+    ['arrangeAlignRightBtn', 'align-right'],
+    ['arrangeAlignTopBtn', 'align-top'],
+    ['arrangeAlignMiddleBtn', 'align-middle'],
+    ['arrangeAlignBottomBtn', 'align-bottom'],
+    ['arrangeDistributeHorizBtn', 'distribute-horizontal'],
+    ['arrangeDistributeVertBtn', 'distribute-vertical']
+  ].forEach(([id, action]) => {
+    const button = document.getElementById(id);
+    if(!button) return;
+    button.addEventListener('click', () => {
+      alignOrDistributeSelectedNodes(action);
+    });
+  });
+
+  // Keyboard shortcuts & pan tracking
+  document.addEventListener('keydown', (e) => {
     const active = document.activeElement;
     const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
     if(e.code === 'Space' && !typing){
@@ -7288,21 +8057,110 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
 
     if(typing) return;
+
+    // Endpoint nudge: arrow keys while hovering a selected link's endpoint handle
+    if(hoveredEndpointKey && selected && selected.type === 'link' && /^Arrow/.test(e.key)){
+      const arrowDirs = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
+      const dir = arrowDirs[e.key];
+      if(dir){
+        e.preventDefault();
+        const step = e.shiftKey ? 5 : 1;
+        const l = linksById.get(selected.id);
+        if(l){
+          const keys = getLinkEndpointKeys(hoveredEndpointKey);
+
+          // Compute current world position of this endpoint
+          let currentWorld = null;
+          const currentNodeId = l[keys.nodeKey];
+          const currentNode = currentNodeId ? nodesById.get(currentNodeId) : null;
+          if(currentNode && l[keys.normKey]){
+            currentWorld = endpointNormToWorld(currentNode, l[keys.normKey]);
+          } else if(l[keys.detachedKey]){
+            currentWorld = { x: l[keys.detachedKey].x, y: l[keys.detachedKey].y };
+          }
+          if(!currentWorld) return;
+
+          const worldPoint = { x: currentWorld.x + dir[0] * step, y: currentWorld.y + dir[1] * step };
+
+          // Same snap logic as applyPosition in startLinkEndpointDrag:
+          // find a connectable node the new world point overlaps or is within SNAP_TOL of
+          const SNAP_TOL = 8;
+          let snapNodeId = null;
+          let bestDist = SNAP_TOL;
+          nodes.forEach(n => {
+            if(!isEndpointConnectableNode(n)) return;
+            if(!nodeVisible(n)) return;
+            if(!nodeElements.has(n.id)) return;
+            const ddx = Math.max(n.x - worldPoint.x, 0, worldPoint.x - (n.x + n.w));
+            const ddy = Math.max(n.y - worldPoint.y, 0, worldPoint.y - (n.y + n.h));
+            const dist = Math.sqrt(ddx * ddx + ddy * ddy);
+            if(dist <= bestDist){ bestDist = dist; snapNodeId = n.id; }
+          });
+
+          pushHistory();
+          if(snapNodeId && nodesById.has(snapNodeId)){
+            const snapNode = nodesById.get(snapNodeId);
+            l[keys.nodeKey] = snapNodeId;
+            l[keys.detachedKey] = undefined;
+            l[keys.normKey] = worldToEndpointNorm(snapNode, worldPoint);
+            l[keys.angleKey] = undefined;
+          } else {
+            l[keys.nodeKey] = null;
+            l[keys.detachedKey] = worldPoint;
+            l[keys.normKey] = undefined;
+            l[keys.angleKey] = undefined;
+          }
+          refreshSelectedLinkConnectionStatus(l);
+          scheduleRender();
+        }
+        return;
+      }
+    }
+
+    // Link translate: arrow keys while a link is selected (no endpoint hover) — move both endpoints
+    if(!hoveredEndpointKey && selected && selected.type === 'link' && /^Arrow/.test(e.key)){
+      const arrowDirs = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
+      const dir = arrowDirs[e.key];
+      if(dir){
+        e.preventDefault();
+        const step = e.shiftKey ? 5 : 1;
+        const l = linksById.get(selected.id);
+        if(l){
+          pushHistory();
+          const dx = dir[0] * step;
+          const dy = dir[1] * step;
+          ['source','target'].forEach(epKey => {
+            const keys = getLinkEndpointKeys(epKey);
+            const nodeId = l[keys.nodeKey];
+            const node = nodeId ? nodesById.get(nodeId) : null;
+            if(node && l[keys.normKey]){
+              const world = endpointNormToWorld(node, l[keys.normKey]);
+              if(world){
+                const newNorm = worldToEndpointNorm(node, { x: world.x + dx, y: world.y + dy });
+                if(newNorm) l[keys.normKey] = newNorm;
+              }
+            } else if(l[keys.detachedKey]){
+              l[keys.detachedKey] = { x: l[keys.detachedKey].x + dx, y: l[keys.detachedKey].y + dy };
+            }
+          });
+          if(Array.isArray(l.waypoints)){
+            l.waypoints = l.waypoints.map(wp => ({ x: wp.x + dx, y: wp.y + dy }));
+          }
+          scheduleRender();
+        }
+        return;
+      }
+    }
+
     const meta = e.ctrlKey || e.metaKey;
     if(meta && e.key.toLowerCase() === 'c'){ e.preventDefault(); copySelected(); return; }
-    if(meta && (e.key.toLowerCase() === 'v' || e.key.toLowerCase() === 'p')){ e.preventDefault(); if(lastPointerWorld) pasteCopiedAt(lastPointerWorld.x, lastPointerWorld.y); else pasteCopiedAt(200 + Math.random()*40, 200 + Math.random()*40); return; }
+    if(meta && (e.key.toLowerCase() === 'v' || e.key.toLowerCase() === 'p')){ /* handled by paste event */ return; }
     if(e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); deleteSelected(); return; }
     if(meta && e.key.toLowerCase() === 'z'){ e.preventDefault(); if(e.shiftKey){ redo(); } else { undo(); } return; }
     if(meta && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
   });
 
   document.addEventListener('keyup', (e) => {
-    const nextStraightLineModifierActive = !!(e.ctrlKey || e.metaKey);
-    if(nextStraightLineModifierActive !== straightLineModifierActive){
-      straightLineModifierActive = nextStraightLineModifierActive;
-      scheduleRender();
-    }
-
     const active = document.activeElement;
     const typing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
     if(e.code === 'Space' && !typing){
@@ -7311,10 +8169,86 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
   });
 
-  window.addEventListener('blur', () => {
-    if(!straightLineModifierActive) return;
-    straightLineModifierActive = false;
-    scheduleRender();
+  // Paste: images from system clipboard, or in-app node/link buffer
+  document.addEventListener('paste', function(e) {
+    const active = document.activeElement;
+    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
+    const items = e.clipboardData && e.clipboardData.items;
+    let imageItem = null;
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) { imageItem = items[i]; break; }
+      }
+    }
+    if (!imageItem) {
+      // No image — fall back to in-app node/link paste
+      e.preventDefault();
+      if(lastPointerWorld) pasteCopiedAt(lastPointerWorld.x, lastPointerWorld.y);
+      else pasteCopiedAt(200 + Math.random()*40, 200 + Math.random()*40);
+      return;
+    }
+    e.preventDefault();
+    const blob = imageItem.getAsFile();
+    if (!blob) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const dataURL = ev.target.result;
+      const tmpImg = new Image();
+      tmpImg.onload = function() {
+        const maxW = 400, maxH = 300;
+        let iw = tmpImg.naturalWidth || 200;
+        let ih = tmpImg.naturalHeight || 150;
+        if (iw > maxW || ih > maxH) {
+          const scale = Math.min(maxW / iw, maxH / ih);
+          iw = Math.round(iw * scale);
+          ih = Math.round(ih * scale);
+        }
+        let wx, wy;
+        if (lastPointerWorld) { wx = lastPointerWorld.x; wy = lastPointerWorld.y; }
+        else {
+          const svgRect = svgRoot.getBoundingClientRect();
+          wx = (svgRect.width / 2 - panX) / zoom;
+          wy = (svgRect.height / 2 - panY) / zoom;
+        }
+        pushHistory();
+        const id = uid();
+        const n = { id, x: Math.round(wx - iw/2), y: Math.round(wy - ih/2), w: iw, h: ih,
+          type: 'image', imageSrc: dataURL, label: '', comment: '', status: 'online', mode: 'live',
+          fillColor: 'none', textAlign: 'middle', border: false, url: '', opacity: 1,
+          fontSize: 13, shape: 'rect', labelVPos: 'middle' };
+        nodes.push(n);
+        nodesById.set(id, n);
+        setNodeLayerIds(n, [activeLayerId || 'default']);
+        selected = { type: 'node', id };
+        selectedNodes.clear();
+        selectedNodes.add(id);
+        updateInspector();
+        scheduleRender();
+        statusBar.textContent = 'Image pasted';
+      };
+      tmpImg.onerror = function() {
+        let wx, wy;
+        if (lastPointerWorld) { wx = lastPointerWorld.x; wy = lastPointerWorld.y; }
+        else { wx = 200; wy = 200; }
+        pushHistory();
+        const id = uid();
+        const n = { id, x: Math.round(wx - 100), y: Math.round(wy - 75), w: 200, h: 150,
+          type: 'image', imageSrc: dataURL, label: '', comment: '', status: 'online', mode: 'live',
+          fillColor: 'none', textAlign: 'middle', border: false, url: '', opacity: 1,
+          fontSize: 13, shape: 'rect', labelVPos: 'middle' };
+        nodes.push(n);
+        nodesById.set(id, n);
+        setNodeLayerIds(n, [activeLayerId || 'default']);
+        selected = { type: 'node', id };
+        selectedNodes.clear();
+        selectedNodes.add(id);
+        updateInspector();
+        scheduleRender();
+        statusBar.textContent = 'Image pasted';
+      };
+      tmpImg.src = dataURL;
+    };
+    reader.readAsDataURL(blob);
   });
 
   // -----------------
@@ -7384,7 +8318,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       splitterPrefixInputName: typeof n.splitterPrefixInputName === 'boolean' ? n.splitterPrefixInputName : undefined,
       splitterForwardNodeName: typeof n.splitterForwardNodeName === 'boolean' ? n.splitterForwardNodeName : undefined,
       locked: !!n.locked,
-      direction: typeof n.direction === 'number' ? n.direction : undefined
+      direction: typeof n.direction === 'number' ? n.direction : undefined,
+      imageSrc: (typeof n.imageSrc === 'string') ? n.imageSrc : undefined
     }));
     const idToIndex = {};
     bufNodes.forEach((bn,i)=> idToIndex[bn.id] = i);
@@ -7484,6 +8419,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(typeof bn.splitterPrefixInputName === 'boolean') newNode.splitterPrefixInputName = bn.splitterPrefixInputName;
       if(typeof bn.splitterForwardNodeName === 'boolean') newNode.splitterForwardNodeName = bn.splitterForwardNodeName;
       if(typeof bn.direction === 'number') newNode.direction = bn.direction;
+      if(typeof bn.imageSrc === 'string') newNode.imageSrc = bn.imageSrc;
       nodes.push(newNode);
       nodesById.set(newId, newNode);
       oldToNew[bn.id] = newId;
@@ -7548,7 +8484,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   function saveTopologyAsJson(){
-    return saveJsonToFile({ nodes, links }, 'topology.json');
+    return saveJsonToFile({ nodes, links, layers }, 'topology.json');
   }
 
   function saveSelectedTopologyAsJson(){
@@ -7712,6 +8648,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // Replace the existing fileInput change listener with this block
 if (fileInput) {
   fileInput.addEventListener('change', async (ev) => {
+    closeAllTopMenus();
     const inputEl = ev.currentTarget;
     const file = inputEl && inputEl.files && inputEl.files[0];
     if (!file) return;
@@ -7792,6 +8729,12 @@ if (fileInput) {
         else if(type === 'productSplitter') nodeObj.splitterForwardNodeName = true;
         if (typeof r.direction === 'number' && isFinite(r.direction)) nodeObj.direction = r.direction % 360;
         if (typeof r.locked === 'boolean') nodeObj.locked = r.locked;
+        if (typeof r.imageSrc === 'string' && r.imageSrc) nodeObj.imageSrc = r.imageSrc;
+        if (Array.isArray(r.layerIds)) {
+          nodeObj.layerIds = r.layerIds.filter(v => typeof v === 'string' && v);
+        } else if (typeof r.layerId === 'string' && r.layerId) {
+          nodeObj.layerId = r.layerId;
+        }
         sanitizedNodes.push(nodeObj);
         if (origId) originalToSanitized[origId] = chosen;
         labelToId[label] = chosen;
@@ -7837,6 +8780,7 @@ if (fileInput) {
         if (typeof rl.forceStraight === 'boolean') clean.forceStraight = rl.forceStraight;
         if (typeof rl.bidirectional === 'boolean') clean.bidirectional = rl.bidirectional;
         if (typeof rl.url === 'string') clean.url = rl.url;
+        if (typeof rl.layerId === 'string' && rl.layerId) clean.layerId = rl.layerId;
         if (rl.multiplexed) clean.multiplexed = true;
         if (Array.isArray(rl.muxInputs)) clean.muxInputs = rl.muxInputs.slice();
         if (Array.isArray(rl.allowedMuxInputs)) clean.allowedMuxInputs = rl.allowedMuxInputs.slice();
@@ -7860,12 +8804,31 @@ if (fileInput) {
         links = sanitizedLinks;
         nodesById = new Map(nodes.map(n => [n.id, n]));
         linksById = new Map(links.map(l => [l.id, l]));
+        // Restore layers from the loaded file
+        if(Array.isArray(obj.layers) && obj.layers.length > 0){
+          layers = obj.layers.filter(l => l && typeof l.id === 'string').map(l => ({
+            id: l.id,
+            name: typeof l.name === 'string' ? l.name : l.id,
+            visible: l.visible !== false,
+            locked: !!l.locked,
+            color: (typeof l.color === 'string' && l.color) ? l.color : DEFAULT_LAYER_COLORS[0]
+          }));
+          if(!layers.find(l => l.id === 'default')){
+            layers.unshift({ id:'default', name:'Default', visible:true, locked:false, color: DEFAULT_LAYER_COLORS[0] });
+          }
+        } else {
+          layers = [{ id: 'default', name: 'Default', visible: true, locked: false, color: DEFAULT_LAYER_COLORS[0] }];
+        }
+        activeLayerId = (typeof obj.activeLayerId === 'string' && layers.find(l => l.id === obj.activeLayerId))
+          ? obj.activeLayerId : 'default';
+        nodes.forEach(n => setNodeLayerIds(n, layerIdsForNode(n)));
+        renderLayersPanel();
         initNodeCounter();
         selected = null;
         selectedNodes.clear();
         pushHistory();
         scheduleRender();
-        requestAnimationFrame(() => requestAnimationFrame(fitToVisibleCanvas));
+        requestAnimationFrame(() => requestAnimationFrame(() => { fitToVisibleCanvas(); svg.focus(); }));
         setLastLoadedFileDisplay((inputEl && inputEl.value) || file.webkitRelativePath || file.name || 'unknown');
         statusBar.textContent = `Loaded ${nodes.length} node(s) · ${links.length} link(s)`;
         console.info(`Loaded topology (replaced): ${nodes.length} nodes, ${links.length} links`);
@@ -7882,6 +8845,7 @@ if (fileInput) {
           let newId = originalId;
           if (nodesById.has(newId)) newId = uid();
           const nodeClone = Object.assign({}, sn, { id: newId });
+          setNodeLayerIds(nodeClone, layerIdsForNode(nodeClone));
           nodes.push(nodeClone);
           nodesById.set(newId, nodeClone);
           remap[originalId] = newId;
@@ -7961,7 +8925,7 @@ if (fileInput) {
         selected = null;
         selectedNodes.clear();
         scheduleRender();
-        requestAnimationFrame(() => requestAnimationFrame(fitToVisibleCanvas));
+        requestAnimationFrame(() => requestAnimationFrame(() => { fitToVisibleCanvas(); svg.focus(); }));
         setLastLoadedFileDisplay((inputEl && inputEl.value) || file.webkitRelativePath || file.name || 'unknown');
         statusBar.textContent = `Merged: +${sanitizedNodes.length} node(s) · +${sanitizedLinks.length} link(s) (some links may have been skipped)`;
         console.info(`Merged topology: appended ${sanitizedNodes.length} nodes, ${sanitizedLinks.length} links (some links may be skipped)`);
@@ -7988,7 +8952,7 @@ if (fileInput) {
   // Copy JSON button
   document.getElementById('copyJson').addEventListener('click', async () => {
     try {
-      const txt = JSON.stringify({ nodes, links }, null, 2);
+      const txt = JSON.stringify({ nodes, links, layers }, null, 2);
       if(navigator.clipboard && navigator.clipboard.writeText){
         await navigator.clipboard.writeText(txt);
         statusBar.textContent = 'Topology JSON copied to clipboard';
@@ -8143,6 +9107,20 @@ if (fileInput) {
       const schema = {
         type: 'object',
         properties: {
+          activeLayerId: { type: 'string' },
+          layers: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                name: { type: 'string' },
+                visible: { type: 'boolean' },
+                locked: { type: 'boolean' },
+                color: { type: 'string' }
+              }
+            }
+          },
           nodes: {
             type: 'array',
             items: {
@@ -8154,7 +9132,10 @@ if (fileInput) {
                 w: { type: 'number' },
                 h: { type: 'number' },
                 type: { type: 'string' },
-                label: { type: 'string' }
+                label: { type: 'string' },
+                layerIds: { type: 'array', items: { type: 'string' } },
+                layerId: { type: 'string' },
+                imageSrc: { type: 'string' }
               }
             }
           },
@@ -8472,6 +9453,7 @@ if (fileInput) {
           l.sourceEndpointAngle = undefined;
           l.targetEndpointAngle = undefined;
           pushHistory();
+          refreshSelectedLinkConnectionStatus(l);
           scheduleRender();
         }
       }
@@ -8657,6 +9639,8 @@ if (fileInput) {
     const n = nodesById.get(nodeId);
     if(!n) return;
     if(n.locked) return;
+    if(isNodeLockedByLayer(n)) return;
+    if(!isNodeVisibleByLayer(n)) return;
     const pt = getPointFromEvent(evt);
     
     // If dragging a boundary node, collect all child nodes
@@ -8672,7 +9656,7 @@ if (fileInput) {
     const dragNodeIds = (selectedNodes.has(n.id) && selectedNodes.size > 1)
       ? Array.from(selectedNodes).filter(id => {
           const node = nodesById.get(id);
-          return !!(node && !node.locked);
+          return !!(node && !node.locked && !isNodeLockedByLayer(node) && isNodeVisibleByLayer(node));
         })
       : [nodeId];
     if(dragNodeIds.length === 0) return;
@@ -8697,6 +9681,8 @@ if (fileInput) {
     const n = nodesById.get(nodeId);
     if(!n) return;
     if(n.locked) return;
+    if(isNodeLockedByLayer(n)) return;
+    if(!isNodeVisibleByLayer(n)) return;
     const pt = getPointFromEvent(evt);
     pointerState = { type:'resize', nodeId, corner, startPointerX: pt.x, startPointerY: pt.y, startW: n.w, startH: n.h, startNodeX: n.x, startNodeY: n.y, pointerId: evt.pointerId };
     try { svg.setPointerCapture(evt.pointerId); } catch(e){}
@@ -9023,6 +10009,8 @@ if (fileInput) {
       nodeContextMenu.currentTargetHasWatchChanges = false;
       nodeContextMenu.currentTargetHasBidirectionalAction = false;
       nodeContextMenu.currentTargetIsBidirectional = false;
+      nodeContextMenu.currentTargetIsStraight = false;
+      if(ctxLayerSubmenu) ctxLayerSubmenu.style.display = 'none';
     }
 
     function getContextUrl(targetType, targetId){
@@ -9046,11 +10034,13 @@ if (fileInput) {
       // Show traffic action for any node (if rendering creates it, we can inspect it)
       const hasTrafficAction = targetType === 'node' && !!targetId;
       const hasBidirectionalAction = targetType === 'link' && !!targetId;
+      const hasStraightAction = targetType === 'link' && !!targetId;
       const node = hasTrafficAction ? nodesById.get(targetId) : null;
       const link = hasBidirectionalAction ? linksById.get(targetId) : null;
       const isWatchedNode = !!(node && node.watchTraffic);
       const hasWatchChanges = !!(node && node.watchTraffic && node.watchHasTrafficChange);
       const isBidirectional = !!(link && link.bidirectional);
+      const isStraight = !!(link && link.forceStraight);
 
       if(ctxShowTrafficAtPoint){
         ctxShowTrafficAtPoint.style.display = hasTrafficAction ? 'block' : 'none';
@@ -9077,8 +10067,51 @@ if (fileInput) {
         ctxToggleBidirectional.textContent = isBidirectional ? 'Disable bidirectional' : 'Enable bidirectional';
       }
 
+      if(ctxToggleStraightLink){
+        ctxToggleStraightLink.style.display = hasStraightAction ? 'block' : 'none';
+        ctxToggleStraightLink.disabled = !hasStraightAction;
+        ctxToggleStraightLink.textContent = isStraight ? 'Use routed path' : 'Straighten link';
+      }
+
       ctxGoToUrl.style.display = url ? 'block' : 'none';
       ctxGoToUrl.disabled = !url;
+
+      // Add/remove layer membership for nodes.
+      if(ctxMoveToLayer && ctxLayerSubmenu){
+        const showLayerMove = hasTrafficAction && layers.length > 0;
+        ctxMoveToLayer.style.display = showLayerMove ? 'block' : 'none';
+        ctxLayerSubmenu.style.display = 'none';
+        if(showLayerMove){
+          const targetNodeIds = (selectedNodes.has(targetId) && selectedNodes.size > 1)
+            ? Array.from(selectedNodes)
+            : [targetId];
+          const targetNodes = targetNodeIds.map(id => nodesById.get(id)).filter(Boolean);
+          const affectedCount = targetNodes.length;
+          ctxMoveToLayer.textContent = affectedCount > 1
+            ? `Add/remove layer (${affectedCount} nodes) ▶`
+            : 'Add/remove layer ▶';
+          // populate submenu
+          ctxLayerSubmenu.innerHTML = '';
+          layers.forEach(layer => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const allInLayer = targetNodes.length > 0 && targetNodes.every(n2 => nodeInLayer(n2, layer.id));
+            const someInLayer = targetNodes.some(n2 => nodeInLayer(n2, layer.id));
+            btn.className = 'ctx-layer-opt' + (allInLayer ? ' ctx-layer-current' : '');
+            const swatch = document.createElement('span');
+            swatch.className = 'ctx-layer-swatch';
+            swatch.style.background = layer.color || '#6b7280';
+            const actionLabel = allInLayer ? 'Remove' : 'Add';
+            const marker = allInLayer ? ' ✓' : (someInLayer ? ' ~' : '');
+            const label = document.createTextNode(`${actionLabel} ${layer.name}${marker}`);
+            btn.appendChild(swatch);
+            btn.appendChild(label);
+            btn.dataset.layerId = layer.id;
+            btn.dataset.action = allInLayer ? 'remove' : 'add';
+            ctxLayerSubmenu.appendChild(btn);
+          });
+        }
+      }
 
       nodeContextMenu.currentTargetType = targetType;
       nodeContextMenu.currentTargetId = targetId;
@@ -9088,8 +10121,9 @@ if (fileInput) {
       nodeContextMenu.currentTargetHasWatchChanges = hasWatchChanges;
       nodeContextMenu.currentTargetHasBidirectionalAction = hasBidirectionalAction;
       nodeContextMenu.currentTargetIsBidirectional = isBidirectional;
+      nodeContextMenu.currentTargetIsStraight = isStraight;
 
-      return !!(hasTrafficAction || hasBidirectionalAction || url);
+      return !!(hasTrafficAction || hasBidirectionalAction || hasStraightAction || url);
     }
 
     // Show context menu at client coordinates
@@ -9106,7 +10140,7 @@ if (fileInput) {
       nodeContextMenu.style.left = left + 'px';
       nodeContextMenu.style.top = top + 'px';
       // focus first actionable item
-      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxToggleBidirectional, ctxGoToUrl]
+      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxToggleBidirectional, ctxToggleStraightLink, ctxGoToUrl, ctxMoveToLayer]
         .find(btn => !!(btn && btn.style.display !== 'none' && !btn.disabled));
       if(firstButton){
         setTimeout(()=> { firstButton.focus(); }, 0);
@@ -9236,6 +10270,22 @@ if (fileInput) {
       });
     }
 
+    if(ctxToggleStraightLink){
+      ctxToggleStraightLink.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        hideContextMenu();
+        if(targetType !== 'link' || !targetId) return;
+        const link = linksById.get(targetId);
+        if(!link) return;
+        pushHistory();
+        link.forceStraight = !link.forceStraight;
+        statusBar.textContent = link.forceStraight ? 'Link straightened' : 'Link routing restored';
+        scheduleRender();
+        updateInspector();
+      });
+    }
+
     ctxGoToUrl.addEventListener('click', ()=>{
       const url = nodeContextMenu.currentTargetUrl || '';
       hideContextMenu();
@@ -9249,7 +10299,66 @@ if (fileInput) {
       }
     });
 
-    // Report modal actions
+    if(ctxMoveToLayer && ctxLayerSubmenu){
+      // Toggle visibility of the inline layer submenu
+      ctxMoveToLayer.addEventListener('click', ()=>{
+        const isOpen = ctxLayerSubmenu.style.display !== 'none';
+        ctxLayerSubmenu.style.display = isOpen ? 'none' : 'block';
+        if(!isOpen){
+          const first = ctxLayerSubmenu.querySelector('.ctx-layer-opt');
+          if(first) setTimeout(() => first.focus(), 0);
+        }
+      });
+
+      // Delegate clicks on layer options
+      ctxLayerSubmenu.addEventListener('click', (ev)=>{
+        const btn = ev.target.closest('.ctx-layer-opt');
+        if(!btn) return;
+        const targetId = nodeContextMenu.currentTargetId;
+        const layerId = btn.dataset.layerId;
+        const action = btn.dataset.action;
+        hideContextMenu();
+        if(!targetId || !layerId || !action) return;
+        // Update the right-clicked node, plus any other selected nodes if it was part of the selection.
+        const ids = (selectedNodes.has(targetId) && selectedNodes.size > 1)
+          ? Array.from(selectedNodes)
+          : [targetId];
+        pushHistory();
+        let changedCount = 0;
+        ids.forEach(id => {
+          const n = nodesById.get(id);
+          if(!n) return;
+          if(action === 'add'){
+            const before = layerIdsForNode(n);
+            if(before.includes(layerId)) return;
+            addNodeToLayer(n, layerId);
+            changedCount++;
+            return;
+          }
+          if(action === 'remove'){
+            const before = layerIdsForNode(n);
+            if(!before.includes(layerId)) return;
+            removeNodeFromLayer(n, layerId);
+            changedCount++;
+          }
+        });
+        const layerName = (getLayer(layerId) || {}).name || layerId;
+        if(changedCount === 0){
+          statusBar.textContent = 'No layer membership changes applied';
+        } else if(action === 'add'){
+          statusBar.textContent = changedCount > 1
+            ? `Added ${changedCount} nodes to layer "${layerName}"`
+            : `Added node to layer "${layerName}"`;
+        } else {
+          statusBar.textContent = changedCount > 1
+            ? `Removed ${changedCount} nodes from layer "${layerName}"`
+            : `Removed node from layer "${layerName}"`;
+        }
+        renderLayersPanel();
+        scheduleRender();
+        updateInspector();
+      });
+    }
     reportClose.addEventListener('click', ()=>{
       reportModal.style.display = 'none';
       reportModal.setAttribute('aria-hidden','true');
@@ -9414,12 +10523,22 @@ if (fileInput) {
 
   // helper: generate a short random label for new nodes
 function randomNodeLabel(){
-  const adjectives = ['Blue','Bright','Silent','Swift','Golden','Crimson','Silver','Rapid','Calm','Mighty','Tiny','Lucky','Hidden','Neon','Velvet'];
-  const nouns = ['Forge','Node','Hub','Pulse','Bridge','Tower','Field','Core','Beacon','Point','Gate','Wave','Loop','Spring','Anchor'];
-  const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
-  const noun = nouns[Math.floor(Math.random() * nouns.length)];
+  const names = [
+    // Norse Gods
+    'Odin','Thor','Loki','Freya','Tyr','Heimdall','Baldur','Frigg','Sif','Skadi',
+    'Njord','Mimir','Vidar','Vali','Bragi','Idunn','Forseti','Ullr','Hod','Aegir',
+    'Ran','Nott','Sol','Mani','Ymir','Jormungandr','Fenrir','Hel','Ratatoskr','Huginn',
+    // Marvel Characters
+    'Iron Man','Thor','Hulk','Black Widow','Hawkeye','Captain America','Spider-Man',
+    'Doctor Strange','Black Panther','Scarlet Witch','Vision','Ant-Man','Wasp',
+    'Captain Marvel','Falcon','Winter Soldier','Groot','Rocket','Star-Lord','Gamora',
+    'Nebula','Drax','Mantis','Thanos','Loki','Nick Fury','Maria Hill','Shuri',
+    'Valkyrie','Wong','Daredevil','Jessica Jones','Luke Cage','Iron Fist','Punisher',
+    'Silver Surfer','Galactus','Magneto','Storm','Cyclops','Wolverine','Deadpool'
+  ];
   const num = Math.floor(Math.random() * 9000) + 1000; // 1000-9999
-  return `${adj} ${noun} ${num}`;
+  const name = names[Math.floor(Math.random() * names.length)];
+  return `${name} ${num}`;
 }
 
 function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
@@ -9450,6 +10569,8 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   }
   nodes.push(n);
   nodesById.set(id, n);
+  // Assign to the currently active layer as the node's first membership.
+  setNodeLayerIds(n, [activeLayerId || 'default']);
   scheduleRender();
   return n;
 }
@@ -9515,18 +10636,6 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
       <strong style="color:#94a3b8;">Quick start:</strong> Use <em>File &rarr; Load</em> to open an existing topology, or start adding nodes from the Node Tools panel on the left. Right-click any node on the canvas for context actions.
     </p>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-      <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;cursor:pointer;user-select:none;">
-        <input id="splashDontShow" type="checkbox" style="accent-color:#06b6d4;" />
-        Don't show this again
-      </label>
-      <button id="splashClose" type="button" style="background:#06b6d4;color:#0f172a;border:none;border-radius:7px;padding:9px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='#22d3ee'" onmouseout="this.style.background='#06b6d4'">Get started</button>
-    </div>
-  </div>
-</div>
-
-</body>
-</html>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;cursor:pointer;user-select:none;">
         <input id="splashDontShow" type="checkbox" style="accent-color:#06b6d4;" />

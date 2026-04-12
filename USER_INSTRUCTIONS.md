@@ -158,6 +158,74 @@ The inspector is context-sensitive.
 4. Minimap:
   - Click or drag to refocus viewport.
 
+## 4.6 Page Function and Highlighted Areas (At a Glance)
+
+This page is an interactive topology workbench. You use it to design node/link diagrams, simulate product flow, and inspect network behavior while editing.
+
+Key highlighted areas:
+
+1. Top Menu Bar
+  - Purpose: global actions and filtering.
+  - Areas to notice:
+    - `File` menu for Save/Load/Export/Schema.
+    - `View` menu for status/mode filters and hover traffic detail level.
+    - `Modes` and `Last loaded` indicators for live state awareness.
+    - `Inspector` toggle for opening/closing the right panel quickly.
+
+2. Left Panel: Node Tools
+  - Purpose: diagram construction and operational toggles.
+  - Areas to notice:
+    - Creation/edit controls: Add, Connect, Delete, Copy/Paste.
+    - Stacking order tools for visual layering.
+    - Parallel-links toggle and default route style (Curved/Ortho).
+    - Flow animation controls (enable + particle limit).
+    - Boundary Summary controls for nested-boundary collapse thresholds.
+    - Layers manager for active layer selection and organization.
+
+3. Main Canvas
+  - Purpose: the primary editing surface where topology is rendered.
+  - Areas to notice:
+    - Node and link drawing space (SVG viewport).
+    - Hover tooltip area for node details and traffic summaries.
+    - Lasso-selection box for multi-select workflows.
+    - Right-click context menu for traffic reports, watch actions, URL opening, and layer actions.
+
+4. Right Panel: Inspector
+  - Purpose: context-sensitive property editor for selected node/link.
+  - Areas to notice:
+    - Node basics: label, type, size, shape, color, opacity.
+    - Behavior controls: status, mode, lock, layer membership.
+    - Link tuning: thickness, route style, multiplexing, input constraints.
+    - Advanced sections for converters, auto-converters, and splitter behavior.
+
+5. Zoom and Navigation Cluster (Bottom-Right)
+  - Purpose: camera/viewport control for large diagrams.
+  - Areas to notice:
+    - Zoom out/in buttons and current zoom percentage.
+    - `Reset` and `Fit` for camera recovery and framing all content.
+    - Dynamic Zoom toggle (`◆`) to reduce visual detail at low zoom.
+    - Overview toggle plus minimap panel for fast navigation.
+
+6. Status Bullets and Visual State Signals
+  - Purpose: quickly communicate health and flow state without opening dialogs.
+  - Areas to notice:
+    - Node border color state:
+      - Online nodes use a green status outline.
+      - Offline nodes use a red status outline.
+    - Tooltip traffic bullets:
+      - Hover details can list traffic items as bullet lines (`• product-name`).
+      - Detail level depends on `View` menu hover mode.
+    - Watch-change pulse:
+      - Watched nodes with detected traffic changes pulse with a highlighted animated border.
+    - Top mode chips:
+      - Active modes (Animation, Connect, Dynamic Zoom, Boundary Summary, Watching) appear in the mode display.
+
+7. Other Interesting Parts
+  - `Skip to canvas` accessibility link for keyboard users.
+  - Collapsible left/right panels with expanders for maximum canvas space.
+  - Traffic-at-point modal with `Summary`, `Simple`, and `Details` tabs plus row filtering.
+  - Semantic zoom behavior that automatically hides low-priority labels/icons when zoomed out.
+
 ## 5. Panels, Views, and Reports
 
 ## 5.1 Show Traffic at This Point

@@ -1,7 +1,7 @@
 # thunder-star
 
 ## Quick Start
-1. Open `thunder-star-grouping.html` in your browser.
+1. Open `thunder-star.html` in your browser.
 2. Use `Node Tools` to:
 - Add nodes (`Add node`)
 - Connect them (`Connect`)
@@ -17,3 +17,4 @@
 - `Reset` to default view
 
 For full feature documentation, examples, and advanced workflows, see `USER_INSTRUCTIONS.md`.
+For a fast page map (panels, canvas, zoom controls, menus, status indicators), see section `4.6` in `USER_INSTRUCTIONS.md`.
