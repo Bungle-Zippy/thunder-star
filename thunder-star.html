@@ -43,6 +43,7 @@ svg{width:100%;height:100%;min-width:800px;min-height:480px;background:linear-gr
 .hint{font-size:12px;color:rgba(255,255,255,0.36)}
 .link{stroke:#475569;stroke-width:2;fill:none;pointer-events:auto}
 .link.selected{stroke:var(--accent)}
+.link.multi-selected{stroke:#fb923c;stroke-width:3}
 .node.selected rect{stroke:var(--accent);stroke-width:2}
 .node.multi-selected rect{stroke:#ffb703;stroke-width:3}
 .controls-row{display:flex;gap:8px;align-items:center}
@@ -755,6 +756,21 @@ svg{
   cursor:pointer;
   font-size:13px;
 }
+.menu-header{
+  font-size:11px;
+  font-weight:600;
+  color:var(--muted,#888);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:6px 9px 2px;
+  pointer-events:none;
+  user-select:none;
+}
+.menu-divider{
+  height:1px;
+  background:rgba(0,0,0,0.1);
+  margin:4px 6px;
+}
 
 #lastLoadedFileDisplay{
   min-width: 180px;
@@ -942,14 +958,27 @@ body.menu-ui #inspectorPopupBtn.active{
     <div class="menu-dropdown" data-menu="arrange">
       <button type="button" class="btn menu-trigger" aria-expanded="false" aria-haspopup="true">Arrange</button>
       <div class="menu-panel" role="menu" aria-label="Arrange menu" style="min-width:240px;">
+        <div class="menu-header" aria-hidden="true">Align</div>
         <button id="arrangeAlignLeftBtn" type="button" class="menu-item" role="menuitem">Align left edges</button>
         <button id="arrangeAlignCenterBtn" type="button" class="menu-item" role="menuitem">Align vertical centers</button>
         <button id="arrangeAlignRightBtn" type="button" class="menu-item" role="menuitem">Align right edges</button>
         <button id="arrangeAlignTopBtn" type="button" class="menu-item" role="menuitem">Align top edges</button>
         <button id="arrangeAlignMiddleBtn" type="button" class="menu-item" role="menuitem">Align horizontal centers</button>
         <button id="arrangeAlignBottomBtn" type="button" class="menu-item" role="menuitem">Align bottom edges</button>
+        <div class="menu-divider" aria-hidden="true"></div>
+        <div class="menu-header" aria-hidden="true">Distribute</div>
         <button id="arrangeDistributeHorizBtn" type="button" class="menu-item" role="menuitem">Distribute horizontally</button>
         <button id="arrangeDistributeVertBtn" type="button" class="menu-item" role="menuitem">Distribute vertically</button>
+        <div class="menu-divider" aria-hidden="true"></div>
+        <div class="menu-header" aria-hidden="true">Flip</div>
+        <button id="arrangeFlipHorizBtn" type="button" class="menu-item" role="menuitem">Flip horizontally</button>
+        <button id="arrangeFlipVertBtn" type="button" class="menu-item" role="menuitem">Flip vertically</button>
+        <div class="menu-divider" aria-hidden="true"></div>
+        <div class="menu-header" aria-hidden="true">Order</div>
+        <button id="bringForward" type="button" class="menu-item" role="menuitem">&#11014;&#65039; Bring forward</button>
+        <button id="sendBackward" type="button" class="menu-item" role="menuitem">&#11015;&#65039; Send backward</button>
+        <button id="bringToFront" type="button" class="menu-item" role="menuitem">&#11014;&#65039; Bring to front</button>
+        <button id="sendToBack" type="button" class="menu-item" role="menuitem">&#11015;&#65039; Send to back</button>
       </div>
     </div>
     <div class="menu-dropdown" data-menu="view">
@@ -1003,15 +1032,11 @@ body.menu-ui #inspectorPopupBtn.active{
         <div id="connectionStyleRow" role="group" aria-label="Default connection line style" style="display:flex;gap:4px;padding-left:32px;margin-top:-2px">
           <button id="routeCurvedBtn" type="button" class="btn primary" aria-pressed="true" title="New connections use curved (Bezier) lines" style="padding:3px 8px;font-size:12px">↗ Curved</button>
           <button id="routeOrthogonalBtn" type="button" class="btn" aria-pressed="false" title="New connections use orthogonal (right-angle) lines" style="padding:3px 8px;font-size:12px">┐ Ortho</button>
+          <button id="routeStraightBtn" type="button" class="btn" aria-pressed="false" title="New connections use straight lines" style="padding:3px 8px;font-size:12px">╱ Straight</button>
         </div>
         <button id="deleteBtn" type="button" class="btn tool-btn" aria-label="Delete selected"><span class="icon">🗑️</span><span>Delete</span></button>
         <button id="copyBtn" type="button" class="btn tool-btn"><span class="icon">📄</span><span>Copy</span></button>
         <button id="pasteBtn" type="button" class="btn tool-btn"><span class="icon">📋</span><span>Paste</span></button>
-        <div style="height:8px"></div>
-        <button id="bringForward" type="button" class="btn tool-btn"><span class="icon">⬆️</span><span>Bring forward</span></button>
-        <button id="sendBackward" type="button" class="btn tool-btn"><span class="icon">⬇️</span><span>Send backward</span></button>
-        <button id="bringToFront" type="button" class="btn tool-btn"><span class="icon">⤴️</span><span>Bring to front</span></button>
-        <button id="sendToBack" type="button" class="btn tool-btn"><span class="icon">⤵️</span><span>Send to back</span></button>
 
         <!-- New: allow parallel links toggle -->
         <div style="height:8px"></div>
@@ -1100,24 +1125,24 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row">
         <label for="typeSelect">Type</label>
         <select id="typeSelect" class="select-input" aria-label="Node type" style="flex:1">
-          <option value="generic">Generic</option>
-          <option value="provider">Provider</option>
-          <option value="providerSite">Provider Site</option>
-          <option value="process">Process</option>
-          <option value="processSite">Process Site</option>
+          <option value="analyser">Analyser</option>
+          <option value="arrow">Arrow</option>
+          <option value="autoConverter">Autoconverter</option>
+          <option value="boundary">Boundary</option>
+          <option value="converter">Converter</option>
           <option value="customer">Customer</option>
           <option value="customerSite">Customer Site</option>
-          <option value="label">Label</option>
-          <option value="product">Product</option>
-          <option value="analyser">Analyser</option>
-          <option value="multiplexer">Multiplexer</option>
           <option value="demultiplexer">Demultiplexer</option>
-          <option value="converter">Converter</option>
-          <option value="autoConverter">Autoconverter</option>
-          <option value="productSplitter">Product Splitter</option>
-          <option value="arrow">Arrow</option>
+          <option value="generic">Generic</option>
+          <option value="label">Label</option>
+          <option value="multiplexer">Multiplexer</option>
           <option value="other">Other</option>
-          <option value="boundary">Boundary</option>
+          <option value="process">Process</option>
+          <option value="processSite">Process Site</option>
+          <option value="product">Product</option>
+          <option value="productSplitter">Product Splitter</option>
+          <option value="provider">Provider</option>
+          <option value="providerSite">Provider Site</option>
         </select>
       </div>
 
@@ -1146,6 +1171,7 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row">
         <label for="colorInput">Color</label>
         <input id="colorInput" class="color-input" type="color" aria-label="Node color" value="#b7b7b7">
+        <button id="nodeColorLastBtn" class="btn" type="button" style="padding:3px 7px;font-size:11px" title="Apply last used node color">↺ Last</button>
         <div style="flex:1;color:var(--muted);font-size:13px">Node fill color</div>
       </div>
 
@@ -1172,10 +1198,22 @@ body.menu-ui #inspectorPopupBtn.active{
         </select>
       </div>
 
+      <div class="inspector-row" id="passThroughRow" style="display:none">
+        <label for="passThroughCheckbox">Pass-through</label>
+        <input id="passThroughCheckbox" type="checkbox" aria-label="Allow traffic to continue routing out of this product node"/>
+        <div style="flex:1;color:var(--muted);font-size:13px">Allow traffic to route onward from this product</div>
+      </div>
+
       <div class="inspector-row" id="lockRow">
         <label for="lockCheckbox">Locked</label>
         <input id="lockCheckbox" type="checkbox" aria-label="Lock node position and size" />
         <div style="flex:1;color:var(--muted);font-size:13px">Disable drag, resize, and keyboard nudge</div>
+      </div>
+
+      <div class="inspector-row" id="monitoringRow">
+        <label for="monitoringCheckbox">Monitoring</label>
+        <input id="monitoringCheckbox" type="checkbox" aria-label="Mark node for monitoring" />
+        <div style="flex:1;color:var(--muted);font-size:13px">Watch this node for upstream traffic changes</div>
       </div>
 
       <div class="inspector-row" id="layerRow">
@@ -1245,6 +1283,7 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row" id="fontColorRow" style="margin-top:8px; display:flex;">
         <label for="fontColorInput">Font color</label>
         <input id="fontColorInput" class="color-input" type="color" aria-label="Node font color" value="#0f1724">
+        <button id="fontColorLastBtn" class="btn" type="button" style="padding:3px 7px;font-size:11px" title="Apply last used font color">↺ Last</button>
         <div style="flex:1;color:var(--muted);font-size:13px">Node label color</div>
       </div>
 
@@ -1356,6 +1395,7 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row" style="margin-top:8px">
         <label for="linkColorInput">Color</label>
         <input id="linkColorInput" type="color" class="color-input" value="#475569" aria-label="Link color"/>
+        <button id="linkColorLastBtn" class="btn" type="button" style="padding:3px 7px;font-size:11px" title="Apply last used link color">↺ Last</button>
         <div style="flex:1;color:var(--muted);font-size:13px">Link stroke color</div>
       </div>
       <!-- Link thickness controls -->
@@ -1376,6 +1416,16 @@ body.menu-ui #inspectorPopupBtn.active{
         <label for="bidirectionalCheckbox">Bidirectional</label>
         <input id="bidirectionalCheckbox" type="checkbox" aria-label="Allow traffic on this link in both directions"/>
         <div style="flex:1;color:var(--muted);font-size:13px">When set, traffic can route source to target and target to source</div>
+      </div>
+      <div class="inspector-row" style="margin-top:8px">
+        <label for="blockLinkCheckbox" style="color:#ef4444">Block traffic</label>
+        <input id="blockLinkCheckbox" type="checkbox" aria-label="Block all traffic on this link"/>
+        <div style="flex:1;color:var(--muted);font-size:13px">When set, no particles will flow on this link</div>
+      </div>
+      <div class="inspector-row" style="margin-top:8px">
+        <label for="lockLinkCheckbox">Lock endpoints</label>
+        <input id="lockLinkCheckbox" type="checkbox" aria-label="Lock link endpoints so they do not move when nodes resize"/>
+        <div style="flex:1;color:var(--muted);font-size:13px">When set, endpoints stay at current position even if nodes resize</div>
       </div>
       <div class="inspector-row" style="margin-top:8px">
         <label for="muxInputsInput">Mux inputs</label>
@@ -1412,6 +1462,7 @@ body.menu-ui #inspectorPopupBtn.active{
         <select id="routeStyleSelect" class="select-input" aria-label="Link routing style">
           <option value="curved">Curved (Bezier)</option>
           <option value="orthogonal">Orthogonal</option>
+          <option value="straight">Straight</option>
         </select>
       </div>
 
@@ -1459,6 +1510,9 @@ body.menu-ui #inspectorPopupBtn.active{
   <button id="ctxShowTrafficAtPoint" type="button" role="menuitem" style="display: none">Show traffic at this point.</button>
   <button id="ctxToggleNodeWatch" type="button" role="menuitem" style="display: none">Watch upstream traffic</button>
   <button id="ctxViewWatchChanges" type="button" role="menuitem" style="display: none">View watched traffic changes</button>
+  <button id="ctxEditAllowedRules" type="button" role="menuitem" style="display: none">Show/edit allowed rules...</button>
+  <button id="ctxClearAllowedRules" type="button" role="menuitem" style="display: none">Remove allowed rules</button>
+  <button id="ctxToggleBlockLink" type="button" role="menuitem" style="display: none">Block all traffic</button>
   <button id="ctxToggleBidirectional" type="button" role="menuitem" style="display: none">Enable bidirectional</button>
   <button id="ctxToggleStraightLink" type="button" role="menuitem" style="display: none">Straighten link</button>
   <button id="ctxGoToUrl" type="button" role="menuitem" style="display: none">Go to URL...</button>
@@ -1783,6 +1837,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const typeSelect = document.getElementById('typeSelect');
   const urlInput = document.getElementById('urlInput');
   const colorInput = document.getElementById('colorInput');
+  const nodeColorLastBtn = document.getElementById('nodeColorLastBtn');
+  const fontColorLastBtn = document.getElementById('fontColorLastBtn');
+  const linkColorLastBtn = document.getElementById('linkColorLastBtn');
+  let lastNodeColor = '#b7b7b7';
+  let lastFontColor = '#0f1724';
+  let lastLinkColor = '#475569';
   const textAlignSelect = document.getElementById('textAlignSelect');
   const shapeSelect = document.getElementById('shapeSelect');
   const widthInput = document.getElementById('widthInput');
@@ -1790,6 +1850,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const commentInput = document.getElementById('commentInput');
   const statusSelect = document.getElementById('statusSelect');
   const modeSelect = document.getElementById('modeSelect');
+  const passThroughCheckbox = document.getElementById('passThroughCheckbox');
   const selTypeEl = document.getElementById('selType');
 
   // direction control (for arrow nodes)
@@ -1819,6 +1880,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // New mux/demux UI elements
   const multiplexCheckbox = document.getElementById('multiplexCheckbox');
   const bidirectionalCheckbox = document.getElementById('bidirectionalCheckbox');
+  const blockLinkCheckbox = document.getElementById('blockLinkCheckbox');
+  const lockLinkCheckbox = document.getElementById('lockLinkCheckbox');
   const muxInputsInput = document.getElementById('muxInputsInput');
   const muxInputsReverseInput = document.getElementById('muxInputsReverseInput');
   const reverseRuleInputs = document.getElementById('reverseRuleInputs');
@@ -1830,6 +1893,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const modeRow = document.getElementById('modeRow');
   const lockRow = document.getElementById('lockRow');
   const lockCheckbox = document.getElementById('lockCheckbox');
+  const monitoringRow = document.getElementById('monitoringRow');
+  const monitoringCheckbox = document.getElementById('monitoringCheckbox');
   const nodeLayerSelect = document.getElementById('nodeLayerSelect');
   const nodeLayerMembershipText = document.getElementById('nodeLayerMembershipText');
   const borderRow = document.getElementById('borderRow');
@@ -1883,6 +1948,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const ctxShowTrafficAtPoint = document.getElementById('ctxShowTrafficAtPoint');
   const ctxToggleNodeWatch = document.getElementById('ctxToggleNodeWatch');
   const ctxViewWatchChanges = document.getElementById('ctxViewWatchChanges');
+  const ctxEditAllowedRules = document.getElementById('ctxEditAllowedRules');
+  const ctxClearAllowedRules = document.getElementById('ctxClearAllowedRules');
+  const ctxToggleBlockLink = document.getElementById('ctxToggleBlockLink');
   const ctxToggleBidirectional = document.getElementById('ctxToggleBidirectional');
   const ctxToggleStraightLink = document.getElementById('ctxToggleStraightLink');
   const ctxGoToUrl = document.getElementById('ctxGoToUrl');
@@ -1932,6 +2000,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // State
   let selectedNodes = new Set();
+  let selectedLinks = new Set();
   let selected = null; // {type:'node'|'link', id}
   let lastWatchSnapshotSelectionNodeId = null;
   let connectMode = false, connectSource = null;
@@ -2087,7 +2156,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   function normalizeRoutingStyle(value){
-    return value === 'orthogonal' ? 'orthogonal' : 'curved';
+    if(value === 'orthogonal') return 'orthogonal';
+    if(value === 'straight') return 'straight';
+    return 'curved';
   }
 
   function normalizeNodeType(value){
@@ -2176,6 +2247,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       initNodeCounter();
       selected = null;
       selectedNodes.clear();
+      selectedLinks.clear();
       renderLayersPanel();
       scheduleRender();
       updateInspector();
@@ -2198,7 +2270,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // Duplicate prevention unless allowed by option or explicit opts.allowParallel
     if(src && tgt && !(allowParallelLinks || opts.allowParallel) && links.some(l=>l.source===src && l.target===tgt)) return;
     pushHistory();
-    const l = { id: linkId(), source: src || null, target: tgt || null, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || defaultLinkRouting, waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointNorm: sanitizeEndpointNorm(opts.sourceEndpointNorm), targetEndpointNorm: sanitizeEndpointNorm(opts.targetEndpointNorm), sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined, sourceDetachedPos: sourceDetachedPos, targetDetachedPos: targetDetachedPos, forceStraight: !!opts.forceStraight, bidirectional: !!opts.bidirectional };
+    const l = { id: linkId(), source: src || null, target: tgt || null, label: opts.label || '', color: opts.color || '#475569', strokeWidth: (typeof opts.strokeWidth === 'number' ? opts.strokeWidth : 2), routing: opts.routing || defaultLinkRouting, waypoints: Array.isArray(opts.waypoints) ? opts.waypoints.slice() : [], sourceEndpointNorm: sanitizeEndpointNorm(opts.sourceEndpointNorm), targetEndpointNorm: sanitizeEndpointNorm(opts.targetEndpointNorm), sourceEndpointAngle: typeof opts.sourceEndpointAngle === 'number' ? opts.sourceEndpointAngle : undefined, targetEndpointAngle: typeof opts.targetEndpointAngle === 'number' ? opts.targetEndpointAngle : undefined, sourceDetachedPos: sourceDetachedPos, targetDetachedPos: targetDetachedPos, forceStraight: !!opts.forceStraight, bidirectional: !!opts.bidirectional, locked: !!opts.locked, lockedSourcePos: sanitizeLockedPos(opts.lockedSourcePos), lockedTargetPos: sanitizeLockedPos(opts.lockedTargetPos) };
     if(typeof opts.url === 'string') l.url = opts.url;
     if(opts.multiplexed) l.multiplexed = true;
     if(Array.isArray(opts.muxInputs)) l.muxInputs = opts.muxInputs.slice();
@@ -2220,6 +2292,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
       nodesById = new Map(nodes.map(n=>[n.id,n]));
       linksById = new Map(links.map(l=>[l.id,l]));
       selectedNodes.clear();
+      selectedLinks.clear();
+      selected = null;
+      scheduleRender();
+      updateInspector();
+      pruneParticlesForMissingLinks();
+      return;
+    }
+    if(selectedLinks.size > 1){
+      const toRemove = new Set(Array.from(selectedLinks));
+      links = links.filter(l => !toRemove.has(l.id));
+      linksById = new Map(links.map(l=>[l.id,l]));
+      selectedLinks.clear();
       selected = null;
       scheduleRender();
       updateInspector();
@@ -2242,6 +2326,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const id = selected.id;
       links = links.filter(l => l.id !== id);
       linksById = new Map(links.map(l=>[l.id,l]));
+      selectedLinks.clear();
       selected = null;
       scheduleRender();
       updateInspector();
@@ -2382,6 +2467,19 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function cloneDetachedEndpointPos(value){
     const point = sanitizeDetachedEndpointPos(value);
     return point ? { x: point.x, y: point.y } : undefined;
+  }
+
+  function sanitizeLockedPos(value){
+    if(!value || typeof value !== 'object') return undefined;
+    const x = Number(value.x);
+    const y = Number(value.y);
+    if(!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+    return { x, y };
+  }
+
+  function cloneLockedPos(value){
+    const pos = sanitizeLockedPos(value);
+    return pos ? { x: pos.x, y: pos.y } : undefined;
   }
 
   function getNodeIdAtClientPoint(clientX, clientY){
@@ -3249,6 +3347,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     const linkObj = linksById.get(linkId);
     if(!linkObj) return null;
+    if(linkObj.blocked) return null;
     const sourceProductId = opts.sourceProductId || null;
     if(!isLinkActive(linkObj, sourceProductId)) return null;
 
@@ -3291,7 +3390,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const tgt = nodesById.get(l.target);
     if(!tgt) return null;
 
-    // Loop prevention: terminate particles that have taken too many hops.
+    // If target is a product node and pass-through is not enabled, stop the particle here.
+    if(tgt.type === 'product' && !tgt.passThrough) return null;
     const nextHops = (p.hops || 0) + 1;
     if(nextHops > MAX_PARTICLE_HOPS) return null;
 
@@ -3358,8 +3458,44 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return nodeObj.type !== 'boundary' && nodeObj.type !== 'label';
   }
 
+  function isPointInsideNodeBounds(nodeObj, point, padding = 0){
+    if(!nodeObj || !point) return false;
+    const x = Number(point.x);
+    const y = Number(point.y);
+    if(!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    return (
+      x >= nodeObj.x - padding
+      && x <= nodeObj.x + nodeObj.w + padding
+      && y >= nodeObj.y - padding
+      && y <= nodeObj.y + nodeObj.h + padding
+    );
+  }
+
+  function detachLockedEndpointIfDisconnected(linkObj, endpointKey){
+    if(!linkObj || !linkObj.locked) return false;
+    const lockedPos = endpointKey === 'source'
+      ? sanitizeLockedPos(linkObj.lockedSourcePos)
+      : sanitizeLockedPos(linkObj.lockedTargetPos);
+    if(!lockedPos) return false;
+
+    const nodeId = endpointKey === 'source' ? linkObj.source : linkObj.target;
+    if(!nodeId || !nodesById.has(nodeId)) return false;
+    const nodeObj = nodesById.get(nodeId);
+    if(!isEndpointConnectableNode(nodeObj)) return false;
+    if(isPointInsideNodeBounds(nodeObj, lockedPos, 0.5)) return false;
+
+    const keys = getLinkEndpointKeys(endpointKey);
+    linkObj[keys.nodeKey] = null;
+    linkObj[keys.normKey] = undefined;
+    linkObj[keys.angleKey] = undefined;
+    linkObj[keys.detachedKey] = { x: lockedPos.x, y: lockedPos.y };
+    return true;
+  }
+
   function isLinkEndpointConnected(linkObj, endpointKey){
     if(!linkObj) return false;
+    // Locked endpoints are considered disconnected once their node moves away.
+    detachLockedEndpointIfDisconnected(linkObj, endpointKey);
     const nodeId = endpointKey === 'source' ? linkObj.source : linkObj.target;
     if(!nodeId || !nodesById.has(nodeId)) return false;
     return isEndpointConnectableNode(nodesById.get(nodeId));
@@ -5467,8 +5603,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // Links
     const linksToKeep = new Set();
     links.forEach(l=>{
-      // Skip links hidden by layer rules unless they connect active-layer nodes.
-      if(!isLinkVisibleByLayer(l)) return;
+      const sourceDisconnected = detachLockedEndpointIfDisconnected(l, 'source');
+      const targetDisconnected = detachLockedEndpointIfDisconnected(l, 'target');
 
       const s = l.source ? nodesById.get(l.source) : null;
       const t = l.target ? nodesById.get(l.target) : null;
@@ -5476,6 +5612,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const targetDetachedPos = cloneDetachedEndpointPos(l.targetDetachedPos);
       if(!s && !sourceDetachedPos) return;
       if(!t && !targetDetachedPos) return;
+
+      if((sourceDisconnected || targetDisconnected) && selected && selected.type === 'link' && selected.id === l.id){
+        refreshSelectedLinkConnectionStatus(l);
+      }
 
       // In boundary summary mode, keep links visible by mapping hidden internal
       // endpoints to their containing boundary node.
@@ -5502,12 +5642,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
       // compute ports and a baseline bezier control points
       const renderSourceNode = s ? (isCollapsedInternalLink ? s : sRender) : null;
       const renderTargetNode = t ? (isCollapsedInternalLink ? t : tRender) : null;
-      const a = renderSourceNode
-        ? portPoint(renderSourceNode, renderTargetNode || targetDetachedPos, l.sourceEndpointNorm, l.sourceEndpointAngle)
-        : sourceDetachedPos;
-      const b = renderTargetNode
-        ? portPoint(renderTargetNode, renderSourceNode || sourceDetachedPos, l.targetEndpointNorm, l.targetEndpointAngle)
-        : targetDetachedPos;
+      
+      // If link is locked, use the stored positions instead of computing them
+      const a = l.locked && l.lockedSourcePos
+        ? l.lockedSourcePos
+        : (renderSourceNode
+          ? portPoint(renderSourceNode, renderTargetNode || targetDetachedPos, l.sourceEndpointNorm, l.sourceEndpointAngle)
+          : sourceDetachedPos);
+      const b = l.locked && l.lockedTargetPos
+        ? l.lockedTargetPos
+        : (renderTargetNode
+          ? portPoint(renderTargetNode, renderSourceNode || sourceDetachedPos, l.targetEndpointNorm, l.targetEndpointAngle)
+          : targetDetachedPos);
       if(!a || !b) return;
 
       const ddx = b.x - a.x;
@@ -5562,7 +5708,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       );
       const shouldForceStraight = !!l.forceStraight;
 
-      if(shouldForceStraight){
+      if(shouldForceStraight || l.routing === 'straight'){
         d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
       } else if(l.routing === 'orthogonal' && !mappedEndpoints){
         d = orthogonalPath({x: a.x, y: a.y}, {x: b.x, y: b.y}, l.waypoints || []);
@@ -5639,6 +5785,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
           }
           selected = {type:'link', id: l.id};
           selectedNodes.clear();
+          if(e.shiftKey || e.ctrlKey || e.metaKey){
+            if(selectedLinks.has(l.id)) selectedLinks.delete(l.id); else selectedLinks.add(l.id);
+          } else {
+            selectedLinks.clear();
+            selectedLinks.add(l.id);
+          }
           updateInspector();
           scheduleRender();
           linkGroup.focus && linkGroup.focus();
@@ -5660,6 +5812,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           // Select this link for visibility
           selected = { type: 'link', id: l.id };
           selectedNodes.clear();
+          if(!(e.shiftKey || e.ctrlKey || e.metaKey)){
+            selectedLinks.clear();
+          }
+          selectedLinks.add(l.id);
           updateInspector();
           scheduleRender();
 
@@ -5772,7 +5928,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
 
       const hasAllowedInputFilter = Array.isArray(l.allowedMuxInputs) && l.allowedMuxInputs.length > 0;
-      const strokeColor = (l.color && l.color.trim()) ? l.color : '#475569';
+      const isBlocked = !!l.blocked;
+      const isSelected = selected && selected.type === 'link' && selected.id === l.id;
+      const isMultiSelected = selectedLinks.size > 1 && selectedLinks.has(l.id);
+      const baseStrokeColor = isBlocked ? '#ef4444' : ((l.color && l.color.trim()) ? l.color : '#475569');
+      const strokeColor = isMultiSelected ? '#fb923c' : (isSelected ? 'var(--accent)' : baseStrokeColor);
       pathEl.setAttribute('stroke', strokeColor);
       pathEl.style.stroke = strokeColor;
       pathEl.style.color = strokeColor;
@@ -5780,12 +5940,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
       pathEl.style.pointerEvents = isCollapsedInternalLink ? 'none' : '';
 
       const base = (typeof l.strokeWidth === 'number' && isFinite(l.strokeWidth)) ? l.strokeWidth : 2;
-      const sw = (selected && selected.type==='link' && selected.id===l.id) ? (base + 1) : base;
+      const sw = (isSelected || isMultiSelected) ? (base + 1) : base;
       const effectiveStrokeWidth = hasAllowedInputFilter ? Math.max(sw + 0.5, 2.5) : sw;
       pathEl.setAttribute('stroke-width', effectiveStrokeWidth);
       pathEl.style.strokeWidth = effectiveStrokeWidth;
 
-      pathEl.classList.toggle('selected', selected && selected.type==='link' && selected.id===l.id);
+      pathEl.classList.toggle('selected', isSelected);
+      pathEl.classList.toggle('multi-selected', isMultiSelected);
       if(!pathEl.getAttribute('marker-end')) pathEl.setAttribute('marker-end','url(#arrow)');
 
       const p0 = {x: a.x, y: a.y};
@@ -5851,19 +6012,27 @@ document.addEventListener('DOMContentLoaded', ()=> {
         tgtLabelEl.style.display = isCollapsedInternalLink ? 'none' : '';
       }
 
-      if(hasAllowedInputFilter){
+      if(isBlocked){
+        pathEl.setAttribute('stroke-dasharray', '4 4');
+        pathEl.setAttribute('vector-effect', 'non-scaling-stroke');
+        pathEl.style.filter = 'none';
+        pathEl.style.opacity = isCollapsedInternalLink ? '0' : '0.7';
+      } else if(hasAllowedInputFilter){
         // Keep filtered links visually obvious at far zoom levels.
         pathEl.setAttribute('stroke-dasharray', '10 6');
         pathEl.setAttribute('vector-effect', 'non-scaling-stroke');
         pathEl.style.filter = 'none';
+        pathEl.style.opacity = isCollapsedInternalLink ? '0' : '1';
       } else if(l.multiplexed){
         pathEl.setAttribute('stroke-dasharray', '6 4');
         pathEl.removeAttribute('vector-effect');
         pathEl.style.filter = 'none';
+        pathEl.style.opacity = isCollapsedInternalLink ? '0' : '1';
       } else {
         pathEl.removeAttribute('stroke-dasharray');
         pathEl.removeAttribute('vector-effect');
         pathEl.style.filter = 'none';
+        pathEl.style.opacity = isCollapsedInternalLink ? '0' : '1';
       }
 
       // Render waypoint handles for orthogonal links that are selected
@@ -6924,6 +7093,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(statusSelect) statusSelect.value = first.status || 'online';
         if(modeSelect) modeSelect.value = first.mode || 'live';
         if(lockCheckbox) lockCheckbox.checked = !!first.locked;
+        if(monitoringCheckbox) monitoringCheckbox.checked = !!first.watchTraffic;
         if(opacityRow) opacityRow.style.display = 'flex';
         const v = (typeof first.opacity === 'number') ? Math.round(first.opacity * 100) : 100;
         opacityInput.value = v;
@@ -6943,6 +7113,28 @@ document.addEventListener('DOMContentLoaded', ()=> {
         fontStyleSelect.value = first.fontStyle || 'normal';
       }
       if(nodeLayerMembershipText) nodeLayerMembershipText.textContent = 'Multiple nodes selected';
+      if(monitoringRow) monitoringRow.style.display = 'flex';
+      return;
+    }
+
+    if(selectedLinks.size > 1){
+      const firstLink = links.find(l => selectedLinks.has(l.id));
+      selTypeEl.textContent = `${selectedLinks.size} links selected`;
+      if(rightPanel && rightPanel.classList.contains('collapsed')) setRightCollapsed(false, false);
+      linkInspectorEl.style.display = 'block';
+      linkInspectorEl.setAttribute('aria-hidden', 'false');
+      nodeInspectorEl.style.display = 'none';
+      if(opacityRow) opacityRow.style.display = 'none';
+      if(lockRow) lockRow.style.display = 'none';
+      if(borderRow) borderRow.style.display = 'none';
+      if(firstLink){
+        if(linkColorInput) linkColorInput.value = firstLink.color || '#475569';
+        if(linkWidthInput){ const w = firstLink.strokeWidth || 2; linkWidthInput.value = w; if(linkWidthNum) linkWidthNum.value = w; }
+        if(multiplexCheckbox) multiplexCheckbox.checked = !!firstLink.multiplexed;
+        if(bidirectionalCheckbox) bidirectionalCheckbox.checked = !!firstLink.bidirectional;
+        if(blockLinkCheckbox) blockLinkCheckbox.checked = !!firstLink.blocked;
+        if(lockLinkCheckbox) lockLinkCheckbox.checked = !!firstLink.locked;
+      }
       return;
     }
 
@@ -7009,6 +7201,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(borderRow) borderRow.style.display = 'none';
       }
       if(lockCheckbox) lockCheckbox.checked = !!n.locked;
+      if(monitoringCheckbox) monitoringCheckbox.checked = !!n.watchTraffic;
+      if(monitoringRow) monitoringRow.style.display = 'flex';
       if(nodeLayerSelect) nodeLayerSelect.value = layerIdForNode(n);
       if(nodeLayerMembershipText){
         const membershipNames = nodeLayerNamesForInspector(n);
@@ -7052,6 +7246,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(converterBlockRow) converterBlockRow.style.display = 'none';
       }
 
+      const passThroughRow = document.getElementById('passThroughRow');
+      if(passThroughRow) passThroughRow.style.display = n.type === 'product' ? 'flex' : 'none';
+      if(passThroughCheckbox) passThroughCheckbox.checked = !!n.passThrough;
+
       if(n.type === 'productSplitter'){
         if(splitterConfig) splitterConfig.style.display = 'block';
         if(splitterOutputsInput) splitterOutputsInput.value = Array.isArray(n.splitterOutputs) ? n.splitterOutputs.join('\n') : '';
@@ -7090,6 +7288,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       if(multiplexCheckbox) multiplexCheckbox.checked = !!l.multiplexed;
       if(bidirectionalCheckbox) bidirectionalCheckbox.checked = !!l.bidirectional;
+      if(blockLinkCheckbox) blockLinkCheckbox.checked = !!l.blocked;
+      if(lockLinkCheckbox) lockLinkCheckbox.checked = !!l.locked;
       if(reverseRuleInputs) reverseRuleInputs.style.display = l.bidirectional ? 'block' : 'none';
       if(muxInputsReverseInput){
         muxInputsReverseInput.value = (Array.isArray(l.muxInputsReverse) && l.muxInputsReverse.length > 0) ? l.muxInputsReverse.join(',') : '';
@@ -7154,6 +7354,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(selected && selected.type === 'node'){
       const n = nodesById.get(selected.id);
       if(n){ pushHistory(); setter(n); scheduleRender(); }
+    }
+  }
+
+  // ── applyToLinks — shared inspector helper ───────────────────────────────
+  function applyToLinks(setter){
+    if(selectedLinks.size > 1){
+      pushHistory();
+      selectedLinks.forEach(id => { const l = linksById.get(id); if(l) setter(l); });
+      scheduleRender();
+      return;
+    }
+    if(selected && selected.type === 'link'){
+      const l = linksById.get(selected.id);
+      if(l){ pushHistory(); setter(l); scheduleRender(); }
     }
   }
 
@@ -7245,6 +7459,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // Color: apply to all selected nodes if there is a multi-selection, otherwise single node
   colorInput.addEventListener('input', e=>{
     const color = e.target.value;
+    lastNodeColor = color;
     if(selectedNodes.size > 0){
       pushHistory();
       selectedNodes.forEach(id=>{ const n = nodesById.get(id); if(n){
@@ -7262,6 +7477,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
         scheduleRender(); }
     }
   });
+
+  if(nodeColorLastBtn){
+    nodeColorLastBtn.addEventListener('click', ()=>{
+      colorInput.value = lastNodeColor;
+      colorInput.dispatchEvent(new Event('input'));
+    });
+  }
 
   // Text alignment: apply to all selected nodes first
   textAlignSelect.addEventListener('change', e=>{
@@ -7357,6 +7579,33 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
   });
 
+  if(monitoringCheckbox){
+    monitoringCheckbox.addEventListener('change', (e) => {
+      const nextValue = !!e.target.checked;
+      const applyMonitoring = (nodeObj) => {
+        nodeObj.watchTraffic = nextValue;
+        nodeObj.watchHasTrafficChange = false;
+        nodeObj.watchTrafficDiff = null;
+      };
+      if(selectedNodes.size > 0){
+        pushHistory();
+        selectedNodes.forEach(id => {
+          const n = nodesById.get(id);
+          if(n) applyMonitoring(n);
+        });
+        scheduleRender();
+        return;
+      }
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n) return;
+        pushHistory();
+        applyMonitoring(n);
+        scheduleRender();
+      }
+    });
+  }
+
   commentInput.addEventListener('input', e=>{
     if(selectedNodes.size > 0){
       pushHistory();
@@ -7400,6 +7649,19 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(selected && selected.type==='node'){
         const n = nodesById.get(selected.id);
         if(n){ pushHistory(); n.mode = e.target.value; scheduleRender(); pruneParticlesForMissingLinks(); }
+      }
+    });
+  }
+
+  if(passThroughCheckbox){
+    passThroughCheckbox.addEventListener('change', (e)=>{
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n) return;
+        pushHistory();
+        n.passThrough = !!e.target.checked;
+        pruneParticlesForMissingLinks();
+        scheduleRender();
       }
     });
   }
@@ -7524,8 +7786,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
   fontColorInput.addEventListener('input', (e)=>{
     const col = e.target.value;
     if(!col) return;
+    lastFontColor = col;
     applyToNodes(n => { n.fontColor = col; });
   });
+
+  if(fontColorLastBtn){
+    fontColorLastBtn.addEventListener('click', ()=>{
+      fontColorInput.value = lastFontColor;
+      fontColorInput.dispatchEvent(new Event('input'));
+    });
+  }
 
   fontFamilySelect.addEventListener('change', (e)=>{
     const fam = e.target.value;
@@ -7603,10 +7873,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   });
 
   linkColorInput.addEventListener('input', (e)=>{
-    if(selected && selected.type === 'link'){
-      const l = linksById.get(selected.id);
-      if(!l) return;
-      pushHistory();
+    lastLinkColor = e.target.value;
+    applyToLinks(l => {
       l.color = e.target.value;
       const g = linkElements.get(l.id);
       if(g){
@@ -7620,33 +7888,25 @@ document.addEventListener('DOMContentLoaded', ()=> {
           else path.removeAttribute('marker-start');
         }
       }
-      scheduleRender();
-    }
+    });
   });
+  if(linkColorLastBtn){
+    linkColorLastBtn.addEventListener('click', ()=>{
+      linkColorInput.value = lastLinkColor;
+      linkColorInput.dispatchEvent(new Event('input'));
+    });
+  }
+
   linkWidthInput.addEventListener('input', (e)=>{
     const val = Math.max(1, Math.min(12, Number(e.target.value) || 2));
     linkWidthNum.value = val;
-    if(selected && selected.type === 'link'){
-      const l = linksById.get(selected.id);
-      if(!l) return;
-      pushHistory();
-      l.strokeWidth = val;
-      updatePathWidthForLink(l);
-      scheduleRender();
-    }
+    applyToLinks(l => { l.strokeWidth = val; updatePathWidthForLink(l); });
   });
   linkWidthNum.addEventListener('input', (e)=>{
     let val = Math.max(1, Math.min(12, Number(e.target.value) || 2));
     linkWidthNum.value = val;
     linkWidthInput.value = val;
-    if(selected && selected.type === 'link'){
-      const l = linksById.get(selected.id);
-      if(!l) return;
-      pushHistory();
-      l.strokeWidth = val;
-      updatePathWidthForLink(l);
-      scheduleRender();
-    }
+    applyToLinks(l => { l.strokeWidth = val; updatePathWidthForLink(l); });
   });
   linkLabelInput.addEventListener('input', (e)=>{
     if(selected && selected.type === 'link'){
@@ -7686,27 +7946,84 @@ document.addEventListener('DOMContentLoaded', ()=> {
   });
 
   multiplexCheckbox.addEventListener('change', (e)=>{
-    if(selected && selected.type === 'link'){
-      const l = linksById.get(selected.id);
-      if(!l) return;
-      pushHistory();
+    applyToLinks(l => {
       l.multiplexed = !!e.target.checked;
       if(!l.multiplexed) delete l.muxInputs;
-      scheduleRender();
-      updateInspector();
-    }
+    });
+    updateInspector();
   });
 
   bidirectionalCheckbox.addEventListener('change', (e)=>{
-    if(selected && selected.type === 'link'){
-      const l = linksById.get(selected.id);
-      if(!l) return;
-      pushHistory();
-      l.bidirectional = !!e.target.checked;
+    applyToLinks(l => { l.bidirectional = !!e.target.checked; });
+    updateInspector();
+  });
+
+  if(blockLinkCheckbox){
+    blockLinkCheckbox.addEventListener('change', (e)=>{
+      applyToLinks(l => { l.blocked = !!e.target.checked; });
+      pruneParticlesForMissingLinks();
+      updateInspector();
+    });
+  }
+
+  if(lockLinkCheckbox){
+    lockLinkCheckbox.addEventListener('change', (e)=>{
+      applyToLinks(l => {
+        const shouldLock = !!e.target.checked;
+        l.locked = shouldLock;
+        
+        if(shouldLock){
+          // When locking, store the current world positions of the endpoints
+          const s = l.source ? nodesById.get(l.source) : null;
+          const t = l.target ? nodesById.get(l.target) : null;
+          
+          // Compute current endpoint positions (similar to rendering logic)
+          let sourcePos = l.sourceDetachedPos ? {x: l.sourceDetachedPos.x, y: l.sourceDetachedPos.y} : null;
+          let targetPos = l.targetDetachedPos ? {x: l.targetDetachedPos.x, y: l.targetDetachedPos.y} : null;
+          
+          if(s){
+            const pt = portPoint(s, t || targetPos, l.sourceEndpointNorm, l.sourceEndpointAngle);
+            if(pt) sourcePos = {x: pt.x, y: pt.y};
+          }
+          if(t){
+            const pt = portPoint(t, s || sourcePos, l.targetEndpointNorm, l.targetEndpointAngle);
+            if(pt) targetPos = {x: pt.x, y: pt.y};
+          }
+          
+          l.lockedSourcePos = sourcePos;
+          l.lockedTargetPos = targetPos;
+        } else {
+          // When unlocking, keep current endpoint world positions.
+          const unlockEndpoint = (endpointKey, lockedPosValue) => {
+            const lockedPos = sanitizeLockedPos(lockedPosValue);
+            if(!lockedPos) return;
+            const keys = getLinkEndpointKeys(endpointKey);
+            const nodeId = l[keys.nodeKey];
+            const nodeObj = nodeId ? nodesById.get(nodeId) : null;
+            if(nodeObj && isEndpointConnectableNode(nodeObj) && isPointInsideNodeBounds(nodeObj, lockedPos, 0.5)){
+              l[keys.normKey] = worldToEndpointNorm(nodeObj, lockedPos);
+              l[keys.angleKey] = undefined;
+              l[keys.detachedKey] = undefined;
+            } else {
+              l[keys.nodeKey] = null;
+              l[keys.normKey] = undefined;
+              l[keys.angleKey] = undefined;
+              l[keys.detachedKey] = { x: lockedPos.x, y: lockedPos.y };
+            }
+          };
+
+          unlockEndpoint('source', l.lockedSourcePos);
+          unlockEndpoint('target', l.lockedTargetPos);
+
+          // Clear lock state after baking positions into endpoint geometry.
+          l.lockedSourcePos = undefined;
+          l.lockedTargetPos = undefined;
+        }
+      });
       scheduleRender();
       updateInspector();
-    }
-  });
+    });
+  }
 
   muxInputsInput.addEventListener('input', (e)=>{
     if(selected && selected.type === 'link'){
@@ -7950,11 +8267,48 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return { nodes: arrangableNodes, skippedCount };
   }
 
+  function mirrorEndpointAngleForFlip(angle, axis){
+    const normalized = Number(angle);
+    if(!Number.isFinite(normalized)) return angle;
+    if(axis === 'horizontal') return ((180 - normalized) % 360 + 360) % 360;
+    return ((-normalized) % 360 + 360) % 360;
+  }
+
+  function mirrorLinkEndpointsForFlippedNodes(flippedNodeIds, axis){
+    if(!flippedNodeIds || flippedNodeIds.size === 0) return;
+    links.forEach(link => {
+      if(!link) return;
+
+      if(link.source && flippedNodeIds.has(link.source)){
+        const sourceNorm = sanitizeEndpointNorm(link.sourceEndpointNorm);
+        if(sourceNorm){
+          link.sourceEndpointNorm = axis === 'horizontal'
+            ? { x: 1 - sourceNorm.x, y: sourceNorm.y }
+            : { x: sourceNorm.x, y: 1 - sourceNorm.y };
+        } else if(typeof link.sourceEndpointAngle === 'number'){
+          link.sourceEndpointAngle = mirrorEndpointAngleForFlip(link.sourceEndpointAngle, axis);
+        }
+      }
+
+      if(link.target && flippedNodeIds.has(link.target)){
+        const targetNorm = sanitizeEndpointNorm(link.targetEndpointNorm);
+        if(targetNorm){
+          link.targetEndpointNorm = axis === 'horizontal'
+            ? { x: 1 - targetNorm.x, y: targetNorm.y }
+            : { x: targetNorm.x, y: 1 - targetNorm.y };
+        } else if(typeof link.targetEndpointAngle === 'number'){
+          link.targetEndpointAngle = mirrorEndpointAngleForFlip(link.targetEndpointAngle, axis);
+        }
+      }
+    });
+  }
+
   function alignOrDistributeSelectedNodes(action){
     const distribution = action === 'distribute-horizontal' || action === 'distribute-vertical';
+    const flip = action === 'flip-horizontal' || action === 'flip-vertical';
     const selection = getArrangableSelection(
       distribution ? 3 : 2,
-      distribution ? 'Distribution' : 'Alignment'
+      distribution ? 'Distribution' : (flip ? 'Flip' : 'Alignment')
     );
     if(!selection) return;
 
@@ -8005,6 +8359,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
         n.y = nextY;
         nextY += n.h + gap;
       });
+    } else if(action === 'flip-horizontal'){
+      const leftEdge = Math.min(...selectedList.map(n => n.x));
+      const rightEdge = Math.max(...selectedList.map(n => n.x + n.w));
+      selectedList.forEach(n => {
+        n.x = leftEdge + rightEdge - (n.x + n.w);
+      });
+      mirrorLinkEndpointsForFlippedNodes(new Set(selectedList.map(n => n.id)), 'horizontal');
+    } else if(action === 'flip-vertical'){
+      const topEdge = Math.min(...selectedList.map(n => n.y));
+      const bottomEdge = Math.max(...selectedList.map(n => n.y + n.h));
+      selectedList.forEach(n => {
+        n.y = topEdge + bottomEdge - (n.y + n.h);
+      });
+      mirrorLinkEndpointsForFlippedNodes(new Set(selectedList.map(n => n.id)), 'vertical');
     } else {
       return;
     }
@@ -8017,7 +8385,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
       'align-middle': 'Aligned horizontal centers',
       'align-bottom': 'Aligned bottom edges',
       'distribute-horizontal': 'Distributed nodes horizontally',
-      'distribute-vertical': 'Distributed nodes vertically'
+      'distribute-vertical': 'Distributed nodes vertically',
+      'flip-horizontal': 'Flipped nodes horizontally',
+      'flip-vertical': 'Flipped nodes vertically'
     };
     const skippedText = selection.skippedCount > 0
       ? ` ${selection.skippedCount} locked or hidden node(s) were skipped.`
@@ -8035,7 +8405,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
     ['arrangeAlignMiddleBtn', 'align-middle'],
     ['arrangeAlignBottomBtn', 'align-bottom'],
     ['arrangeDistributeHorizBtn', 'distribute-horizontal'],
-    ['arrangeDistributeVertBtn', 'distribute-vertical']
+    ['arrangeDistributeVertBtn', 'distribute-vertical'],
+    ['arrangeFlipHorizBtn', 'flip-horizontal'],
+    ['arrangeFlipVertBtn', 'flip-vertical']
   ].forEach(([id, action]) => {
     const button = document.getElementById(id);
     if(!button) return;
@@ -8118,34 +8490,38 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
 
     // Link translate: arrow keys while a link is selected (no endpoint hover) — move both endpoints
-    if(!hoveredEndpointKey && selected && selected.type === 'link' && /^Arrow/.test(e.key)){
+    if(!hoveredEndpointKey && (selected && selected.type === 'link' || selectedLinks.size > 1) && /^Arrow/.test(e.key)){
       const arrowDirs = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
       const dir = arrowDirs[e.key];
       if(dir){
         e.preventDefault();
         const step = e.shiftKey ? 5 : 1;
-        const l = linksById.get(selected.id);
-        if(l){
+        const dx = dir[0] * step;
+        const dy = dir[1] * step;
+        const linkIds = selectedLinks.size > 1 ? Array.from(selectedLinks) : (selected && selected.type === 'link' ? [selected.id] : []);
+        if(linkIds.length > 0){
           pushHistory();
-          const dx = dir[0] * step;
-          const dy = dir[1] * step;
-          ['source','target'].forEach(epKey => {
-            const keys = getLinkEndpointKeys(epKey);
-            const nodeId = l[keys.nodeKey];
-            const node = nodeId ? nodesById.get(nodeId) : null;
-            if(node && l[keys.normKey]){
-              const world = endpointNormToWorld(node, l[keys.normKey]);
-              if(world){
-                const newNorm = worldToEndpointNorm(node, { x: world.x + dx, y: world.y + dy });
-                if(newNorm) l[keys.normKey] = newNorm;
+          linkIds.forEach(lid => {
+            const l = linksById.get(lid);
+            if(!l) return;
+            ['source','target'].forEach(epKey => {
+              const keys = getLinkEndpointKeys(epKey);
+              const nodeId = l[keys.nodeKey];
+              const node = nodeId ? nodesById.get(nodeId) : null;
+              if(node && l[keys.normKey]){
+                const world = endpointNormToWorld(node, l[keys.normKey]);
+                if(world){
+                  const newNorm = worldToEndpointNorm(node, { x: world.x + dx, y: world.y + dy });
+                  if(newNorm) l[keys.normKey] = newNorm;
+                }
+              } else if(l[keys.detachedKey]){
+                l[keys.detachedKey] = { x: l[keys.detachedKey].x + dx, y: l[keys.detachedKey].y + dy };
               }
-            } else if(l[keys.detachedKey]){
-              l[keys.detachedKey] = { x: l[keys.detachedKey].x + dx, y: l[keys.detachedKey].y + dy };
+            });
+            if(Array.isArray(l.waypoints)){
+              l.waypoints = l.waypoints.map(wp => ({ x: wp.x + dx, y: wp.y + dy }));
             }
           });
-          if(Array.isArray(l.waypoints)){
-            l.waypoints = l.waypoints.map(wp => ({ x: wp.x + dx, y: wp.y + dy }));
-          }
           scheduleRender();
         }
         return;
@@ -8277,6 +8653,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           targetEndpointAngle: typeof l.targetEndpointAngle === 'number' ? l.targetEndpointAngle : undefined,
           forceStraight: !!l.forceStraight,
           bidirectional: !!l.bidirectional,
+          blocked: !!l.blocked,
+          locked: !!l.locked,
+          lockedSourcePos: cloneLockedPos(l.lockedSourcePos),
+          lockedTargetPos: cloneLockedPos(l.lockedTargetPos),
           multiplexed: !!l.multiplexed,
           muxInputs: Array.isArray(l.muxInputs) ? l.muxInputs.slice() : undefined,
           allowedMuxInputs: Array.isArray(l.allowedMuxInputs) ? l.allowedMuxInputs.slice() : undefined,
@@ -8310,6 +8690,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       fontColor: (typeof n.fontColor === 'string') ? n.fontColor : undefined,
       fontFamily: (typeof n.fontFamily === 'string') ? n.fontFamily : undefined,
       fontStyle: (typeof n.fontStyle === 'string') ? n.fontStyle : undefined,
+      watchTraffic: !!n.watchTraffic,
       converterMappings: Array.isArray(n.converterMappings) ? n.converterMappings.slice() : undefined,
       converterToProductType: (typeof n.converterToProductType === 'string') ? n.converterToProductType : undefined,
       autoConverterRules: Array.isArray(n.autoConverterRules) ? n.autoConverterRules.map(r => ({ input: r.input, mode: r.mode, to: r.to, targets: Array.isArray(r.targets) ? r.targets.slice() : [] })) : undefined,
@@ -8339,6 +8720,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
         targetEndpointAngle: typeof l.targetEndpointAngle === 'number' ? l.targetEndpointAngle : undefined,
         forceStraight: !!l.forceStraight,
         bidirectional: !!l.bidirectional,
+        blocked: !!l.blocked,
+        locked: !!l.locked,
+        lockedSourcePos: cloneLockedPos(l.lockedSourcePos),
+        lockedTargetPos: cloneLockedPos(l.lockedTargetPos),
         multiplexed: !!l.multiplexed,
         muxInputs: Array.isArray(l.muxInputs) ? l.muxInputs.slice() : undefined,
         allowedMuxInputs: Array.isArray(l.allowedMuxInputs) ? l.allowedMuxInputs.slice() : undefined,
@@ -8405,7 +8790,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         fontColor: (typeof bn.fontColor === 'string') ? bn.fontColor : '#0f1724',
         fontFamily: (typeof bn.fontFamily === 'string') ? bn.fontFamily : "Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial",
         fontStyle: (typeof bn.fontStyle === 'string') ? bn.fontStyle : 'normal',
-        locked: !!bn.locked
+        locked: !!bn.locked,
+        watchTraffic: !!bn.watchTraffic
       };
       if(Array.isArray(bn.converterMappings)){
         newNode.converterMappings = bn.converterMappings.map(m => ({ from: m.from, to: m.to }));
@@ -8449,6 +8835,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           targetEndpointAngle: typeof bl.targetEndpointAngle === 'number' ? bl.targetEndpointAngle : undefined,
           forceStraight: !!bl.forceStraight,
           bidirectional: !!bl.bidirectional,
+          blocked: !!bl.blocked,
+          locked: !!bl.locked,
+          lockedSourcePos: cloneLockedPos(bl.lockedSourcePos),
+          lockedTargetPos: cloneLockedPos(bl.lockedTargetPos),
           multiplexed: !!bl.multiplexed,
           muxInputs: remappedMuxInputs,
           allowedMuxInputs: remappedAllowed,
@@ -8565,6 +8955,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
     clone.targetEndpointNorm = cloneEndpointNorm(link.targetEndpointNorm);
     clone.sourceDetachedPos = cloneDetachedEndpointPos(link.sourceDetachedPos);
     clone.targetDetachedPos = cloneDetachedEndpointPos(link.targetDetachedPos);
+    clone.lockedSourcePos = cloneLockedPos(link.lockedSourcePos);
+    clone.lockedTargetPos = cloneLockedPos(link.lockedTargetPos);
     if(Array.isArray(link.muxInputs)) clone.muxInputs = filterExportNodeRefs(link.muxInputs, allowedNodeIds);
     if(Array.isArray(link.allowedMuxInputs)) clone.allowedMuxInputs = filterExportNodeRefs(link.allowedMuxInputs, allowedNodeIds);
     if(Array.isArray(link.muxInputsReverse)) clone.muxInputsReverse = filterExportNodeRefs(link.muxInputsReverse, allowedNodeIds);
@@ -8729,6 +9121,7 @@ if (fileInput) {
         else if(type === 'productSplitter') nodeObj.splitterForwardNodeName = true;
         if (typeof r.direction === 'number' && isFinite(r.direction)) nodeObj.direction = r.direction % 360;
         if (typeof r.locked === 'boolean') nodeObj.locked = r.locked;
+        if (typeof r.watchTraffic === 'boolean') nodeObj.watchTraffic = r.watchTraffic;
         if (typeof r.imageSrc === 'string' && r.imageSrc) nodeObj.imageSrc = r.imageSrc;
         if (Array.isArray(r.layerIds)) {
           nodeObj.layerIds = r.layerIds.filter(v => typeof v === 'string' && v);
@@ -8776,9 +9169,15 @@ if (fileInput) {
         const targetEndpointNorm = sanitizeEndpointNorm(rl.targetEndpointNorm);
         const sourceEndpointAngle = typeof rl.sourceEndpointAngle === 'number' ? rl.sourceEndpointAngle : undefined;
         const targetEndpointAngle = typeof rl.targetEndpointAngle === 'number' ? rl.targetEndpointAngle : undefined;
+        const lockedSourcePos = sanitizeLockedPos(rl.lockedSourcePos);
+        const lockedTargetPos = sanitizeLockedPos(rl.lockedTargetPos);
         const clean = { id, source: src || null, target: tgt || null, label, color, strokeWidth, routing, waypoints, sourceEndpointNorm, targetEndpointNorm, sourceEndpointAngle, targetEndpointAngle, sourceDetachedPos, targetDetachedPos };
         if (typeof rl.forceStraight === 'boolean') clean.forceStraight = rl.forceStraight;
         if (typeof rl.bidirectional === 'boolean') clean.bidirectional = rl.bidirectional;
+        if (typeof rl.blocked === 'boolean') clean.blocked = rl.blocked;
+        if (typeof rl.locked === 'boolean') clean.locked = rl.locked;
+        if (lockedSourcePos) clean.lockedSourcePos = lockedSourcePos;
+        if (lockedTargetPos) clean.lockedTargetPos = lockedTargetPos;
         if (typeof rl.url === 'string') clean.url = rl.url;
         if (typeof rl.layerId === 'string' && rl.layerId) clean.layerId = rl.layerId;
         if (rl.multiplexed) clean.multiplexed = true;
@@ -8826,6 +9225,7 @@ if (fileInput) {
         initNodeCounter();
         selected = null;
         selectedNodes.clear();
+        selectedLinks.clear();
         pushHistory();
         scheduleRender();
         requestAnimationFrame(() => requestAnimationFrame(() => { fitToVisibleCanvas(); svg.focus(); }));
@@ -9135,6 +9535,7 @@ if (fileInput) {
                 label: { type: 'string' },
                 layerIds: { type: 'array', items: { type: 'string' } },
                 layerId: { type: 'string' },
+                watchTraffic: { type: 'boolean' },
                 imageSrc: { type: 'string' }
               }
             }
@@ -9185,9 +9586,10 @@ if (fileInput) {
     if(connectMode){ selectedNodes.clear(); selected = null; updateInspector(); scheduleRender(); }
   });
 
-  // Connection style toggle (curved / orthogonal default for new links)
+  // Connection style toggle (curved / orthogonal / straight default for new links)
   const routeCurvedBtn = document.getElementById('routeCurvedBtn');
   const routeOrthogonalBtn = document.getElementById('routeOrthogonalBtn');
+  const routeStraightBtn = document.getElementById('routeStraightBtn');
   function setDefaultLinkRouting(style){
     defaultLinkRouting = style;
     if(routeCurvedBtn){
@@ -9198,9 +9600,14 @@ if (fileInput) {
       routeOrthogonalBtn.classList.toggle('primary', style === 'orthogonal');
       routeOrthogonalBtn.setAttribute('aria-pressed', String(style === 'orthogonal'));
     }
+    if(routeStraightBtn){
+      routeStraightBtn.classList.toggle('primary', style === 'straight');
+      routeStraightBtn.setAttribute('aria-pressed', String(style === 'straight'));
+    }
   }
   if(routeCurvedBtn) routeCurvedBtn.addEventListener('click', ()=> setDefaultLinkRouting('curved'));
   if(routeOrthogonalBtn) routeOrthogonalBtn.addEventListener('click', ()=> setDefaultLinkRouting('orthogonal'));
+  if(routeStraightBtn) routeStraightBtn.addEventListener('click', ()=> setDefaultLinkRouting('straight'));
 
   if(deleteBtn) deleteBtn.addEventListener('click', (e)=>{
     e.preventDefault();
@@ -9860,10 +10267,28 @@ if (fileInput) {
           sel.push(n.id);
         }
       });
+      const selLinks = [];
+      links.forEach(l=>{
+        const g = linkElements.get(l.id);
+        if(!g) return;
+        const path = g.querySelector('path');
+        if(!path) return;
+        const lr = path.getBoundingClientRect();
+        if(!(lr.right < rect.left || lr.left > rect.right || lr.bottom < rect.top || lr.top > rect.bottom)){
+          selLinks.push(l.id);
+        }
+      });
       selectedNodes.clear();
-      sel.forEach(id=> selectedNodes.add(id));
-      if(sel.length>0) selected = {type:'node', id: sel[0]};
-      else selected = null;
+      selectedLinks.clear();
+      if(sel.length > 0){
+        sel.forEach(id=> selectedNodes.add(id));
+        selected = {type:'node', id: sel[0]};
+      } else if(selLinks.length > 0){
+        selLinks.forEach(id=> selectedLinks.add(id));
+        selected = {type:'link', id: selLinks[0]};
+      } else {
+        selected = null;
+      }
       updateInspector();
       scheduleRender();
     };
@@ -9928,6 +10353,7 @@ if (fileInput) {
     }
     if(evt.shiftKey || evt.ctrlKey || evt.metaKey){
       if(selectedNodes.has(id)) selectedNodes.delete(id); else selectedNodes.add(id);
+      selectedLinks.clear();
       selected = {type:'node', id};
       updateInspector();
       scheduleRender();
@@ -10007,6 +10433,8 @@ if (fileInput) {
       nodeContextMenu.currentTargetHasTrafficAction = false;
       nodeContextMenu.currentTargetIsWatchedNode = false;
       nodeContextMenu.currentTargetHasWatchChanges = false;
+      nodeContextMenu.currentTargetHasAllowedRulesAction = false;
+      nodeContextMenu.currentTargetAllowedRulesCount = 0;
       nodeContextMenu.currentTargetHasBidirectionalAction = false;
       nodeContextMenu.currentTargetIsBidirectional = false;
       nodeContextMenu.currentTargetIsStraight = false;
@@ -10035,12 +10463,14 @@ if (fileInput) {
       const hasTrafficAction = targetType === 'node' && !!targetId;
       const hasBidirectionalAction = targetType === 'link' && !!targetId;
       const hasStraightAction = targetType === 'link' && !!targetId;
+      const hasAllowedRulesAction = targetType === 'link' && !!targetId && !!selected && selected.type === 'link' && selected.id === targetId;
       const node = hasTrafficAction ? nodesById.get(targetId) : null;
       const link = hasBidirectionalAction ? linksById.get(targetId) : null;
       const isWatchedNode = !!(node && node.watchTraffic);
       const hasWatchChanges = !!(node && node.watchTraffic && node.watchHasTrafficChange);
       const isBidirectional = !!(link && link.bidirectional);
       const isStraight = !!(link && link.forceStraight);
+      const allowedRules = (link && Array.isArray(link.allowedMuxInputs)) ? link.allowedMuxInputs : [];
 
       if(ctxShowTrafficAtPoint){
         ctxShowTrafficAtPoint.style.display = hasTrafficAction ? 'block' : 'none';
@@ -10059,6 +10489,27 @@ if (fileInput) {
         ctxViewWatchChanges.textContent = hasWatchChanges
           ? 'View watched traffic changes'
           : 'View watched traffic changes (none)';
+      }
+
+      if(ctxEditAllowedRules){
+        ctxEditAllowedRules.style.display = hasAllowedRulesAction ? 'block' : 'none';
+        ctxEditAllowedRules.disabled = !hasAllowedRulesAction;
+        ctxEditAllowedRules.textContent = allowedRules.length > 0
+          ? `Show/edit allowed rules (${allowedRules.length})...`
+          : 'Show/edit allowed rules...';
+      }
+
+      if(ctxClearAllowedRules){
+        ctxClearAllowedRules.style.display = hasAllowedRulesAction ? 'block' : 'none';
+        ctxClearAllowedRules.disabled = !hasAllowedRulesAction || allowedRules.length === 0;
+        ctxClearAllowedRules.textContent = 'Remove allowed rules';
+      }
+
+      if(ctxToggleBlockLink){
+        const isBlocked = !!(link && link.blocked);
+        ctxToggleBlockLink.style.display = hasBidirectionalAction ? 'block' : 'none';
+        ctxToggleBlockLink.disabled = !hasBidirectionalAction;
+        ctxToggleBlockLink.textContent = isBlocked ? 'Unblock traffic' : 'Block all traffic';
       }
 
       if(ctxToggleBidirectional){
@@ -10119,11 +10570,13 @@ if (fileInput) {
       nodeContextMenu.currentTargetHasTrafficAction = hasTrafficAction;
       nodeContextMenu.currentTargetIsWatchedNode = isWatchedNode;
       nodeContextMenu.currentTargetHasWatchChanges = hasWatchChanges;
+      nodeContextMenu.currentTargetHasAllowedRulesAction = hasAllowedRulesAction;
+      nodeContextMenu.currentTargetAllowedRulesCount = allowedRules.length;
       nodeContextMenu.currentTargetHasBidirectionalAction = hasBidirectionalAction;
       nodeContextMenu.currentTargetIsBidirectional = isBidirectional;
       nodeContextMenu.currentTargetIsStraight = isStraight;
 
-      return !!(hasTrafficAction || hasBidirectionalAction || hasStraightAction || url);
+      return !!(hasTrafficAction || hasAllowedRulesAction || hasBidirectionalAction || hasStraightAction || url);
     }
 
     // Show context menu at client coordinates
@@ -10140,7 +10593,7 @@ if (fileInput) {
       nodeContextMenu.style.left = left + 'px';
       nodeContextMenu.style.top = top + 'px';
       // focus first actionable item
-      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxToggleBidirectional, ctxToggleStraightLink, ctxGoToUrl, ctxMoveToLayer]
+      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxEditAllowedRules, ctxClearAllowedRules, ctxToggleBidirectional, ctxToggleStraightLink, ctxGoToUrl, ctxMoveToLayer]
         .find(btn => !!(btn && btn.style.display !== 'none' && !btn.disabled));
       if(firstButton){
         setTimeout(()=> { firstButton.focus(); }, 0);
@@ -10251,6 +10704,71 @@ if (fileInput) {
         reportModal.style.display = 'block';
         reportModal.setAttribute('aria-hidden','false');
         trapFocus(reportModal, reportClose || opener || reportModal);
+      });
+    }
+
+    if(ctxEditAllowedRules){
+      ctxEditAllowedRules.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        hideContextMenu();
+        if(targetType !== 'link' || !targetId) return;
+        const link = linksById.get(targetId);
+        if(!link) return;
+        const existing = Array.isArray(link.allowedMuxInputs) ? link.allowedMuxInputs : [];
+        const input = window.prompt(
+          'Allowed rules for selected link (comma or newline separated).\nUse ! for exclusions and * for wildcards. Leave empty to clear.',
+          existing.join(', ')
+        );
+        if(input === null) return;
+        const parsed = input
+          .split(/[\n,]/)
+          .map(v => v.trim())
+          .filter(Boolean);
+        pushHistory();
+        link.allowedMuxInputs = parsed;
+        statusBar.textContent = parsed.length > 0
+          ? `Updated allowed rules (${parsed.length})`
+          : 'Removed allowed rules';
+        pruneParticlesForMissingLinks();
+        scheduleRender();
+        updateInspector();
+      });
+    }
+
+    if(ctxClearAllowedRules){
+      ctxClearAllowedRules.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        hideContextMenu();
+        if(targetType !== 'link' || !targetId) return;
+        const link = linksById.get(targetId);
+        if(!link) return;
+        const existing = Array.isArray(link.allowedMuxInputs) ? link.allowedMuxInputs : [];
+        if(existing.length === 0) return;
+        pushHistory();
+        link.allowedMuxInputs = [];
+        statusBar.textContent = 'Removed allowed rules';
+        pruneParticlesForMissingLinks();
+        scheduleRender();
+        updateInspector();
+      });
+    }
+
+    if(ctxToggleBlockLink){
+      ctxToggleBlockLink.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        hideContextMenu();
+        if(targetType !== 'link' || !targetId) return;
+        const link = linksById.get(targetId);
+        if(!link) return;
+        pushHistory();
+        link.blocked = !link.blocked;
+        statusBar.textContent = link.blocked ? 'Link blocked — traffic stopped' : 'Link unblocked';
+        pruneParticlesForMissingLinks();
+        scheduleRender();
+        updateInspector();
       });
     }
 
