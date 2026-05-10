@@ -1421,9 +1421,36 @@ body.menu-ui #inspectorPopupBtn.active{
       <!-- Multiplexer / Demultiplexer configuration area -->
       <div id="muxDemuxConfig" style="margin-top:12px; display:none">
         <strong>Channel routing configuration</strong>
-        <div id="muxChannelsRow" style="margin-top:8px" class="inspector-row">
+        
+        <!-- Channel Manager -->
+        <div id="channelManagerSection" style="margin-top:12px; padding:12px; background:rgba(255,255,255,0.03); border-radius:6px; border:1px solid rgba(255,255,255,0.06)">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <strong style="font-size:13px">Channels</strong>
+            <button id="addChannelBtn" class="btn" type="button" style="padding:4px 8px; font-size:11px">+ Add</button>
+          </div>
+          
+          <div id="channelsList" style="max-height:150px; overflow:auto; margin-bottom:8px">
+            <!-- Channels will be rendered here -->
+          </div>
+          
+          <div id="newChannelForm" style="display:none; padding:8px; background:rgba(255,255,255,0.05); border-radius:4px; border:1px solid rgba(255,255,255,0.08)">
+            <div style="display:flex; gap:8px; margin-bottom:8px">
+              <input id="newChannelId" type="text" placeholder="Channel ID (e.g. ch1)" style="flex:1; padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#dbeafe; font-size:12px" />
+              <input id="newChannelLabel" type="text" placeholder="Label (e.g. Video)" style="flex:1; padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#dbeafe; font-size:12px" />
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end">
+              <button id="cancelChannelBtn" class="btn" type="button" style="padding:4px 12px; font-size:11px">Cancel</button>
+              <button id="saveChannelBtn" class="btn primary" type="button" style="padding:4px 12px; font-size:11px">Save</button>
+            </div>
+          </div>
+        </div>
+        
+        <div id="muxChannelsRow" style="margin-top:12px; display:none" class="inspector-row">
           <label for="muxChannelsInput">Channels (JSON)</label>
           <textarea id="muxChannelsInput" placeholder='[{"id":"ch1","label":"Video"},{"id":"ch2","label":"Audio"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
+        </div>
+        <div style="margin-top:8px; display:flex; justify-content:center">
+          <button id="toggleChannelsJsonBtn" class="btn" type="button" style="padding:4px 12px; font-size:11px">Edit JSON</button>
         </div>
         <div id="muxInputMappingsRow" style="margin-top:8px" class="inspector-row">
           <label for="muxInputMappingsInput">Input mappings (JSON)</label>
@@ -2055,6 +2082,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const channelRouterChannels = document.getElementById('channelRouterChannels');
   const channelRouterOutputs = document.getElementById('channelRouterOutputs');
   const channelRouterClose = document.getElementById('channelRouterClose');
+
+  // Channel Manager refs
+  const addChannelBtn = document.getElementById('addChannelBtn');
+  const cancelChannelBtn = document.getElementById('cancelChannelBtn');
+  const saveChannelBtn = document.getElementById('saveChannelBtn');
+  const newChannelId = document.getElementById('newChannelId');
+  const newChannelLabel = document.getElementById('newChannelLabel');
+  const newChannelForm = document.getElementById('newChannelForm');
+  const channelsList = document.getElementById('channelsList');
+  const toggleChannelsJsonBtn = document.getElementById('toggleChannelsJsonBtn');
 
   // Font UI refs (patched)
   const fontColorInput = document.getElementById('fontColorInput');
@@ -7950,6 +7987,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           if(Array.isArray(parsed)){
             n.channels = parsed;
             scheduleRender();
+            renderChannelsList(selected.id);
           }
         } catch(err) {
           // Invalid JSON, don't update
@@ -11425,6 +11463,126 @@ if (fileInput) {
       currentChannelRouterState = { nodeId: null, selectedInput: null, selectedChannel: null, selectedOutput: null };
     });
   }
+
+  // ── Channel Manager functions ──────────────────────────────────────────
+  function renderChannelsList(nodeId) {
+    if (!nodeId) return;
+    const node = nodesById.get(nodeId);
+    if (!node || (node.type !== 'multiplexer' && node.type !== 'demultiplexer')) return;
+
+    const channels = node.channels || [];
+    channelsList.innerHTML = '';
+
+    if (channels.length === 0) {
+      channelsList.innerHTML = '<div style="color:var(--muted); font-size:12px; padding:8px; text-align:center">No channels yet</div>';
+      return;
+    }
+
+    channels.forEach((ch, idx) => {
+      const item = document.createElement('div');
+      item.style.cssText = 'display:flex; gap:8px; margin-bottom:6px; padding:8px; background:rgba(255,255,255,0.05); border-radius:4px; border:1px solid rgba(255,255,255,0.08); align-items:center';
+      
+      const info = document.createElement('div');
+      info.style.flex = '1';
+      info.style.fontSize = '12px';
+      info.innerHTML = `<strong>${ch.label || ch.id}</strong><br><span style="color:var(--muted); font-size:11px">${ch.id}</span>`;
+      
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = '✕';
+      deleteBtn.className = 'btn';
+      deleteBtn.style.cssText = 'padding:4px 8px; font-size:11px; min-width:32px';
+      deleteBtn.addEventListener('click', () => {
+        node.channels.splice(idx, 1);
+        if (muxChannelsInput) muxChannelsInput.value = JSON.stringify(node.channels, null, 2);
+        pushHistory();
+        scheduleRender();
+        renderChannelsList(nodeId);
+        updateInspector();
+      });
+      
+      item.appendChild(info);
+      item.appendChild(deleteBtn);
+      channelsList.appendChild(item);
+    });
+  }
+
+  if (addChannelBtn) {
+    addChannelBtn.addEventListener('click', () => {
+      if (!selected || selected.type !== 'node') return;
+      newChannelId.value = '';
+      newChannelLabel.value = '';
+      newChannelForm.style.display = 'block';
+      newChannelId.focus();
+    });
+  }
+
+  if (cancelChannelBtn) {
+    cancelChannelBtn.addEventListener('click', () => {
+      newChannelForm.style.display = 'none';
+      newChannelId.value = '';
+      newChannelLabel.value = '';
+    });
+  }
+
+  if (saveChannelBtn) {
+    saveChannelBtn.addEventListener('click', () => {
+      if (!selected || selected.type !== 'node') return;
+      const node = nodesById.get(selected.id);
+      if (!node || (node.type !== 'multiplexer' && node.type !== 'demultiplexer')) return;
+
+      const id = (newChannelId.value || '').trim();
+      const label = (newChannelLabel.value || '').trim();
+
+      if (!id) {
+        alert('Channel ID is required');
+        return;
+      }
+
+      if (!node.channels) node.channels = [];
+
+      // Check for duplicate
+      if (node.channels.some(ch => ch.id === id)) {
+        alert('Channel ID already exists');
+        return;
+      }
+
+      node.channels.push({ id, label: label || id });
+
+      if (muxChannelsInput) muxChannelsInput.value = JSON.stringify(node.channels, null, 2);
+      
+      newChannelForm.style.display = 'none';
+      newChannelId.value = '';
+      newChannelLabel.value = '';
+
+      pushHistory();
+      scheduleRender();
+      renderChannelsList(selected.id);
+      updateInspector();
+    });
+  }
+
+  if (toggleChannelsJsonBtn) {
+    toggleChannelsJsonBtn.addEventListener('click', () => {
+      const muxChannelsRow = document.getElementById('muxChannelsRow');
+      if (muxChannelsRow) {
+        const isVisible = muxChannelsRow.style.display !== 'none';
+        muxChannelsRow.style.display = isVisible ? 'none' : 'flex';
+        toggleChannelsJsonBtn.textContent = isVisible ? 'Edit JSON' : 'Close JSON';
+      }
+    });
+  }
+
+  // Sync channel manager when inspector updates
+  const originalUpdateInspector = updateInspector;
+  updateInspector = function() {
+    originalUpdateInspector.call(this);
+    if (selected && selected.type === 'node') {
+      renderChannelsList(selected.id);
+    } else {
+      channelsList.innerHTML = '';
+      newChannelForm.style.display = 'none';
+    }
+  };
 
   // helper: generate a short random label for new nodes
 function randomNodeLabel(){
