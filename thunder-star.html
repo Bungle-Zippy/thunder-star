@@ -439,6 +439,67 @@ path.link { pointer-events: visibleStroke; }
 #muxConfigModal h4 { margin: 0 0 8px 0; color: var(--accent); }
 #muxConfigModal .report-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
 
+/* Channel Router modal */
+#channelRouterModal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 800px;
+  max-width: calc(100% - 32px);
+  max-height: 80vh;
+  display: none;
+  background: #0b1220;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 16px;
+  border-radius: 8px;
+  z-index: 300004;
+  box-shadow: 0 12px 36px rgba(2,6,23,0.6);
+  flex-direction: column;
+}
+#channelRouterModal h4 { margin: 0 0 12px 0; color: var(--accent); }
+#channelRouterModal .report-actions { display:flex; gap:8px; justify-content:flex-end; }
+#channelRouterInputs .link-item,
+#channelRouterChannels .channel-item,
+#channelRouterOutputs .link-item {
+  padding: 6px 8px;
+  margin: 4px 0;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#channelRouterInputs .link-item:hover,
+#channelRouterChannels .channel-item:hover,
+#channelRouterOutputs .link-item:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.15);
+}
+#channelRouterInputs .link-item.selected,
+#channelRouterChannels .channel-item.selected,
+#channelRouterOutputs .link-item.selected {
+  background: #3b82f6;
+  border-color: #2563eb;
+  font-weight: bold;
+}
+#channelRouterChannels .channel-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#channelRouterChannels .channel-label {
+  flex: 1;
+}
+#channelRouterChannels .channel-count {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+
 /* Excalidraw-inspired UI theme overrides (functionality unchanged) */
 :root{
   --left-width:280px;
@@ -1370,6 +1431,9 @@ body.menu-ui #inspectorPopupBtn.active{
           <label for="muxOutputMappingsInput">Output mappings (JSON)</label>
           <textarea id="muxOutputMappingsInput" placeholder='[{"linkId":"link-3","channel":"ch1"},{"linkId":"link-4","channel":"ch2"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
         </div>
+        <div style="margin-top:8px">
+          <button id="openChannelRouterBtn" class="btn" type="button" style="width:100%">Open Channel Router...</button>
+        </div>
         <div class="hint" style="margin-top:8px">Define channels as JSON array with <code>id</code> and <code>label</code>. Input mappings route incoming links to channels. Output mappings determine which links can carry traffic from each channel. Traffic on an input link only exits through output links mapped to the same channel.</div>
       </div>
 
@@ -1628,6 +1692,38 @@ body.menu-ui #inspectorPopupBtn.active{
   <div class="hint" style="margin-top:8px">Select which product node IDs are included as inputs to the selected mux link. Changes update the link's <code>muxInputs</code> metadata.</div>
   <div class="report-actions">
     <button id="muxConfigClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Channel Router modal for mux/demux nodes -->
+<div id="channelRouterModal" role="dialog" aria-hidden="true" aria-label="Channel routing configuration">
+  <h4 id="channelRouterTitle">Channel Routing</h4>
+  <div style="display:flex; gap:8px; margin-top:8px; height:400px; overflow:hidden">
+    <!-- Left side: Input links -->
+    <div style="flex:0 0 30%; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden">
+      <div style="background:rgba(255,255,255,0.05); padding:8px; border-bottom:1px solid rgba(255,255,255,0.1); font-weight:bold; font-size:12px">Input Links</div>
+      <div id="channelRouterInputs" style="flex:1; overflow:auto; padding:8px; font-size:12px"></div>
+    </div>
+    
+    <!-- Middle: Channels -->
+    <div style="flex:0 0 40%; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden">
+      <div style="background:rgba(255,255,255,0.05); padding:8px; border-bottom:1px solid rgba(255,255,255,0.1); font-weight:bold; font-size:12px">Channels</div>
+      <div id="channelRouterChannels" style="flex:1; overflow:auto; padding:8px; font-size:12px"></div>
+    </div>
+    
+    <!-- Right side: Output links -->
+    <div style="flex:0 0 30%; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden">
+      <div style="background:rgba(255,255,255,0.05); padding:8px; border-bottom:1px solid rgba(255,255,255,0.1); font-weight:bold; font-size:12px">Output Links</div>
+      <div id="channelRouterOutputs" style="flex:1; overflow:auto; padding:8px; font-size:12px"></div>
+    </div>
+  </div>
+  
+  <div class="hint" style="margin-top:8px; font-size:11px">
+    <strong>Usage:</strong> Click on an input link, then click on a channel, then click on an output link to create a mapping. Click again to remove.
+  </div>
+  
+  <div class="report-actions" style="margin-top:12px">
+    <button id="channelRouterClose" class="btn primary" type="button">Close</button>
   </div>
 </div>
 
@@ -1948,6 +2044,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const muxChannelsInput = document.getElementById('muxChannelsInput');
   const muxInputMappingsInput = document.getElementById('muxInputMappingsInput');
   const muxOutputMappingsInput = document.getElementById('muxOutputMappingsInput');
+
+  // Channel Router modal refs
+  const openChannelRouterBtn = document.getElementById('openChannelRouterBtn');
+  const channelRouterModal = document.getElementById('channelRouterModal');
+  const channelRouterTitle = document.getElementById('channelRouterTitle');
+  const channelRouterInputs = document.getElementById('channelRouterInputs');
+  const channelRouterChannels = document.getElementById('channelRouterChannels');
+  const channelRouterOutputs = document.getElementById('channelRouterOutputs');
+  const channelRouterClose = document.getElementById('channelRouterClose');
 
   // Font UI refs (patched)
   const fontColorInput = document.getElementById('fontColorInput');
@@ -11146,6 +11251,178 @@ if (fileInput) {
   }
   svg.addEventListener('wheel', handleWheelZoom, { passive: false });
 
+  // ── Channel Router modal functions ──────────────────────────────────────
+  let currentChannelRouterState = {
+    nodeId: null,
+    selectedInput: null,
+    selectedChannel: null,
+    selectedOutput: null
+  };
+
+  function getConnectedLinksForNode(nodeId) {
+    const inputLinks = links.filter(l => l.target === nodeId);
+    const outputLinks = links.filter(l => l.source === nodeId);
+    return { inputLinks, outputLinks };
+  }
+
+  function getAllChannelMappings(nodeId) {
+    const node = nodesById.get(nodeId);
+    if (!node) return { inputMap: {}, outputMap: {} };
+    const inputMap = {};
+    const outputMap = {};
+    (node.inputMappings || []).forEach(m => {
+      inputMap[m.linkId] = m.channel;
+    });
+    (node.outputMappings || []).forEach(m => {
+      outputMap[m.linkId] = m.channel;
+    });
+    return { inputMap, outputMap };
+  }
+
+  function renderChannelRouter(nodeId) {
+    const node = nodesById.get(nodeId);
+    if (!node || (node.type !== 'multiplexer' && node.type !== 'demultiplexer')) return;
+
+    const { inputLinks, outputLinks } = getConnectedLinksForNode(nodeId);
+    const { inputMap, outputMap } = getAllChannelMappings(nodeId);
+    const channels = node.channels || [];
+
+    channelRouterTitle.textContent = `Channel Routing: ${node.label}`;
+
+    // Render input links
+    channelRouterInputs.innerHTML = '';
+    inputLinks.forEach(link => {
+      const div = document.createElement('div');
+      div.className = 'link-item';
+      const sourceNode = nodesById.get(link.source);
+      const label = sourceNode ? (sourceNode.label || sourceNode.id) : link.source;
+      div.textContent = `← ${label}`;
+      div.dataset.linkId = link.id;
+      const mappedChannel = inputMap[link.id];
+      if (mappedChannel) {
+        div.classList.add('selected');
+        const ch = channels.find(c => c.id === mappedChannel);
+        div.textContent += ` [${ch ? ch.label : mappedChannel}]`;
+      }
+      div.addEventListener('click', () => {
+        currentChannelRouterState.selectedInput = currentChannelRouterState.selectedInput === link.id ? null : link.id;
+        renderChannelRouter(nodeId);
+      });
+      channelRouterInputs.appendChild(div);
+    });
+
+    // Render channels
+    channelRouterChannels.innerHTML = '';
+    channels.forEach(ch => {
+      const div = document.createElement('div');
+      div.className = 'channel-item';
+      const label = document.createElement('span');
+      label.className = 'channel-label';
+      label.textContent = ch.label || ch.id;
+      div.appendChild(label);
+      const count = document.createElement('span');
+      count.className = 'channel-count';
+      const inputCount = inputLinks.filter(l => inputMap[l.id] === ch.id).length;
+      const outputCount = outputLinks.filter(l => outputMap[l.id] === ch.id).length;
+      count.textContent = `${inputCount}→${outputCount}`;
+      div.appendChild(count);
+      div.dataset.channelId = ch.id;
+      if (currentChannelRouterState.selectedChannel === ch.id) {
+        div.classList.add('selected');
+      }
+      div.addEventListener('click', () => {
+        currentChannelRouterState.selectedChannel = currentChannelRouterState.selectedChannel === ch.id ? null : ch.id;
+        renderChannelRouter(nodeId);
+      });
+      channelRouterChannels.appendChild(div);
+    });
+
+    // Render output links
+    channelRouterOutputs.innerHTML = '';
+    outputLinks.forEach(link => {
+      const div = document.createElement('div');
+      div.className = 'link-item';
+      const targetNode = nodesById.get(link.target);
+      const label = targetNode ? (targetNode.label || targetNode.id) : link.target;
+      div.textContent = `${label} →`;
+      div.dataset.linkId = link.id;
+      const mappedChannel = outputMap[link.id];
+      if (mappedChannel) {
+        div.classList.add('selected');
+        const ch = channels.find(c => c.id === mappedChannel);
+        div.textContent = `[${ch ? ch.label : mappedChannel}] ${label} →`;
+      }
+      div.addEventListener('click', () => {
+        currentChannelRouterState.selectedOutput = currentChannelRouterState.selectedOutput === link.id ? null : link.id;
+        renderChannelRouter(nodeId);
+      });
+      channelRouterOutputs.appendChild(div);
+    });
+
+    // Enable mapping if all three are selected
+    if (currentChannelRouterState.selectedInput && currentChannelRouterState.selectedChannel && currentChannelRouterState.selectedOutput) {
+      const inputLink = currentChannelRouterState.selectedInput;
+      const channel = currentChannelRouterState.selectedChannel;
+      const outputLink = currentChannelRouterState.selectedOutput;
+
+      // Toggle the mapping
+      const inputMappings = node.inputMappings || [];
+      const outputMappings = node.outputMappings || [];
+
+      const inputIdx = inputMappings.findIndex(m => m.linkId === inputLink && m.channel === channel);
+      const outputIdx = outputMappings.findIndex(m => m.linkId === outputLink && m.channel === channel);
+
+      if (inputIdx === -1 && outputIdx === -1) {
+        // Create mapping
+        inputMappings.push({ linkId: inputLink, channel });
+        outputMappings.push({ linkId: outputLink, channel });
+      } else {
+        // Remove mapping
+        if (inputIdx !== -1) inputMappings.splice(inputIdx, 1);
+        if (outputIdx !== -1) outputMappings.splice(outputIdx, 1);
+      }
+
+      node.inputMappings = inputMappings;
+      node.outputMappings = outputMappings;
+
+      // Update the JSON fields
+      if (muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(inputMappings, null, 2);
+      if (muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(outputMappings, null, 2);
+
+      currentChannelRouterState.selectedInput = null;
+      currentChannelRouterState.selectedChannel = null;
+      currentChannelRouterState.selectedOutput = null;
+
+      pushHistory();
+      scheduleRender();
+      renderChannelRouter(nodeId);
+    }
+  }
+
+  if (openChannelRouterBtn) {
+    openChannelRouterBtn.addEventListener('click', () => {
+      if (!selected || selected.type !== 'node') return;
+      const n = nodesById.get(selected.id);
+      if (!n || (n.type !== 'multiplexer' && n.type !== 'demultiplexer')) return;
+      
+      currentChannelRouterState.nodeId = selected.id;
+      currentChannelRouterState.selectedInput = null;
+      currentChannelRouterState.selectedChannel = null;
+      currentChannelRouterState.selectedOutput = null;
+      
+      renderChannelRouter(selected.id);
+      channelRouterModal.style.display = 'flex';
+      channelRouterModal.setAttribute('aria-hidden', 'false');
+    });
+  }
+
+  if (channelRouterClose) {
+    channelRouterClose.addEventListener('click', () => {
+      channelRouterModal.style.display = 'none';
+      channelRouterModal.setAttribute('aria-hidden', 'true');
+      currentChannelRouterState = { nodeId: null, selectedInput: null, selectedChannel: null, selectedOutput: null };
+    });
+  }
 
   // helper: generate a short random label for new nodes
 function randomNodeLabel(){
