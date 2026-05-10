@@ -1355,6 +1355,24 @@ body.menu-ui #inspectorPopupBtn.active{
         <div class="hint" style="margin-top:8px">This node acts as both a product source and a multi-output splitter. Enter one derived product label per line. All configured outputs are carried on every outgoing link.</div>
       </div>
 
+      <!-- Multiplexer / Demultiplexer configuration area -->
+      <div id="muxDemuxConfig" style="margin-top:12px; display:none">
+        <strong>Channel routing configuration</strong>
+        <div id="muxChannelsRow" style="margin-top:8px" class="inspector-row">
+          <label for="muxChannelsInput">Channels (JSON)</label>
+          <textarea id="muxChannelsInput" placeholder='[{"id":"ch1","label":"Video"},{"id":"ch2","label":"Audio"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
+        </div>
+        <div id="muxInputMappingsRow" style="margin-top:8px" class="inspector-row">
+          <label for="muxInputMappingsInput">Input mappings (JSON)</label>
+          <textarea id="muxInputMappingsInput" placeholder='[{"linkId":"link-1","channel":"ch1"},{"linkId":"link-2","channel":"ch2"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
+        </div>
+        <div id="muxOutputMappingsRow" style="margin-top:8px" class="inspector-row">
+          <label for="muxOutputMappingsInput">Output mappings (JSON)</label>
+          <textarea id="muxOutputMappingsInput" placeholder='[{"linkId":"link-3","channel":"ch1"},{"linkId":"link-4","channel":"ch2"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
+        </div>
+        <div class="hint" style="margin-top:8px">Define channels as JSON array with <code>id</code> and <code>label</code>. Input mappings route incoming links to channels. Output mappings determine which links can carry traffic from each channel. Traffic on an input link only exits through output links mapped to the same channel.</div>
+      </div>
+
       <!-- Link inspector -->
       <!-- Shortcuts section inside inspector -->
       <div style="margin-top:12px">
@@ -1924,6 +1942,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const splitterOutputsInput = document.getElementById('splitterOutputsInput');
   const splitterPrefixInputCheckbox = document.getElementById('splitterPrefixInputCheckbox');
   const splitterForwardNodeNameCheckbox = document.getElementById('splitterForwardNodeNameCheckbox');
+
+  // Multiplexer / Demultiplexer UI refs
+  const muxDemuxConfig = document.getElementById('muxDemuxConfig');
+  const muxChannelsInput = document.getElementById('muxChannelsInput');
+  const muxInputMappingsInput = document.getElementById('muxInputMappingsInput');
+  const muxOutputMappingsInput = document.getElementById('muxOutputMappingsInput');
 
   // Font UI refs (patched)
   const fontColorInput = document.getElementById('fontColorInput');
@@ -4414,11 +4438,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const seedProducts = (prod.type === 'productSplitter')
         ? getSplitterSeedProducts(prod)
         : [prod.id];
-      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp, originId: prod.id }));
+      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp, originId: prod.id, channel: null, incomingLinkId: null }));
 
       while(q.length){
         const cur = q.shift();
-        const key = cur.nodeId + '|' + cur.productId + '|' + cur.originId;
+        const key = cur.nodeId + '|' + cur.productId + '|' + cur.originId + '|' + (cur.channel || '');
         if(visited.has(key)) continue;
         visited.add(key);
 
@@ -4426,8 +4450,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
         for(const entry of neighbors){
           const nb = entry.target;
           const l = entry.link;
+          const fromNode = nodesById.get(cur.nodeId);
 
           if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
+
+          // Check mux/demux routing constraints
+          // If exiting a mux/demux, enforce output mapping
+          if((fromNode.type === 'multiplexer' || fromNode.type === 'demultiplexer') && cur.channel){
+            const outputMapping = (fromNode.outputMappings || []).find(m => m.linkId === l.id);
+            if(!outputMapping || outputMapping.channel !== cur.channel){
+              continue; // Link not mapped for this channel
+            }
+          }
 
           if(!trafficByLinkId.has(l.id)) trafficByLinkId.set(l.id, new Set());
           trafficByLinkId.get(l.id).add(cur.productId);
@@ -4439,6 +4473,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
           const nbNode = nodesById.get(nb);
           if(!nbNode) continue;
+
+          // Determine next channel (channel stays same unless entering a mux/demux)
+          let nextChannel = cur.channel;
+          if(nbNode.type === 'multiplexer' || nbNode.type === 'demultiplexer'){
+            // Look up which channel this input link maps to
+            const inputMapping = (nbNode.inputMappings || []).find(m => m.linkId === l.id);
+            nextChannel = inputMapping ? inputMapping.channel : null;
+          }
 
           const converted = applyNodeConversion(nbNode, cur.productId);
           const nextProducts = (converted && Array.isArray(converted.products) && converted.products.length)
@@ -4456,9 +4498,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
               continue;
             }
 
-            const nextKey = nb + '|' + nextProductId + '|' + cur.originId;
+            const nextKey = nb + '|' + nextProductId + '|' + cur.originId + '|' + (nextChannel || '');
             if(!visited.has(nextKey)){
-              q.push({ nodeId: nb, productId: nextProductId, originId: cur.originId });
+              q.push({ nodeId: nb, productId: nextProductId, originId: cur.originId, channel: nextChannel, incomingLinkId: l.id });
             }
           }
         }
@@ -7259,6 +7301,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(splitterConfig) splitterConfig.style.display = 'none';
       }
 
+      if(n.type === 'multiplexer' || n.type === 'demultiplexer'){
+        if(muxDemuxConfig) muxDemuxConfig.style.display = 'block';
+        if(muxChannelsInput) muxChannelsInput.value = JSON.stringify(n.channels || [], null, 2);
+        if(muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(n.inputMappings || [], null, 2);
+        if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(n.outputMappings || [], null, 2);
+      } else {
+        if(muxDemuxConfig) muxDemuxConfig.style.display = 'none';
+      }
+
       linkInspectorEl.style.display = 'none';
       linkInspectorEl.setAttribute('aria-hidden', 'true');
       nodeInspectorEl.style.display = 'block';
@@ -7777,6 +7828,63 @@ document.addEventListener('DOMContentLoaded', ()=> {
         pushHistory();
         n.splitterForwardNodeName = !!e.target.checked;
         scheduleRender();
+      }
+    });
+  }
+
+  if(muxChannelsInput){
+    muxChannelsInput.addEventListener('input', (e) => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || (n.type !== 'multiplexer' && n.type !== 'demultiplexer')) return;
+        pushHistory();
+        try {
+          const parsed = JSON.parse(e.target.value);
+          if(Array.isArray(parsed)){
+            n.channels = parsed;
+            scheduleRender();
+          }
+        } catch(err) {
+          // Invalid JSON, don't update
+        }
+      }
+    });
+  }
+
+  if(muxInputMappingsInput){
+    muxInputMappingsInput.addEventListener('input', (e) => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || (n.type !== 'multiplexer' && n.type !== 'demultiplexer')) return;
+        pushHistory();
+        try {
+          const parsed = JSON.parse(e.target.value);
+          if(Array.isArray(parsed)){
+            n.inputMappings = parsed;
+            scheduleRender();
+          }
+        } catch(err) {
+          // Invalid JSON, don't update
+        }
+      }
+    });
+  }
+
+  if(muxOutputMappingsInput){
+    muxOutputMappingsInput.addEventListener('input', (e) => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || (n.type !== 'multiplexer' && n.type !== 'demultiplexer')) return;
+        pushHistory();
+        try {
+          const parsed = JSON.parse(e.target.value);
+          if(Array.isArray(parsed)){
+            n.outputMappings = parsed;
+            scheduleRender();
+          }
+        } catch(err) {
+          // Invalid JSON, don't update
+        }
       }
     });
   }
@@ -11084,6 +11192,17 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
     // leave fillColor as defaultColor; renderer will suppress the fill
     n.borderColor = defaultColor;
     // labelVPos already defaulted above
+  }
+  // multiplexer / demultiplexer: channel-based routing nodes
+  if(type === 'multiplexer' || type === 'demultiplexer'){
+    n.channels = [
+      { id: 'ch1', label: 'Channel 1' },
+      { id: 'ch2', label: 'Channel 2' },
+      { id: 'ch3', label: 'Channel 3' }
+    ];
+    n.inputMappings = [];  // [{ linkId: 'link-1', channel: 'ch1' }, ...]
+    n.outputMappings = []; // [{ linkId: 'link-3', channel: 'ch1' }, ...]
+    n.fillColor = type === 'multiplexer' ? '#d8f3dc' : '#ffddd2';
   }
   nodes.push(n);
   nodesById.set(id, n);
