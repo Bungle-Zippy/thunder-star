@@ -502,6 +502,78 @@ path.link { pointer-events: visibleStroke; }
   margin-left: 8px;
 }
 
+/* Floating panel behavior for channel UIs */
+.floating-ui-panel {
+  position: fixed;
+  transform: none !important;
+}
+.floating-ui-panel h4 {
+  cursor: move;
+  user-select: none;
+}
+
+/* Channel Manager / JSON modal readability */
+#channelManagerModal,
+#channelJsonModal {
+  color: #e2e8f0;
+}
+#channelManagerModal h4,
+#channelJsonModal h4 {
+  color: #93c5fd !important;
+}
+#channelManagerModal .hint,
+#channelJsonModal .hint,
+#channelManagerModal strong,
+#channelJsonModal strong,
+#channelManagerModal label,
+#channelJsonModal label {
+  color: #cbd5e1 !important;
+}
+#channelManagerModal input,
+#channelJsonModal textarea {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.55) !important;
+  color: #e2e8f0 !important;
+}
+#channelManagerModal input::placeholder,
+#channelJsonModal textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+#channelManagerModal .btn,
+#channelJsonModal .btn {
+  color: #1f2937;
+}
+#channelsList strong {
+  color: #f8fafc;
+}
+
+/* Router Config modal readability */
+#routerConfigModal {
+  color: #e2e8f0;
+}
+#routerConfigModal h4 {
+  color: #93c5fd !important;
+}
+#routerConfigModal .hint,
+#routerConfigModal strong,
+#routerConfigModal label {
+  color: #cbd5e1 !important;
+}
+#routerConfigModal input,
+#routerConfigModal select {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.55) !important;
+  color: #e2e8f0 !important;
+}
+#routerConfigModal input::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+#routerConfigModal .btn {
+  color: #1f2937;
+}
+
 /* Excalidraw-inspired UI theme overrides (functionality unchanged) */
 :root{
   --left-width:280px;
@@ -1204,6 +1276,7 @@ body.menu-ui #inspectorPopupBtn.active{
           <option value="processSite">Process Site</option>
           <option value="product">Product</option>
           <option value="productSplitter">Product Splitter</option>
+          <option value="router">Router</option>
           <option value="provider">Provider</option>
           <option value="providerSite">Provider Site</option>
         </select>
@@ -1421,49 +1494,22 @@ body.menu-ui #inspectorPopupBtn.active{
       <!-- Multiplexer / Demultiplexer configuration area -->
       <div id="muxDemuxConfig" style="margin-top:12px; display:none">
         <strong>Channel routing configuration</strong>
-        
-        <!-- Channel Manager -->
-        <div id="channelManagerSection" style="margin-top:12px; padding:12px; background:rgba(255,255,255,0.03); border-radius:6px; border:1px solid rgba(255,255,255,0.06)">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
-            <strong style="font-size:13px">Channels</strong>
-            <button id="addChannelBtn" class="btn" type="button" style="padding:4px 8px; font-size:11px">+ Add</button>
-          </div>
-          
-          <div id="channelsList" style="max-height:150px; overflow:auto; margin-bottom:8px">
-            <!-- Channels will be rendered here -->
-          </div>
-          
-          <div id="newChannelForm" style="display:none; padding:8px; background:rgba(255,255,255,0.05); border-radius:4px; border:1px solid rgba(255,255,255,0.08)">
-            <div style="display:flex; gap:8px; margin-bottom:8px">
-              <input id="newChannelId" type="text" placeholder="Channel ID (e.g. ch1)" style="flex:1; padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#dbeafe; font-size:12px" />
-              <input id="newChannelLabel" type="text" placeholder="Label (e.g. Video)" style="flex:1; padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#dbeafe; font-size:12px" />
-            </div>
-            <div style="display:flex; gap:8px; justify-content:flex-end">
-              <button id="cancelChannelBtn" class="btn" type="button" style="padding:4px 12px; font-size:11px">Cancel</button>
-              <button id="saveChannelBtn" class="btn primary" type="button" style="padding:4px 12px; font-size:11px">Save</button>
-            </div>
-          </div>
-        </div>
-        
-        <div id="muxChannelsRow" style="margin-top:12px; display:none" class="inspector-row">
-          <label for="muxChannelsInput">Channels (JSON)</label>
-          <textarea id="muxChannelsInput" placeholder='[{"id":"ch1","label":"Video"},{"id":"ch2","label":"Audio"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
-        </div>
-        <div style="margin-top:8px; display:flex; justify-content:center">
-          <button id="toggleChannelsJsonBtn" class="btn" type="button" style="padding:4px 12px; font-size:11px">Edit JSON</button>
-        </div>
-        <div id="muxInputMappingsRow" style="margin-top:8px" class="inspector-row">
-          <label for="muxInputMappingsInput">Input mappings (JSON)</label>
-          <textarea id="muxInputMappingsInput" placeholder='[{"linkId":"link-1","channel":"ch1"},{"linkId":"link-2","channel":"ch2"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
-        </div>
-        <div id="muxOutputMappingsRow" style="margin-top:8px" class="inspector-row">
-          <label for="muxOutputMappingsInput">Output mappings (JSON)</label>
-          <textarea id="muxOutputMappingsInput" placeholder='[{"linkId":"link-3","channel":"ch1"},{"linkId":"link-4","channel":"ch2"}]' style="flex:1;height:100px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
-        </div>
-        <div style="margin-top:8px">
+
+        <div style="margin-top:10px; display:grid; gap:8px">
           <button id="openChannelRouterBtn" class="btn" type="button" style="width:100%">Open Channel Router...</button>
+          <button id="openChannelManagerBtn" class="btn" type="button" style="width:100%">Open Channel Manager...</button>
+          <button id="openChannelJsonBtn" class="btn" type="button" style="width:100%">Open Channel JSON...</button>
         </div>
-        <div class="hint" style="margin-top:8px">Define channels as JSON array with <code>id</code> and <code>label</code>. Input mappings route incoming links to channels. Output mappings determine which links can carry traffic from each channel. Traffic on an input link only exits through output links mapped to the same channel.</div>
+        <div class="hint" style="margin-top:8px">Use separate popups for channel add/delete, raw JSON edits, and route mapping. Traffic cannot flow through mux/demux links unless both the incoming and outgoing links are connected via a mapped channel.</div>
+      </div>
+
+      <!-- Router configuration area -->
+      <div id="routerConfig" style="margin-top:12px; display:none">
+        <strong>Router configuration</strong>
+        <div style="margin-top:10px; display:grid; gap:8px">
+          <button id="openRouterConfigBtn" class="btn" type="button" style="width:100%">Open Router Config...</button>
+        </div>
+        <div class="hint" style="margin-top:8px">Forward traffic to specific output links based on product name matching. Rules are evaluated top-to-bottom; first match wins. The default route is used when no rule matches.</div>
       </div>
 
       <!-- Link inspector -->
@@ -1748,11 +1794,89 @@ body.menu-ui #inspectorPopupBtn.active{
   </div>
   
   <div class="hint" style="margin-top:8px; font-size:11px">
-    <strong>Usage:</strong> Click on an input link, then click on a channel, then click on an output link to create a mapping. Click again to remove.
+    <strong>Usage:</strong> Click an input link, then a channel, then an output link to create a mapping.
   </div>
-  
+
+  <div style="margin-top:10px">
+    <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:6px">Current Mappings</div>
+    <div id="channelRouterMappings" style="max-height:130px; overflow:auto; border:1px solid rgba(255,255,255,0.12); border-radius:6px; background:rgba(255,255,255,0.03); padding:4px 6px; font-size:12px; color:#cbd5e1"></div>
+  </div>
+
   <div class="report-actions" style="margin-top:12px">
+    <button id="channelRouterCopy" class="btn" type="button">Copy Routes</button>
     <button id="channelRouterClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Channel Manager modal for mux/demux nodes -->
+<div id="channelManagerModal" role="dialog" aria-hidden="true" aria-label="Channel manager" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 620px; max-width: calc(100% - 32px); max-height: 76vh; overflow: auto; background: #1e2d42; border: 1px solid rgba(255,255,255,0.2); padding: 14px; border-radius: 8px; z-index: 300005; display: none; box-shadow: 0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="channelManagerTitle" style="margin: 0 0 10px 0; color: var(--accent)">Channel Manager</h4>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+    <strong style="font-size:13px">Channels</strong>
+    <button id="addChannelBtn" class="btn" type="button" style="padding:4px 8px; font-size:11px">+ Add</button>
+  </div>
+
+  <div id="channelsList" style="max-height:38vh; overflow:auto; margin-bottom:8px"></div>
+
+  <div id="newChannelForm" style="display:none; padding:8px; background:rgba(255,255,255,0.05); border-radius:4px; border:1px solid rgba(255,255,255,0.08)">
+    <div style="display:flex; gap:8px; margin-bottom:8px">
+      <input id="newChannelId" type="text" placeholder="Channel ID (e.g. ch1)" style="flex:1; padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#dbeafe; font-size:12px" />
+      <input id="newChannelLabel" type="text" placeholder="Label (e.g. Video)" style="flex:1; padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#dbeafe; font-size:12px" />
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end">
+      <button id="cancelChannelBtn" class="btn" type="button" style="padding:4px 12px; font-size:11px">Cancel</button>
+      <button id="saveChannelBtn" class="btn primary" type="button" style="padding:4px 12px; font-size:11px">Save</button>
+    </div>
+  </div>
+
+  <div class="report-actions" style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end">
+    <button id="channelManagerClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Channel JSON modal for mux/demux nodes -->
+<div id="channelJsonModal" role="dialog" aria-hidden="true" aria-label="Channel JSON editor" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 860px; max-width: calc(100% - 32px); max-height: 80vh; overflow: auto; background: #1e2d42; border: 1px solid rgba(255,255,255,0.2); padding: 14px; border-radius: 8px; z-index: 300006; display: none; box-shadow: 0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="channelJsonTitle" style="margin: 0 0 10px 0; color: var(--accent)">Channel JSON Editor</h4>
+  <div id="muxChannelsRow" style="margin-top:8px" class="inspector-row">
+    <label for="muxChannelsInput">Channels (JSON)</label>
+    <textarea id="muxChannelsInput" placeholder='[{"id":"ch1","label":"Video"},{"id":"ch2","label":"Audio"}]' style="flex:1;height:120px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
+  </div>
+  <div id="muxInputMappingsRow" style="margin-top:8px" class="inspector-row">
+    <label for="muxInputMappingsInput">Input mappings (JSON)</label>
+    <textarea id="muxInputMappingsInput" placeholder='[{"linkId":"link-1","channel":"ch1"},{"linkId":"link-2","channel":"ch2"}]' style="flex:1;height:120px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
+  </div>
+  <div id="muxOutputMappingsRow" style="margin-top:8px" class="inspector-row">
+    <label for="muxOutputMappingsInput">Output mappings (JSON)</label>
+    <textarea id="muxOutputMappingsInput" placeholder='[{"linkId":"link-3","channel":"ch1"},{"linkId":"link-4","channel":"ch2"}]' style="flex:1;height:120px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;font-family:monospace;font-size:11px"></textarea>
+  </div>
+  <div class="hint" style="margin-top:8px">Editing JSON updates channel and mapping state live for the selected mux/demux node.</div>
+  <div class="report-actions" style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end">
+    <button id="channelJsonClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Router Config modal for router nodes -->
+<div id="routerConfigModal" role="dialog" aria-hidden="true" aria-label="Router configuration" class="floating-ui-panel" style="display:none; width:640px; max-width:calc(100% - 32px); max-height:80vh; overflow:auto; background:#1e2d42; border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:8px; z-index:300007; box-shadow:0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="routerConfigTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Router Config — <span id="routerConfigNodeLabel"></span></h4>
+
+  <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:6px">Routing Rules</div>
+  <div class="hint" style="margin-bottom:8px; font-size:11px">Rules are matched top-to-bottom. Each row accepts a comma-separated mini-rule list using allowed-input logic, e.g. <code>Data A,*Video,!Test</code>.</div>
+
+  <div id="routerRulesList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px; max-height:36vh; overflow-y:auto"></div>
+
+  <div style="display:flex; gap:8px; margin-bottom:14px">
+    <button id="routerAddRuleBtn" class="btn" type="button" style="font-size:11px; padding:4px 12px">+ Add Rule</button>
+  </div>
+
+  <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:6px">Default Output (catch-all)</div>
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px">
+    <select id="routerDefaultOutputSelect" style="flex:1; padding:6px; border-radius:4px; border:1px solid rgba(255,255,255,0.1); background:#0f172a; color:#dbeafe; font-size:12px">
+      <option value="">— Drop unmatched traffic —</option>
+    </select>
+  </div>
+
+  <div class="report-actions" style="margin-top:4px">
+    <button id="routerConfigClose" class="btn primary" type="button">Close</button>
   </div>
 </div>
 
@@ -2070,9 +2194,22 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // Multiplexer / Demultiplexer UI refs
   const muxDemuxConfig = document.getElementById('muxDemuxConfig');
+  const openChannelManagerBtn = document.getElementById('openChannelManagerBtn');
+  const openChannelJsonBtn = document.getElementById('openChannelJsonBtn');
   const muxChannelsInput = document.getElementById('muxChannelsInput');
   const muxInputMappingsInput = document.getElementById('muxInputMappingsInput');
   const muxOutputMappingsInput = document.getElementById('muxOutputMappingsInput');
+
+  // Router UI refs
+  const routerConfig = document.getElementById('routerConfig');
+  const openRouterConfigBtn = document.getElementById('openRouterConfigBtn');
+  const routerConfigModal = document.getElementById('routerConfigModal');
+  const routerConfigTitle = document.getElementById('routerConfigTitle');
+  const routerConfigNodeLabel = document.getElementById('routerConfigNodeLabel');
+  const routerRulesList = document.getElementById('routerRulesList');
+  const routerAddRuleBtn = document.getElementById('routerAddRuleBtn');
+  const routerDefaultOutputSelect = document.getElementById('routerDefaultOutputSelect');
+  const routerConfigClose = document.getElementById('routerConfigClose');
 
   // Channel Router modal refs
   const openChannelRouterBtn = document.getElementById('openChannelRouterBtn');
@@ -2081,7 +2218,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const channelRouterInputs = document.getElementById('channelRouterInputs');
   const channelRouterChannels = document.getElementById('channelRouterChannels');
   const channelRouterOutputs = document.getElementById('channelRouterOutputs');
+  const channelRouterCopy = document.getElementById('channelRouterCopy');
   const channelRouterClose = document.getElementById('channelRouterClose');
+  const channelRouterMappings = document.getElementById('channelRouterMappings');
+  const channelManagerModal = document.getElementById('channelManagerModal');
+  const channelManagerTitle = document.getElementById('channelManagerTitle');
+  const channelManagerClose = document.getElementById('channelManagerClose');
+  const channelJsonModal = document.getElementById('channelJsonModal');
+  const channelJsonTitle = document.getElementById('channelJsonTitle');
+  const channelJsonClose = document.getElementById('channelJsonClose');
 
   // Channel Manager refs
   const addChannelBtn = document.getElementById('addChannelBtn');
@@ -2091,7 +2236,6 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const newChannelLabel = document.getElementById('newChannelLabel');
   const newChannelForm = document.getElementById('newChannelForm');
   const channelsList = document.getElementById('channelsList');
-  const toggleChannelsJsonBtn = document.getElementById('toggleChannelsJsonBtn');
 
   // Font UI refs (patched)
   const fontColorInput = document.getElementById('fontColorInput');
@@ -2201,6 +2345,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // copy buffer
   let copyBuffer = null;
   let currentMuxConfigNodeId = null;
+  let currentRouterConfigNodeId = null;
   let lastTabForBoundaryAt = 0;
   let lastTabBoundaryId = null;
   try { copyBuffer = JSON.parse(sessionStorage.getItem('topo_copy')||'null'); } catch(e){ copyBuffer=null; }
@@ -2451,14 +2596,41 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return l;
   }
 
+  function removeChannelMappingsForDeletedLinks(removedLinkIds){
+    if(!removedLinkIds || removedLinkIds.size === 0) return;
+    nodes.forEach(node => {
+      if(!isMuxDemuxNode(node)) return;
+      const inputMappings = Array.isArray(node.inputMappings) ? node.inputMappings : [];
+      const outputMappings = Array.isArray(node.outputMappings) ? node.outputMappings : [];
+      const nextInputMappings = inputMappings.filter(m => !(m && removedLinkIds.has(m.linkId)));
+      const nextOutputMappings = outputMappings.filter(m => !(m && removedLinkIds.has(m.linkId)));
+      if(nextInputMappings.length !== inputMappings.length) node.inputMappings = nextInputMappings;
+      if(nextOutputMappings.length !== outputMappings.length) node.outputMappings = nextOutputMappings;
+    });
+  }
+
+  function removeRouterMappingsForDeletedLinks(removedLinkIds){
+    if(!removedLinkIds || removedLinkIds.size === 0) return;
+    nodes.forEach(node => {
+      if(!isRouterNode(node)) return;
+      const routingRules = Array.isArray(node.routingRules) ? node.routingRules : [];
+      const nextRoutingRules = routingRules.filter(rule => !(rule && removedLinkIds.has(rule.outputLinkId)));
+      if(nextRoutingRules.length !== routingRules.length) node.routingRules = nextRoutingRules;
+      if(node.defaultOutputLinkId && removedLinkIds.has(node.defaultOutputLinkId)) node.defaultOutputLinkId = null;
+    });
+  }
+
   function deleteSelected(){
     pushHistory();
     if(selectedNodes.size > 0){
       const toRemove = new Set(Array.from(selectedNodes));
+      const removedLinkIds = new Set(links.filter(l => toRemove.has(l.source) || toRemove.has(l.target)).map(l => l.id));
       nodes = nodes.filter(n => !toRemove.has(n.id));
       links = links.filter(l => !toRemove.has(l.source) && !toRemove.has(l.target));
       nodesById = new Map(nodes.map(n=>[n.id,n]));
       linksById = new Map(links.map(l=>[l.id,l]));
+      removeChannelMappingsForDeletedLinks(removedLinkIds);
+      removeRouterMappingsForDeletedLinks(removedLinkIds);
       selectedNodes.clear();
       selectedLinks.clear();
       selected = null;
@@ -2471,6 +2643,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const toRemove = new Set(Array.from(selectedLinks));
       links = links.filter(l => !toRemove.has(l.id));
       linksById = new Map(links.map(l=>[l.id,l]));
+      removeChannelMappingsForDeletedLinks(toRemove);
+      removeRouterMappingsForDeletedLinks(toRemove);
       selectedLinks.clear();
       selected = null;
       scheduleRender();
@@ -2481,10 +2655,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(!selected) return;
     if(selected.type === 'node'){
       const id = selected.id;
+      const removedLinkIds = new Set(links.filter(l => l.source === id || l.target === id).map(l => l.id));
       nodes = nodes.filter(n=> n.id !== id);
       links = links.filter(l=> l.source !== id && l.target !== id);
       nodesById = new Map(nodes.map(n=>[n.id,n]));
       linksById = new Map(links.map(l=>[l.id,l]));
+      removeChannelMappingsForDeletedLinks(removedLinkIds);
+      removeRouterMappingsForDeletedLinks(removedLinkIds);
       selected = null;
       scheduleRender();
       updateInspector();
@@ -2494,6 +2671,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const id = selected.id;
       links = links.filter(l => l.id !== id);
       linksById = new Map(links.map(l=>[l.id,l]));
+      removeChannelMappingsForDeletedLinks(new Set([id]));
+      removeRouterMappingsForDeletedLinks(new Set([id]));
       selectedLinks.clear();
       selected = null;
       scheduleRender();
@@ -3286,7 +3465,129 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function getTraversableOutgoingEntries(nodeId, productId){
     const outMap = buildTraversalMap();
     const neighbors = outMap.get(nodeId) || [];
-    return neighbors.filter(entry => isLinkActive(entry.link, productId, entry.from, entry.target));
+    return neighbors.filter(entry => {
+      if(!isLinkActive(entry.link, productId, entry.from, entry.target)) return false;
+      const fromNode = nodesById.get(entry.from);
+      if(!isRouterTraversalAllowed(fromNode, entry.link, productId)) return false;
+      return true;
+    });
+  }
+
+  function isMuxDemuxNode(nodeObj){
+    return !!(nodeObj && (nodeObj.type === 'multiplexer' || nodeObj.type === 'demultiplexer'));
+  }
+
+  function getChannelIdSetForNode(nodeObj){
+    if(!isMuxDemuxNode(nodeObj)) return new Set();
+    const channels = Array.isArray(nodeObj.channels) ? nodeObj.channels : [];
+    return new Set(channels.map(ch => (ch && typeof ch.id === 'string') ? ch.id.trim() : '').filter(Boolean));
+  }
+
+  function normalizeNodeChannelMappings(nodeObj){
+    if(!isMuxDemuxNode(nodeObj)) return false;
+    const validChannels = getChannelIdSetForNode(nodeObj);
+    let changed = false;
+
+    const inputMappings = Array.isArray(nodeObj.inputMappings) ? nodeObj.inputMappings : [];
+    const outputMappings = Array.isArray(nodeObj.outputMappings) ? nodeObj.outputMappings : [];
+
+    const filteredInputs = inputMappings.filter(m => {
+      if(!m || typeof m.linkId !== 'string' || typeof m.channel !== 'string') return false;
+      const channel = m.channel.trim();
+      return !!channel && validChannels.has(channel);
+    }).map(m => ({ linkId: m.linkId, channel: m.channel.trim() }));
+
+    const filteredOutputs = outputMappings.filter(m => {
+      if(!m || typeof m.linkId !== 'string' || typeof m.channel !== 'string') return false;
+      const channel = m.channel.trim();
+      return !!channel && validChannels.has(channel);
+    }).map(m => ({ linkId: m.linkId, channel: m.channel.trim() }));
+
+    if(filteredInputs.length !== inputMappings.length) changed = true;
+    if(filteredOutputs.length !== outputMappings.length) changed = true;
+
+    if(changed){
+      nodeObj.inputMappings = filteredInputs;
+      nodeObj.outputMappings = filteredOutputs;
+    }
+
+    return changed;
+  }
+
+  function hasChannelMappings(nodeObj){
+    if(!isMuxDemuxNode(nodeObj)) return false;
+    const hasInputMappings = Array.isArray(nodeObj.inputMappings) && nodeObj.inputMappings.length > 0;
+    const hasOutputMappings = Array.isArray(nodeObj.outputMappings) && nodeObj.outputMappings.length > 0;
+    return hasInputMappings || hasOutputMappings;
+  }
+
+  function getNodeInputChannelForLink(nodeObj, linkId){
+    if(!isMuxDemuxNode(nodeObj)) return null;
+    const validChannels = getChannelIdSetForNode(nodeObj);
+    const mapping = (nodeObj.inputMappings || []).find(m => m && m.linkId === linkId);
+    if(!mapping || typeof mapping.channel !== 'string') return null;
+    const channel = mapping.channel.trim();
+    if(!channel || !validChannels.has(channel)) return null;
+    return channel;
+  }
+
+  function getNodeOutputChannelForLink(nodeObj, linkId){
+    if(!isMuxDemuxNode(nodeObj)) return null;
+    const validChannels = getChannelIdSetForNode(nodeObj);
+    const mapping = (nodeObj.outputMappings || []).find(m => m && m.linkId === linkId);
+    if(!mapping || typeof mapping.channel !== 'string') return null;
+    const channel = mapping.channel.trim();
+    if(!channel || !validChannels.has(channel)) return null;
+    return channel;
+  }
+
+  function evaluateMuxDemuxTraversal(fromNode, toNode, linkObj, currentChannel){
+    let nextChannel = currentChannel || null;
+
+    if(isMuxDemuxNode(fromNode)){
+      if(!currentChannel) return { allowed: false, nextChannel: null };
+      const outputChannel = getNodeOutputChannelForLink(fromNode, linkObj.id);
+      if(!outputChannel || outputChannel !== currentChannel) return { allowed: false, nextChannel: null };
+    }
+
+    if(isMuxDemuxNode(toNode)){
+      const inputChannel = getNodeInputChannelForLink(toNode, linkObj.id);
+      if(!inputChannel) return { allowed: false, nextChannel: null };
+      nextChannel = inputChannel;
+    }
+
+    return { allowed: true, nextChannel };
+  }
+
+  function isRouterNode(nodeObj){
+    return !!(nodeObj && nodeObj.type === 'router');
+  }
+
+  // Returns the output link ID for an incoming product, or null if no rule/default matches.
+  function getRouterOutputLinkForProduct(routerNode, productId){
+    const rules = Array.isArray(routerNode.routingRules) ? routerNode.routingRules : [];
+    for(const rule of rules){
+      if(!rule || typeof rule.productPattern !== 'string' || !rule.outputLinkId) continue;
+      if(rule.suspended) continue;
+      const refs = String(rule.productPattern || '')
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean);
+      if(refs.length === 0) continue;
+      // Router rule matching intentionally reuses the exact same matcher used by
+      // link "allowed inputs" rules (wildcards, exclusions, alias resolution).
+      if(listContainsProductRef(refs, productId)){
+        return rule.outputLinkId;
+      }
+    }
+    return routerNode.defaultOutputLinkId || null;
+  }
+
+  function isRouterTraversalAllowed(fromNode, linkObj, productId){
+    if(!isRouterNode(fromNode)) return true;
+    if(!productId) return false;
+    const selectedLinkId = getRouterOutputLinkForProduct(fromNode, productId);
+    return !!selectedLinkId && selectedLinkId === linkObj.id;
   }
 
   function outgoingLiveLinks(nodeId){
@@ -3309,6 +3610,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const opt = document.createElement('option');
       opt.value = 'productSplitter';
       opt.textContent = 'Product Splitter';
+      typeSelect.appendChild(opt);
+    }
+    const existsRouter = Array.from(typeSelect.options || []).some(opt => opt.value === 'router');
+    if(!existsRouter){
+      const opt = document.createElement('option');
+      opt.value = 'router';
+      opt.textContent = 'Router';
       typeSelect.appendChild(opt);
     }
   })();
@@ -3547,7 +3855,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // visitedNodes tracks which nodes this particle has already passed through so
     // continueParticleAtLinkEnd can avoid sending it back into cycles.
     const visitedNodes = opts.visitedNodes ? new Set(opts.visitedNodes) : new Set([linkObj.source]);
-    const particle = { id: pId, linkId, el: circle, len, pos: 0, speed, radius: r, color, productId: sourceProductId, hops: opts.hops || 0, visitedNodes };
+    const particle = { id: pId, linkId, el: circle, len, pos: 0, speed, radius: r, color, productId: sourceProductId, hops: opts.hops || 0, visitedNodes, channel: opts.channel || null };
     particles.set(pId, particle);
     return particle;
   }
@@ -3580,13 +3888,28 @@ document.addEventListener('DOMContentLoaded', ()=> {
     productOptions.forEach(productId => {
       outs.forEach(linkObj => {
         if(!linkObj) return;
+        const nextNode = nodesById.get(linkObj.target);
+        if(!nextNode) return;
+        const routeCheck = evaluateMuxDemuxTraversal(tgt, nextNode, linkObj, p.channel || null);
+        if(!routeCheck.allowed) return;
         if(isLinkActive(linkObj, productId)){
-          candidates.push({ linkObj, productId, converted: isConvertedProduct(incomingProduct, productId) });
+          candidates.push({ linkObj, productId, converted: isConvertedProduct(incomingProduct, productId), channel: routeCheck.nextChannel });
         }
       });
     });
 
     if(candidates.length === 0) return null;
+
+    // Router node: select output link deterministically by product-name matching.
+    if(tgt.type === 'router'){
+      const targetLinkId = getRouterOutputLinkForProduct(tgt, incomingProduct);
+      if(!targetLinkId) return null;  // no matching rule → drop
+      const matched = candidates.filter(c => c.linkObj.id === targetLinkId);
+      if(matched.length === 0) return null;  // rule exists but link inactive
+      const chosen = matched[0];
+      const newP = spawnParticleOnLink(chosen.linkObj.id, { color: p.color, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null });
+      return newP;
+    }
 
     // Prefer candidates whose destination node hasn't been visited yet so that
     // particles naturally explore new paths instead of looping through the same
@@ -3608,7 +3931,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(prodNode && prodNode.fillColor) newColor = prodNode.fillColor;
     }
 
-    const newP = spawnParticleOnLink(chosenId, { color: newColor, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited });
+    const newP = spawnParticleOnLink(chosenId, { color: newColor, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null });
     return newP;
   }
 
@@ -3782,6 +4105,25 @@ document.addEventListener('DOMContentLoaded', ()=> {
         p.el.style.display = hideParticle ? 'none' : '';
       }
 
+      const srcNode = nodesById.get(l.source);
+      const tgtNode = nodesById.get(l.target);
+      if(!srcNode || !tgtNode){
+        removeParticle(p);
+        continue;
+      }
+      const routeCheck = evaluateMuxDemuxTraversal(srcNode, tgtNode, l, p.channel || null);
+      if(!routeCheck.allowed){
+        removeParticle(p);
+        continue;
+      }
+      if(!isRouterTraversalAllowed(srcNode, l, p.productId)){
+        removeParticle(p);
+        continue;
+      }
+      // Carry forward channel context discovered on this traversed link
+      // (for example, when entering a mux/demux via an input mapping).
+      p.channel = routeCheck.nextChannel || null;
+
       if(!isLinkActive(l, p.productId)){
         removeParticle(p);
         continue;
@@ -3890,6 +4232,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
     for(const p of Array.from(particles.values())){
       const l = linksById.get(p.linkId);
       if(!l){ removeParticle(p); continue; }
+      const srcNode = nodesById.get(l.source);
+      const tgtNode = nodesById.get(l.target);
+      if(!srcNode || !tgtNode){ removeParticle(p); continue; }
+      const routeCheck = evaluateMuxDemuxTraversal(srcNode, tgtNode, l, p.channel || null);
+      if(!routeCheck.allowed){ removeParticle(p); continue; }
       if(!isLinkActive(l, p.productId)){ removeParticle(p); continue; }
     }
     enforceParticleLimit();
@@ -4529,8 +4876,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
         for(const entry of neighbors){
           const nb = entry.target;
           const l = entry.link;
+          const fromNode = nodesById.get(cur.nodeId);
 
           if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
+          if(!isRouterTraversalAllowed(fromNode, l, cur.productId)) continue;
 
           const nbNode = nodesById.get(nb);
           if(!nbNode) continue;
@@ -4597,15 +4946,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const fromNode = nodesById.get(cur.nodeId);
 
           if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
+          if(!isRouterTraversalAllowed(fromNode, l, cur.productId)) continue;
 
-          // Check mux/demux routing constraints
-          // If exiting a mux/demux, enforce output mapping
-          if((fromNode.type === 'multiplexer' || fromNode.type === 'demultiplexer') && cur.channel){
-            const outputMapping = (fromNode.outputMappings || []).find(m => m.linkId === l.id);
-            if(!outputMapping || outputMapping.channel !== cur.channel){
-              continue; // Link not mapped for this channel
-            }
-          }
+          const nbNode = nodesById.get(nb);
+          if(!nbNode) continue;
+
+          const routeCheck = evaluateMuxDemuxTraversal(fromNode, nbNode, l, cur.channel);
+          if(!routeCheck.allowed) continue;
 
           if(!trafficByLinkId.has(l.id)) trafficByLinkId.set(l.id, new Set());
           trafficByLinkId.get(l.id).add(cur.productId);
@@ -4615,16 +4962,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           if(!byProduct.has(cur.productId)) byProduct.set(cur.productId, new Set());
           byProduct.get(cur.productId).add(cur.originId);
 
-          const nbNode = nodesById.get(nb);
-          if(!nbNode) continue;
-
-          // Determine next channel (channel stays same unless entering a mux/demux)
-          let nextChannel = cur.channel;
-          if(nbNode.type === 'multiplexer' || nbNode.type === 'demultiplexer'){
-            // Look up which channel this input link maps to
-            const inputMapping = (nbNode.inputMappings || []).find(m => m.linkId === l.id);
-            nextChannel = inputMapping ? inputMapping.channel : null;
-          }
+          const nextChannel = routeCheck.nextChannel;
 
           const converted = applyNodeConversion(nbNode, cur.productId);
           const nextProducts = (converted && Array.isArray(converted.products) && converted.products.length)
@@ -4681,6 +5019,73 @@ document.addEventListener('DOMContentLoaded', ()=> {
         ? 'Watching — TRAFFIC CHANGE DETECTED'
         : 'Watching — no change';
       lines.push(`Watch: ${watchStatus}`);
+    }
+
+    if(node.type === 'multiplexer' || node.type === 'demultiplexer'){
+      const channels = Array.isArray(node.channels) ? node.channels : [];
+      const channelLabelById = new Map(channels.map(ch => [ch.id, ch.label || ch.id]));
+      const inputMappings = Array.isArray(node.inputMappings) ? node.inputMappings : [];
+      const outputMappings = Array.isArray(node.outputMappings) ? node.outputMappings : [];
+
+      function formatInputLink(linkId){
+        const l = linksById.get(linkId);
+        if(!l) return linkId;
+        const srcNode = nodesById.get(l.source);
+        const endpoint = srcNode ? (srcNode.label || srcNode.id) : (l.source || linkId);
+        const linkLabel = (typeof l.label === 'string' && l.label.trim()) ? l.label.trim() : '';
+        return linkLabel ? `${endpoint} (${linkLabel})` : endpoint;
+      }
+
+      function formatOutputLink(linkId){
+        const l = linksById.get(linkId);
+        if(!l) return linkId;
+        const tgtNode = nodesById.get(l.target);
+        const endpoint = tgtNode ? (tgtNode.label || tgtNode.id) : (l.target || linkId);
+        const linkLabel = (typeof l.label === 'string' && l.label.trim()) ? l.label.trim() : '';
+        return linkLabel ? `${endpoint} (${linkLabel})` : endpoint;
+      }
+
+      const routeRows = [];
+      inputMappings.forEach(im => {
+        outputMappings.filter(om => om.channel === im.channel).forEach(om => {
+          routeRows.push({ inputLinkId: im.linkId, outputLinkId: om.linkId, channelId: im.channel });
+        });
+      });
+
+      lines.push('');
+      lines.push('Configured channel routes:');
+      if(routeRows.length === 0){
+        lines.push(' • (none)');
+      } else {
+        routeRows.forEach(row => {
+          const channelLabel = channelLabelById.get(row.channelId) || row.channelId;
+          lines.push(` • ${formatInputLink(row.inputLinkId)} -> [${channelLabel}] -> ${formatOutputLink(row.outputLinkId)}`);
+        });
+      }
+    }
+    if(node.type === 'router'){
+      const routingRules = Array.isArray(node.routingRules) ? node.routingRules : [];
+      lines.push('');
+      lines.push('Configured product routes:');
+      if(routingRules.length === 0 && !node.defaultOutputLinkId){
+        lines.push(' • (none)');
+      } else {
+        routingRules.forEach(rule => {
+          if(!rule || !rule.outputLinkId) return;
+          const link = linksById.get(rule.outputLinkId);
+          const targetNode = link ? nodesById.get(link.target) : null;
+          const targetLabel = targetNode ? (targetNode.label || targetNode.id) : rule.outputLinkId;
+          const linkLabel = link && typeof link.label === 'string' && link.label.trim() ? ` (${link.label.trim()})` : '';
+          lines.push(` • ${rule.productPattern || '*'} -> ${targetLabel}${linkLabel}`);
+        });
+        if(node.defaultOutputLinkId){
+          const link = linksById.get(node.defaultOutputLinkId);
+          const targetNode = link ? nodesById.get(link.target) : null;
+          const targetLabel = targetNode ? (targetNode.label || targetNode.id) : node.defaultOutputLinkId;
+          const linkLabel = link && typeof link.label === 'string' && link.label.trim() ? ` (${link.label.trim()})` : '';
+          lines.push(` • default -> ${targetLabel}${linkLabel}`);
+        }
+      }
     }
     lines.push('');
 
@@ -6737,7 +7142,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       const badge = nodeGroup.querySelector('circle.badge');
       if(badge){
-        if(n.type === 'label' || n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary' || n.type === 'image'){
+        const showBadgeByState = (n.status === 'offline') || (n.mode === 'standby') || (n.watchTraffic && n.watchHasTrafficChange);
+        if(!showBadgeByState || n.type === 'label' || n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary' || n.type === 'image'){
           badge.style.display = 'none';
         } else {
           // Hide badge at semantic-zoom level 2 (far zoomed out) when dynamic zoom enabled
@@ -6773,23 +7179,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
       const modeText = nodeGroup.querySelector('text.mode-text');
       if(modeText){
-        if(n.type === 'label' || n.type === 'analyser' || n.type === 'arrow' || n.type === 'boundary' || n.type === 'image'){
-          modeText.style.display = 'none';
-        } else {
-          // Hide mode text at semantic-zoom level 1+ (zoomed out) when dynamic zoom enabled
-          let semLevel = 0;
-          if (dynamicZoomEnabled) {
-            if (zoom < 0.4) semLevel = 2;
-            else if (zoom < 0.8) semLevel = 1;
-          }
-          modeText.style.display = (semLevel >= 1) ? 'none' : '';
-          if (semLevel === 0) {
-            modeText.setAttribute('x', w - 34);
-            modeText.setAttribute('y', h - 8);
-            modeText.setAttribute('fill', '#0f1724');
-            modeText.textContent = (n.mode === 'live' || n.mode === 'both') ? 'L' : (n.mode === 'standby' ? 'S' : 'B');
-          }
-        }
+        modeText.style.display = 'none';
       }
 
       const watchIcon = nodeGroup.querySelector('text.watch-icon');
@@ -6818,7 +7208,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         while(portsGroup.firstChild) portsGroup.removeChild(portsGroup.firstChild);
         
         // Skip rendering ports if at semantic-zoom level 2 (when dynamic zoom enabled)
-        if (semLevel !== 2 && (n.type === 'multiplexer' || n.type === 'demultiplexer' || n.type === 'converter' || n.type === 'autoConverter' || n.type === 'productSplitter')) {
+        if (semLevel !== 2 && (n.type === 'multiplexer' || n.type === 'demultiplexer' || n.type === 'converter' || n.type === 'autoConverter' || n.type === 'productSplitter' || n.type === 'router')) {
           if(n.type === 'multiplexer'){
             const inputs = links
               .filter(l => l.target === n.id || (l.bidirectional && l.source === n.id))
@@ -6901,6 +7291,33 @@ document.addEventListener('DOMContentLoaded', ()=> {
             txt.setAttribute('pointer-events', 'none');
             txt.textContent = '⇉';
             portsGroup.appendChild(txt);
+          } else if(n.type === 'router'){
+            // Router: multiple input circles on left, multiple output circles on right
+            // plus a diamond routing badge on top
+            const inLinks = links.filter(l => l.target === n.id || (l.bidirectional && l.source === n.id));
+            const outLinks = links.filter(l => l.source === n.id || (l.bidirectional && l.target === n.id));
+            const inCount = Math.max(1, inLinks.length || 2);
+            const outCount = Math.max(1, outLinks.length || 2);
+            for(let i=0;i<inCount;i++){
+              const cy = Math.round((h/(inCount+1))*(i+1));
+              const c = document.createElementNS(svgNS,'circle');
+              c.setAttribute('cx', -6); c.setAttribute('cy', cy); c.setAttribute('r', 5);
+              c.setAttribute('fill', '#111827'); c.setAttribute('stroke', '#ffffff'); c.setAttribute('stroke-width', 1);
+              portsGroup.appendChild(c);
+            }
+            for(let i=0;i<outCount;i++){
+              const cy = Math.round((h/(outCount+1))*(i+1));
+              const c = document.createElementNS(svgNS,'circle');
+              c.setAttribute('cx', w+6); c.setAttribute('cy', cy); c.setAttribute('r', 5);
+              c.setAttribute('fill', '#f59e0b'); c.setAttribute('stroke', '#78350f'); c.setAttribute('stroke-width', 1);
+              portsGroup.appendChild(c);
+            }
+            // diamond routing badge
+            const dx = Math.round(w/2), dy = -8, ds = 6;
+            const diamond = document.createElementNS(svgNS,'polygon');
+            diamond.setAttribute('points', `${dx},${dy-ds} ${dx+ds},${dy} ${dx},${dy+ds} ${dx-ds},${dy}`);
+            diamond.setAttribute('fill', '#f59e0b'); diamond.setAttribute('stroke', '#78350f'); diamond.setAttribute('stroke-width', 1);
+            portsGroup.appendChild(diamond);
           }
         }
       }
@@ -7246,6 +7663,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(muxConfig) muxConfig.style.display = 'none';
     if(converterConfig) converterConfig.style.display = 'none';
     if(splitterConfig) splitterConfig.style.display = 'none';
+    if(routerConfig) routerConfig.style.display = 'none';
+    if(routerConfig) routerConfig.style.display = 'none';
     if(converterMappingsRow) converterMappingsRow.style.display = 'none';
     if(converterTargetRow) converterTargetRow.style.display = 'none';
     if(converterRulesRow) converterRulesRow.style.display = 'none';
@@ -7405,7 +7824,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(directionRow) directionRow.style.display = 'none';
       }
 
-      if(n.type === 'multiplexer'){
+      if(n.type === 'multiplexer' && !hasChannelMappings(n)){
         if(muxConfig) muxConfig.style.display = 'block';
         currentMuxConfigNodeId = n.id;
       } else {
@@ -7452,6 +7871,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(n.outputMappings || [], null, 2);
       } else {
         if(muxDemuxConfig) muxDemuxConfig.style.display = 'none';
+      }
+
+      if(n.type === 'router'){
+        if(routerConfig) routerConfig.style.display = 'block';
+        currentRouterConfigNodeId = n.id;
+      } else {
+        if(routerConfig) routerConfig.style.display = 'none';
+        if(routerConfigModal && routerConfigModal.style.display === 'block'){
+          routerConfigModal.style.display = 'none';
+          routerConfigModal.setAttribute('aria-hidden', 'true');
+        }
+        currentRouterConfigNodeId = null;
       }
 
       linkInspectorEl.style.display = 'none';
@@ -7986,6 +8417,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const parsed = JSON.parse(e.target.value);
           if(Array.isArray(parsed)){
             n.channels = parsed;
+            const cleaned = normalizeNodeChannelMappings(n);
+            if(cleaned){
+              if(muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(n.inputMappings || [], null, 2);
+              if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(n.outputMappings || [], null, 2);
+              pruneParticlesForMissingLinks();
+            }
             scheduleRender();
             renderChannelsList(selected.id);
           }
@@ -9381,12 +9818,51 @@ if (fileInput) {
         } else if (typeof r.layerId === 'string' && r.layerId) {
           nodeObj.layerId = r.layerId;
         }
+        if (Array.isArray(r.channels)) {
+          nodeObj.channels = r.channels
+            .filter(ch => ch && typeof ch.id === 'string' && ch.id.trim())
+            .map(ch => ({ id: ch.id.trim(), label: (typeof ch.label === 'string' && ch.label.trim()) ? ch.label.trim() : ch.id.trim() }));
+        } else if (type === 'multiplexer' || type === 'demultiplexer') {
+          nodeObj.channels = [];
+        }
+        if (Array.isArray(r.inputMappings)) {
+          nodeObj.inputMappings = r.inputMappings
+            .filter(m => m && typeof m.linkId === 'string' && m.linkId.trim() && typeof m.channel === 'string' && m.channel.trim())
+            .map(m => ({ linkId: m.linkId.trim(), channel: m.channel.trim() }));
+        } else if (type === 'multiplexer' || type === 'demultiplexer') {
+          nodeObj.inputMappings = [];
+        }
+        if (Array.isArray(r.outputMappings)) {
+          nodeObj.outputMappings = r.outputMappings
+            .filter(m => m && typeof m.linkId === 'string' && m.linkId.trim() && typeof m.channel === 'string' && m.channel.trim())
+            .map(m => ({ linkId: m.linkId.trim(), channel: m.channel.trim() }));
+        } else if (type === 'multiplexer' || type === 'demultiplexer') {
+          nodeObj.outputMappings = [];
+        }
+        if (Array.isArray(r.routingRules)) {
+          nodeObj.routingRules = r.routingRules
+            .filter(rule => rule && typeof rule.productPattern === 'string' && typeof rule.outputLinkId === 'string' && rule.outputLinkId.trim())
+            .map(rule => ({
+              productPattern: rule.productPattern.trim(),
+              outputLinkId: rule.outputLinkId.trim(),
+              suspended: !!rule.suspended
+            }));
+        } else if (type === 'router') {
+          nodeObj.routingRules = [];
+        }
+        if (typeof r.defaultOutputLinkId === 'string' && r.defaultOutputLinkId.trim()) {
+          nodeObj.defaultOutputLinkId = r.defaultOutputLinkId.trim();
+        } else if (type === 'router') {
+          nodeObj.defaultOutputLinkId = null;
+        }
         sanitizedNodes.push(nodeObj);
         if (origId) originalToSanitized[origId] = chosen;
         labelToId[label] = chosen;
       });
 
       const sanitizedLinks = [];
+      const usedImportedLinkIds = new Set();
+      const loadedLinkIdRemap = {};
       rawLinks.forEach((rl, idx) => {
         if (!rl || typeof rl !== 'object') return;
         let src = rl.source, tgt = rl.target;
@@ -9412,7 +9888,12 @@ if (fileInput) {
           console.warn(`Skipping link at index ${idx} because source/target not found (resolved source=${src}, target=${tgt})`, rl);
           return;
         }
-        const id = linkId();
+        const rawLinkId = (typeof rl.id === 'string' && rl.id.trim()) ? rl.id.trim() : '';
+        let id = rawLinkId && !usedImportedLinkIds.has(rawLinkId) ? rawLinkId : linkId();
+        while (usedImportedLinkIds.has(id)) id = linkId();
+        usedImportedLinkIds.add(id);
+        const remapKey = rawLinkId || `__idx_${idx}`;
+        loadedLinkIdRemap[remapKey] = id;
         const label = (typeof rl.label === 'string') ? rl.label : '';
         const color = (typeof rl.color === 'string' && rl.color) ? rl.color : '#475569';
         const strokeWidth = (typeof rl.strokeWidth === 'number' && isFinite(rl.strokeWidth)) ? rl.strokeWidth : 2;
@@ -9439,6 +9920,50 @@ if (fileInput) {
         if (Array.isArray(rl.muxInputsReverse)) clean.muxInputsReverse = rl.muxInputsReverse.slice();
         if (Array.isArray(rl.allowedMuxInputsReverse)) clean.allowedMuxInputsReverse = rl.allowedMuxInputsReverse.slice();
         sanitizedLinks.push(clean);
+      });
+
+      // Remap mux/demux mapping linkIds to the sanitized link ids just loaded.
+      const loadedLinkIdSet = new Set(sanitizedLinks.map(l => l.id));
+      sanitizedNodes.forEach(nodeObj => {
+        if (!isMuxDemuxNode(nodeObj)) return;
+        if (Array.isArray(nodeObj.inputMappings)) {
+          nodeObj.inputMappings = nodeObj.inputMappings
+            .map(m => {
+              const key = (m && typeof m.linkId === 'string') ? m.linkId.trim() : '';
+              const mappedLinkId = loadedLinkIdRemap[key] || key;
+              if (!mappedLinkId || !loadedLinkIdSet.has(mappedLinkId)) return null;
+              return { linkId: mappedLinkId, channel: m.channel };
+            })
+            .filter(Boolean);
+        }
+        if (Array.isArray(nodeObj.outputMappings)) {
+          nodeObj.outputMappings = nodeObj.outputMappings
+            .map(m => {
+              const key = (m && typeof m.linkId === 'string') ? m.linkId.trim() : '';
+              const mappedLinkId = loadedLinkIdRemap[key] || key;
+              if (!mappedLinkId || !loadedLinkIdSet.has(mappedLinkId)) return null;
+              return { linkId: mappedLinkId, channel: m.channel };
+            })
+            .filter(Boolean);
+        }
+        normalizeNodeChannelMappings(nodeObj);
+      });
+      sanitizedNodes.forEach(nodeObj => {
+        if (!isRouterNode(nodeObj)) return;
+        if (Array.isArray(nodeObj.routingRules)) {
+          nodeObj.routingRules = nodeObj.routingRules
+            .map(rule => {
+              const key = (rule && typeof rule.outputLinkId === 'string') ? rule.outputLinkId.trim() : '';
+              const mappedLinkId = loadedLinkIdRemap[key] || key;
+              if (!mappedLinkId || !loadedLinkIdSet.has(mappedLinkId)) return null;
+              return { productPattern: rule.productPattern, outputLinkId: mappedLinkId, suspended: !!rule.suspended };
+            })
+            .filter(Boolean);
+        }
+        if (nodeObj.defaultOutputLinkId) {
+          const mappedDefault = loadedLinkIdRemap[nodeObj.defaultOutputLinkId] || nodeObj.defaultOutputLinkId;
+          nodeObj.defaultOutputLinkId = loadedLinkIdSet.has(mappedDefault) ? mappedDefault : null;
+        }
       });
 
       // Ask user whether to replace or merge if there's an existing diagram
@@ -9529,6 +10054,7 @@ if (fileInput) {
         });
 
         // Append links (remap endpoints and mux lists)
+        const mergedLinkIdRemap = {};
         sanitizedLinks.forEach(sl => {
           const mappedSrc = sl.source ? (remap[sl.source] || sl.source) : null;
           const mappedTgt = sl.target ? (remap[sl.target] || sl.target) : null;
@@ -9570,8 +10096,55 @@ if (fileInput) {
           if (Array.isArray(sl.allowedMuxInputsReverse)) {
             newLink.allowedMuxInputsReverse = sl.allowedMuxInputsReverse.map(i => (remap[i] || i)).filter(Boolean);
           }
+          mergedLinkIdRemap[sl.id] = newLink.id;
           links.push(newLink);
           linksById.set(newLink.id, newLink);
+        });
+
+        // Remap appended mux/demux mapping linkIds to the newly created merged link ids.
+        sanitizedNodes.forEach(sn => {
+          const mappedId = remap[sn.id] || sn.id;
+          const node = nodesById.get(mappedId);
+          if (!node) return;
+          if (isMuxDemuxNode(node)) {
+            if (Array.isArray(node.inputMappings)) {
+              node.inputMappings = node.inputMappings
+                .map(m => {
+                  const key = (m && typeof m.linkId === 'string') ? m.linkId : '';
+                  const mappedLinkId = mergedLinkIdRemap[key] || key;
+                  if (!mappedLinkId || !linksById.has(mappedLinkId)) return null;
+                  return { linkId: mappedLinkId, channel: m.channel };
+                })
+                .filter(Boolean);
+            }
+            if (Array.isArray(node.outputMappings)) {
+              node.outputMappings = node.outputMappings
+                .map(m => {
+                  const key = (m && typeof m.linkId === 'string') ? m.linkId : '';
+                  const mappedLinkId = mergedLinkIdRemap[key] || key;
+                  if (!mappedLinkId || !linksById.has(mappedLinkId)) return null;
+                  return { linkId: mappedLinkId, channel: m.channel };
+                })
+                .filter(Boolean);
+            }
+            normalizeNodeChannelMappings(node);
+          }
+          if (isRouterNode(node)) {
+            if (Array.isArray(node.routingRules)) {
+              node.routingRules = node.routingRules
+                .map(rule => {
+                  const key = (rule && typeof rule.outputLinkId === 'string') ? rule.outputLinkId : '';
+                  const mappedLinkId = mergedLinkIdRemap[key] || key;
+                  if (!mappedLinkId || !linksById.has(mappedLinkId)) return null;
+                  return { productPattern: rule.productPattern, outputLinkId: mappedLinkId, suspended: !!rule.suspended };
+                })
+                .filter(Boolean);
+            }
+            if (node.defaultOutputLinkId) {
+              const mappedDefault = mergedLinkIdRemap[node.defaultOutputLinkId] || node.defaultOutputLinkId;
+              node.defaultOutputLinkId = linksById.has(mappedDefault) ? mappedDefault : null;
+            }
+          }
         });
 
         initNodeCounter();
@@ -11319,13 +11892,94 @@ if (fileInput) {
     return { inputMap, outputMap };
   }
 
+  function removeMappingByPair(nodeId, inputLinkId, outputLinkId, channelId){
+    const node = nodesById.get(nodeId);
+    if(!node) return;
+    node.inputMappings = (node.inputMappings || []).filter(m => !(m.linkId === inputLinkId && m.channel === channelId));
+    node.outputMappings = (node.outputMappings || []).filter(m => !(m.linkId === outputLinkId && m.channel === channelId));
+    if(muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(node.inputMappings, null, 2);
+    if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(node.outputMappings, null, 2);
+    pushHistory();
+    pruneParticlesForMissingLinks();
+    scheduleRender();
+    renderChannelRouter(nodeId);
+  }
+
+  function ensureFloatingPanel(panel, defaults = { top: 92, right: 18 }){
+    if(!panel) return;
+    panel.classList.add('floating-ui-panel');
+    if(panel.dataset.floatingInit === '1') return;
+    panel.style.top = `${defaults.top}px`;
+    panel.style.right = `${defaults.right}px`;
+    panel.style.left = 'auto';
+    panel.style.transform = 'none';
+    panel.dataset.floatingInit = '1';
+  }
+
+  function enableFloatingPanelDrag(panel, handle){
+    if(!panel || !handle) return;
+    if(panel.dataset.dragBound === '1') return;
+    panel.dataset.dragBound = '1';
+
+    handle.addEventListener('pointerdown', (e) => {
+      if(e.button !== 0) return;
+      const interactive = e.target && e.target.closest && e.target.closest('button,input,textarea,select,a');
+      if(interactive) return;
+      e.preventDefault();
+
+      ensureFloatingPanel(panel);
+      const rect = panel.getBoundingClientRect();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startLeft = rect.left;
+      const startTop = rect.top;
+
+      panel.style.left = `${startLeft}px`;
+      panel.style.top = `${startTop}px`;
+      panel.style.right = 'auto';
+      panel.style.transform = 'none';
+
+      function onMove(me){
+        const dx = me.clientX - startX;
+        const dy = me.clientY - startY;
+        const nextLeft = Math.max(8, Math.min(window.innerWidth - rect.width - 8, startLeft + dx));
+        const nextTop = Math.max(8, Math.min(window.innerHeight - rect.height - 8, startTop + dy));
+        panel.style.left = `${nextLeft}px`;
+        panel.style.top = `${nextTop}px`;
+      }
+
+      function onUp(){
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+      }
+
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+    });
+  }
+
   function renderChannelRouter(nodeId) {
     const node = nodesById.get(nodeId);
     if (!node || (node.type !== 'multiplexer' && node.type !== 'demultiplexer')) return;
+    normalizeNodeChannelMappings(node);
 
     const { inputLinks, outputLinks } = getConnectedLinksForNode(nodeId);
     const { inputMap, outputMap } = getAllChannelMappings(nodeId);
     const channels = node.channels || [];
+
+    function formatInputLinkLabel(link){
+      const sourceNode = nodesById.get(link.source);
+      const endpointLabel = sourceNode ? (sourceNode.label || sourceNode.id) : (link.source || 'Unknown');
+      const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? link.label.trim() : '';
+      return linkLabel ? `← ${endpointLabel} (${linkLabel})` : `← ${endpointLabel}`;
+    }
+
+    function formatOutputLinkLabel(link){
+      const targetNode = nodesById.get(link.target);
+      const endpointLabel = targetNode ? (targetNode.label || targetNode.id) : (link.target || 'Unknown');
+      const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? link.label.trim() : '';
+      return linkLabel ? `${endpointLabel} (${linkLabel}) →` : `${endpointLabel} →`;
+    }
 
     channelRouterTitle.textContent = `Channel Routing: ${node.label}`;
 
@@ -11334,9 +11988,7 @@ if (fileInput) {
     inputLinks.forEach(link => {
       const div = document.createElement('div');
       div.className = 'link-item';
-      const sourceNode = nodesById.get(link.source);
-      const label = sourceNode ? (sourceNode.label || sourceNode.id) : link.source;
-      div.textContent = `← ${label}`;
+      div.textContent = formatInputLinkLabel(link);
       div.dataset.linkId = link.id;
       const mappedChannel = inputMap[link.id];
       if (mappedChannel) {
@@ -11382,15 +12034,13 @@ if (fileInput) {
     outputLinks.forEach(link => {
       const div = document.createElement('div');
       div.className = 'link-item';
-      const targetNode = nodesById.get(link.target);
-      const label = targetNode ? (targetNode.label || targetNode.id) : link.target;
-      div.textContent = `${label} →`;
+      div.textContent = formatOutputLinkLabel(link);
       div.dataset.linkId = link.id;
       const mappedChannel = outputMap[link.id];
       if (mappedChannel) {
         div.classList.add('selected');
         const ch = channels.find(c => c.id === mappedChannel);
-        div.textContent = `[${ch ? ch.label : mappedChannel}] ${label} →`;
+        div.textContent = `[${ch ? ch.label : mappedChannel}] ${formatOutputLinkLabel(link)}`;
       }
       div.addEventListener('click', () => {
         currentChannelRouterState.selectedOutput = currentChannelRouterState.selectedOutput === link.id ? null : link.id;
@@ -11434,9 +12084,120 @@ if (fileInput) {
       currentChannelRouterState.selectedOutput = null;
 
       pushHistory();
+      pruneParticlesForMissingLinks();
       scheduleRender();
       renderChannelRouter(nodeId);
     }
+
+    // ── Render current mappings list with remove buttons ──
+    if(channelRouterMappings){
+      channelRouterMappings.innerHTML = '';
+      // Build pairs: for each input mapping find output mappings on the same channel
+      const inputMappings = node.inputMappings || [];
+      const outputMappings = node.outputMappings || [];
+      const rows = [];
+      inputMappings.forEach(im => {
+        const ch = channels.find(c => c.id === im.channel);
+        const chLabel = ch ? (ch.label || ch.id) : im.channel;
+        outputMappings.filter(om => om.channel === im.channel).forEach(om => {
+          rows.push({ inputLinkId: im.linkId, outputLinkId: om.linkId, channelId: im.channel, chLabel });
+        });
+      });
+      if(rows.length === 0){
+        const empty = document.createElement('div');
+        empty.style.cssText = 'color:var(--muted); font-style:italic; padding:6px 4px; font-size:11px';
+        empty.textContent = 'No mappings yet';
+        channelRouterMappings.appendChild(empty);
+      } else {
+        rows.forEach(row => {
+          const inputLink = linksById.get(row.inputLinkId);
+          const outputLink = linksById.get(row.outputLinkId);
+          const srcLabel = inputLink ? formatInputLinkLabel(inputLink).replace(/^←\s*/, '') : row.inputLinkId;
+          const tgtLabel = outputLink ? formatOutputLinkLabel(outputLink).replace(/\s*→$/, '') : row.outputLinkId;
+          const rowEl = document.createElement('div');
+          rowEl.style.cssText = 'display:flex; align-items:center; gap:6px; padding:4px 2px; border-bottom:1px solid rgba(255,255,255,0.06)';
+          const text = document.createElement('span');
+          text.style.flex = '1';
+          text.style.fontSize = '11px';
+          text.textContent = `${srcLabel}  →  [${row.chLabel}]  →  ${tgtLabel}`;
+          const removeBtn = document.createElement('button');
+          removeBtn.textContent = '✕ Remove';
+          removeBtn.className = 'btn';
+          removeBtn.style.cssText = 'padding:2px 7px; font-size:10px; flex-shrink:0';
+          removeBtn.title = 'Remove this mapping';
+          removeBtn.addEventListener('click', () => removeMappingByPair(nodeId, row.inputLinkId, row.outputLinkId, row.channelId));
+          rowEl.appendChild(text);
+          rowEl.appendChild(removeBtn);
+          channelRouterMappings.appendChild(rowEl);
+        });
+      }
+    }
+  }
+
+  function buildChannelRouterRoutesText(nodeId){
+    const node = nodesById.get(nodeId);
+    if(!node || !isMuxDemuxNode(node)) return '';
+    const channels = Array.isArray(node.channels) ? node.channels : [];
+    const channelLabelById = new Map(channels.map(ch => [ch.id, (ch.label || ch.id)]));
+    const inputMappings = Array.isArray(node.inputMappings) ? node.inputMappings : [];
+    const outputMappings = Array.isArray(node.outputMappings) ? node.outputMappings : [];
+
+    function formatInput(linkId){
+      const link = linksById.get(linkId);
+      if(!link) return linkId;
+      const srcNode = nodesById.get(link.source);
+      const endpoint = srcNode ? (srcNode.label || srcNode.id) : (link.source || linkId);
+      const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? link.label.trim() : '';
+      return linkLabel ? `${endpoint} (${linkLabel})` : endpoint;
+    }
+
+    function formatOutput(linkId){
+      const link = linksById.get(linkId);
+      if(!link) return linkId;
+      const tgtNode = nodesById.get(link.target);
+      const endpoint = tgtNode ? (tgtNode.label || tgtNode.id) : (link.target || linkId);
+      const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? link.label.trim() : '';
+      return linkLabel ? `${endpoint} (${linkLabel})` : endpoint;
+    }
+
+    const lines = [];
+    lines.push(`Channel Router Routes: ${node.label || node.id}`);
+    lines.push('');
+
+    const rows = [];
+    inputMappings.forEach(im => {
+      outputMappings.filter(om => om.channel === im.channel).forEach(om => {
+        rows.push({ inputLinkId: im.linkId, outputLinkId: om.linkId, channelId: im.channel });
+      });
+    });
+
+    if(rows.length === 0){
+      lines.push('No mappings yet.');
+      return lines.join('\n');
+    }
+
+    rows.forEach((row, idx) => {
+      const channelLabel = channelLabelById.get(row.channelId) || row.channelId;
+      lines.push(`${idx + 1}. ${formatInput(row.inputLinkId)} -> [${channelLabel}] -> ${formatOutput(row.outputLinkId)}`);
+    });
+
+    return lines.join('\n');
+  }
+
+  async function copyTextToClipboard(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', 'true');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
   }
 
   if (openChannelRouterBtn) {
@@ -11450,9 +12211,298 @@ if (fileInput) {
       currentChannelRouterState.selectedChannel = null;
       currentChannelRouterState.selectedOutput = null;
       
+      ensureFloatingPanel(channelRouterModal, { top: 88, right: 18 });
       renderChannelRouter(selected.id);
       channelRouterModal.style.display = 'flex';
       channelRouterModal.setAttribute('aria-hidden', 'false');
+    });
+  }
+
+  if (openChannelManagerBtn) {
+    openChannelManagerBtn.addEventListener('click', () => {
+      if (!selected || selected.type !== 'node') return;
+      const n = nodesById.get(selected.id);
+      if (!n || (n.type !== 'multiplexer' && n.type !== 'demultiplexer')) return;
+      if(channelManagerTitle) channelManagerTitle.textContent = `Channel Manager: ${n.label || n.id}`;
+      ensureFloatingPanel(channelManagerModal, { top: 120, right: 28 });
+      renderChannelsList(selected.id);
+      if(channelManagerModal){
+        channelManagerModal.style.display = 'block';
+        channelManagerModal.setAttribute('aria-hidden', 'false');
+      }
+    });
+  }
+
+  if (channelManagerClose) {
+    channelManagerClose.addEventListener('click', () => {
+      if(channelManagerModal){
+        channelManagerModal.style.display = 'none';
+        channelManagerModal.setAttribute('aria-hidden', 'true');
+      }
+      if(newChannelForm) newChannelForm.style.display = 'none';
+    });
+  }
+
+  if (openChannelJsonBtn) {
+    openChannelJsonBtn.addEventListener('click', () => {
+      if (!selected || selected.type !== 'node') return;
+      const n = nodesById.get(selected.id);
+      if (!n || (n.type !== 'multiplexer' && n.type !== 'demultiplexer')) return;
+      if(channelJsonTitle) channelJsonTitle.textContent = `Channel JSON Editor: ${n.label || n.id}`;
+      ensureFloatingPanel(channelJsonModal, { top: 150, right: 38 });
+      if(muxChannelsInput) muxChannelsInput.value = JSON.stringify(n.channels || [], null, 2);
+      if(muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(n.inputMappings || [], null, 2);
+      if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(n.outputMappings || [], null, 2);
+      if(channelJsonModal){
+        channelJsonModal.style.display = 'block';
+        channelJsonModal.setAttribute('aria-hidden', 'false');
+      }
+    });
+  }
+
+  if (channelJsonClose) {
+    channelJsonClose.addEventListener('click', () => {
+      if(channelJsonModal){
+        channelJsonModal.style.display = 'none';
+        channelJsonModal.setAttribute('aria-hidden', 'true');
+      }
+    });
+  }
+
+  if (channelRouterCopy) {
+    channelRouterCopy.addEventListener('click', async () => {
+      const nodeId = currentChannelRouterState.nodeId || (selected && selected.type === 'node' ? selected.id : null);
+      if(!nodeId) return;
+      const text = buildChannelRouterRoutesText(nodeId);
+      try {
+        await copyTextToClipboard(text);
+        statusBar.textContent = 'Channel routes copied to clipboard';
+      } catch (err) {
+        console.error('Failed to copy routes', err);
+        alert('Could not copy routes to clipboard.');
+      }
+    });
+  }
+
+  enableFloatingPanelDrag(channelRouterModal, channelRouterTitle);
+  enableFloatingPanelDrag(channelManagerModal, channelManagerTitle);
+  enableFloatingPanelDrag(channelJsonModal, channelJsonTitle);
+  enableFloatingPanelDrag(routerConfigModal, routerConfigTitle);
+
+  function getRouterOutgoingLinks(nodeId){
+    return links.filter(link => link && link.source === nodeId);
+  }
+
+  function formatRouterOutputLinkOption(link){
+    if(!link) return '';
+    const targetNode = nodesById.get(link.target);
+    const targetLabel = targetNode ? (targetNode.label || targetNode.id) : (link.target || link.id);
+    const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? ` (${link.label.trim()})` : '';
+    return `${targetLabel}${linkLabel}`;
+  }
+
+  function renderRouterDefaultOutputSelect(node){
+    if(!routerDefaultOutputSelect) return;
+    const outgoingLinks = getRouterOutgoingLinks(node.id);
+    routerDefaultOutputSelect.innerHTML = '<option value="">- Drop unmatched traffic -</option>';
+    outgoingLinks.forEach(link => {
+      const opt = document.createElement('option');
+      opt.value = link.id;
+      opt.textContent = formatRouterOutputLinkOption(link);
+      routerDefaultOutputSelect.appendChild(opt);
+    });
+    routerDefaultOutputSelect.value = node.defaultOutputLinkId || '';
+  }
+
+  function renderRouterRulesList(node){
+    if(!routerRulesList) return;
+    const outgoingLinks = getRouterOutgoingLinks(node.id);
+    const routingRules = Array.isArray(node.routingRules) ? node.routingRules : [];
+    routerRulesList.innerHTML = '';
+
+    if(routingRules.length === 0){
+      routerRulesList.innerHTML = '<div style="color:var(--muted); font-size:12px; padding:8px; text-align:center">No routing rules yet</div>';
+      return;
+    }
+
+    routingRules.forEach((rule, index) => {
+      const row = document.createElement('div');
+      row.style.display = 'grid';
+      row.style.gridTemplateColumns = 'minmax(0,1.2fr) minmax(0,1fr) auto';
+      row.style.gap = '8px';
+      row.style.alignItems = 'center';
+      row.style.opacity = rule.suspended ? '0.65' : '1';
+
+      const patternInput = document.createElement('input');
+      patternInput.type = 'text';
+      patternInput.placeholder = 'Rule list (e.g. Data A,*Video,!Test)';
+      patternInput.value = rule.productPattern || '';
+      patternInput.addEventListener('input', () => {
+        rule.productPattern = patternInput.value;
+        scheduleRender();
+      });
+
+      const outputSelect = document.createElement('select');
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.textContent = '- Select output -';
+      outputSelect.appendChild(emptyOpt);
+      outgoingLinks.forEach(link => {
+        const opt = document.createElement('option');
+        opt.value = link.id;
+        opt.textContent = formatRouterOutputLinkOption(link);
+        outputSelect.appendChild(opt);
+      });
+      outputSelect.value = rule.outputLinkId || '';
+      outputSelect.addEventListener('change', () => {
+        rule.outputLinkId = outputSelect.value || null;
+        scheduleRender();
+      });
+
+      const actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.gap = '4px';
+
+      const suspendBtn = document.createElement('button');
+      suspendBtn.className = 'btn';
+      suspendBtn.type = 'button';
+      suspendBtn.textContent = rule.suspended ? 'Resume' : 'Suspend';
+      suspendBtn.title = rule.suspended ? 'Resume this rule' : 'Suspend this rule';
+      suspendBtn.addEventListener('click', () => {
+        pushHistory();
+        rule.suspended = !rule.suspended;
+        renderRouterRulesList(node);
+        scheduleRender();
+      });
+
+      const upBtn = document.createElement('button');
+      upBtn.className = 'btn';
+      upBtn.type = 'button';
+      upBtn.textContent = 'Up';
+      upBtn.title = 'Move rule up';
+      upBtn.disabled = index === 0;
+      upBtn.addEventListener('click', () => {
+        if(index === 0) return;
+        pushHistory();
+        const arr = node.routingRules;
+        const tmp = arr[index - 1];
+        arr[index - 1] = arr[index];
+        arr[index] = tmp;
+        renderRouterRulesList(node);
+        scheduleRender();
+      });
+
+      const downBtn = document.createElement('button');
+      downBtn.className = 'btn';
+      downBtn.type = 'button';
+      downBtn.textContent = 'Down';
+      downBtn.title = 'Move rule down';
+      downBtn.disabled = index === routingRules.length - 1;
+      downBtn.addEventListener('click', () => {
+        if(index >= routingRules.length - 1) return;
+        pushHistory();
+        const arr = node.routingRules;
+        const tmp = arr[index + 1];
+        arr[index + 1] = arr[index];
+        arr[index] = tmp;
+        renderRouterRulesList(node);
+        scheduleRender();
+      });
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'btn';
+      deleteBtn.type = 'button';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => {
+        pushHistory();
+        node.routingRules.splice(index, 1);
+        renderRouterRulesList(node);
+        scheduleRender();
+      });
+
+      actions.appendChild(upBtn);
+      actions.appendChild(downBtn);
+      actions.appendChild(suspendBtn);
+      actions.appendChild(deleteBtn);
+
+      row.appendChild(patternInput);
+      row.appendChild(outputSelect);
+      row.appendChild(actions);
+      routerRulesList.appendChild(row);
+    });
+  }
+
+  function renderRouterConfig(nodeId){
+    const node = nodesById.get(nodeId);
+    if(!node || !isRouterNode(node)) return;
+    if(routerConfigNodeLabel) routerConfigNodeLabel.textContent = node.label || node.id;
+    if(!Array.isArray(node.routingRules)) node.routingRules = [];
+    renderRouterRulesList(node);
+    renderRouterDefaultOutputSelect(node);
+  }
+
+  function closeMuxDemuxModals(){
+    if(channelManagerModal){
+      channelManagerModal.style.display = 'none';
+      channelManagerModal.setAttribute('aria-hidden', 'true');
+    }
+    if(newChannelForm) newChannelForm.style.display = 'none';
+    if(channelJsonModal){
+      channelJsonModal.style.display = 'none';
+      channelJsonModal.setAttribute('aria-hidden', 'true');
+    }
+    if(channelRouterModal){
+      channelRouterModal.style.display = 'none';
+      channelRouterModal.setAttribute('aria-hidden', 'true');
+    }
+    if(routerConfigModal){
+      routerConfigModal.style.display = 'none';
+      routerConfigModal.setAttribute('aria-hidden', 'true');
+    }
+    currentChannelRouterState = { nodeId: null, selectedInput: null, selectedChannel: null, selectedOutput: null };
+  }
+
+  if(openRouterConfigBtn){
+    openRouterConfigBtn.addEventListener('click', () => {
+      if(!selected || selected.type !== 'node') return;
+      const node = nodesById.get(selected.id);
+      if(!node || !isRouterNode(node)) return;
+      ensureFloatingPanel(routerConfigModal, { top: 96, right: 48 });
+      renderRouterConfig(node.id);
+      routerConfigModal.style.display = 'block';
+      routerConfigModal.setAttribute('aria-hidden', 'false');
+    });
+  }
+
+  if(routerConfigClose){
+    routerConfigClose.addEventListener('click', () => {
+      if(routerConfigModal){
+        routerConfigModal.style.display = 'none';
+        routerConfigModal.setAttribute('aria-hidden', 'true');
+      }
+    });
+  }
+
+  if(routerAddRuleBtn){
+    routerAddRuleBtn.addEventListener('click', () => {
+      const nodeId = currentRouterConfigNodeId || (selected && selected.type === 'node' ? selected.id : null);
+      const node = nodeId ? nodesById.get(nodeId) : null;
+      if(!node || !isRouterNode(node)) return;
+      pushHistory();
+      if(!Array.isArray(node.routingRules)) node.routingRules = [];
+      node.routingRules.push({ productPattern: '', outputLinkId: null, suspended: false });
+      renderRouterConfig(node.id);
+      scheduleRender();
+    });
+  }
+
+  if(routerDefaultOutputSelect){
+    routerDefaultOutputSelect.addEventListener('change', () => {
+      const nodeId = currentRouterConfigNodeId || (selected && selected.type === 'node' ? selected.id : null);
+      const node = nodeId ? nodesById.get(nodeId) : null;
+      if(!node || !isRouterNode(node)) return;
+      node.defaultOutputLinkId = routerDefaultOutputSelect.value || null;
+      scheduleRender();
     });
   }
 
@@ -11493,10 +12543,20 @@ if (fileInput) {
       deleteBtn.style.cssText = 'padding:4px 8px; font-size:11px; min-width:32px';
       deleteBtn.addEventListener('click', () => {
         node.channels.splice(idx, 1);
+        normalizeNodeChannelMappings(node);
+        if (currentChannelRouterState.selectedChannel === ch.id) {
+          currentChannelRouterState.selectedChannel = null;
+        }
         if (muxChannelsInput) muxChannelsInput.value = JSON.stringify(node.channels, null, 2);
+        if (muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(node.inputMappings || [], null, 2);
+        if (muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(node.outputMappings || [], null, 2);
         pushHistory();
+        pruneParticlesForMissingLinks();
         scheduleRender();
         renderChannelsList(nodeId);
+        if (currentChannelRouterState.nodeId === nodeId && channelRouterModal && channelRouterModal.style.display === 'flex') {
+          renderChannelRouter(nodeId);
+        }
         updateInspector();
       });
       
@@ -11561,26 +12621,22 @@ if (fileInput) {
     });
   }
 
-  if (toggleChannelsJsonBtn) {
-    toggleChannelsJsonBtn.addEventListener('click', () => {
-      const muxChannelsRow = document.getElementById('muxChannelsRow');
-      if (muxChannelsRow) {
-        const isVisible = muxChannelsRow.style.display !== 'none';
-        muxChannelsRow.style.display = isVisible ? 'none' : 'flex';
-        toggleChannelsJsonBtn.textContent = isVisible ? 'Edit JSON' : 'Close JSON';
-      }
-    });
-  }
-
   // Sync channel manager when inspector updates
   const originalUpdateInspector = updateInspector;
   updateInspector = function() {
     originalUpdateInspector.call(this);
-    if (selected && selected.type === 'node') {
+    const selectedNode = (selected && selected.type === 'node') ? nodesById.get(selected.id) : null;
+    const isMuxDemuxSelected = !!(selectedNode && (selectedNode.type === 'multiplexer' || selectedNode.type === 'demultiplexer'));
+    const isRouterSelected = !!(selectedNode && selectedNode.type === 'router');
+    if (isMuxDemuxSelected) {
       renderChannelsList(selected.id);
+    } else if (isRouterSelected) {
+      renderRouterConfig(selected.id);
     } else {
+      closeMuxDemuxModals();
       channelsList.innerHTML = '';
       newChannelForm.style.display = 'none';
+      if(routerRulesList) routerRulesList.innerHTML = '';
     }
   };
 
@@ -11640,6 +12696,12 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
     n.inputMappings = [];  // [{ linkId: 'link-1', channel: 'ch1' }, ...]
     n.outputMappings = []; // [{ linkId: 'link-3', channel: 'ch1' }, ...]
     n.fillColor = type === 'multiplexer' ? '#d8f3dc' : '#ffddd2';
+  }
+  // router: product-name-based forwarding node
+  if(type === 'router'){
+    n.routingRules = [];      // [{ productPattern: 'Widget A', outputLinkId: 'link-...', suspended: false }, ...]
+    n.defaultOutputLinkId = null;
+    n.fillColor = '#fef3c7';  // amber
   }
   nodes.push(n);
   nodesById.set(id, n);
