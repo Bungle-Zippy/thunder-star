@@ -22,6 +22,7 @@ a.skip-link:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px;bord
 .app > #mainPanel{grid-row:1;min-height:0;height:100%}
 .canvas-wrap{min-height:0}
 .panel-header{display:flex;align-items:center;justify-content:space-between}
+.panel-header-actions{display:flex;align-items:center;gap:8px}
 #watchChangeIndicator { display:none; background:#ef4444; color:#fff; font-weight:bold; font-size:12px; padding:3px 10px; border-radius:999px; white-space:nowrap; cursor:pointer; user-select:none; border:1px solid rgba(185,28,28,0.5); }
 #watchChangeIndicator.visible { display:inline-flex; align-items:center; gap:4px; }
 .collapse-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:4px 8px;border-radius:6px;cursor:pointer}
@@ -40,6 +41,7 @@ svg{width:100%;height:100%;min-width:800px;min-height:480px;background:linear-gr
 .right .section{margin-bottom:12px}
 .status{color:var(--muted);font-size:13px;margin-top:8px}
 .status[aria-live]{padding:4px 0}
+
 .hint{font-size:12px;color:rgba(255,255,255,0.36)}
 .link{stroke:#475569;stroke-width:2;fill:none;pointer-events:auto}
 .link.selected{stroke:var(--accent)}
@@ -128,6 +130,90 @@ textarea{width:100%;height:120px;background:transparent;color:#dbeafe;border:1px
   font-size: 11px;
   user-select: none;
 }
+#layersPanel {
+  position: fixed;
+  left: 18px;
+  top: 86px;
+  z-index: 119996;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100vh - 100px);
+  min-width: 260px;
+  min-height: 220px;
+  overflow: auto;
+  resize: both;
+}
+#layersPanel[hidden] {
+  display: none !important;
+}
+#layersPanel .panel-header {
+  cursor: move;
+  user-select: none;
+}
+#layersPanel .panel-header button {
+  cursor: pointer;
+}
+#flowPanel {
+  position: fixed;
+  left: 372px;
+  top: 86px;
+  z-index: 119995;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 100px);
+  min-width: 250px;
+  min-height: 180px;
+  overflow: auto;
+  resize: both;
+}
+#flowPanel[hidden] {
+  display: none !important;
+}
+#flowPanel .panel-header {
+  cursor: move;
+  user-select: none;
+}
+#flowPanel .panel-header button {
+  cursor: pointer;
+}
+#nodeStylePanel {
+  position: fixed;
+  right: 404px;
+  top: 86px;
+  z-index: 119994;
+  width: min(360px, calc(100vw - 24px));
+  max-height: calc(100vh - 100px);
+  min-width: 280px;
+  min-height: 260px;
+  overflow: auto;
+  resize: both;
+}
+#nodeStylePanel[hidden] {
+  display: none !important;
+}
+#nodeStylePanel .panel-header {
+  cursor: move;
+  user-select: none;
+}
+#nodeStylePanel .panel-header button {
+  cursor: pointer;
+}
+body.node-style-docked #nodeStylePanel {
+  position: relative;
+  left: auto;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  max-height: none;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  resize: none;
+  margin-top: 12px;
+  box-shadow: none;
+}
+body.node-style-docked #nodeStylePanel .panel-header {
+  cursor: default;
+}
 /* Dynamic Zoom: hide details when zoomed out */
 .dynamic-zoom-active .link-label { opacity: var(--link-label-opacity, 1); transition: opacity 0.15s ease; }
 .dynamic-zoom-active .mode-text { opacity: var(--mode-text-opacity, 1); transition: opacity 0.15s ease; }
@@ -175,13 +261,23 @@ svg a { cursor: pointer; }
   0%, 100% { stroke: #a855f7; stroke-width: 3; }
   50% { stroke: #d8b4fe; stroke-width: 5; }
 }
+@keyframes watchBadgeFlash {
+  0%, 100% { fill: #a855f7; }
+  50% { fill: #000000; }
+}
 .node.watch-changed rect,
+  #overviewPanel .panel-header button {
+    cursor: pointer;
+  }
 .node.watch-changed ellipse,
 .node.watch-changed polygon,
 .node.watch-changed path {
   stroke: #a855f7 !important;
   stroke-width: 4 !important;
   animation: watchTrafficPulse 0.9s steps(2, end) infinite;
+}
+.node.watch-changed circle.badge {
+  animation: watchBadgeFlash 0.9s steps(2, end) infinite;
 }
 
 text.watch-icon {
@@ -195,6 +291,15 @@ svg a:focus > text.url-icon { fill: var(--accent); outline: 2px solid rgba(6,182
 path.link:focus { stroke: var(--accent); stroke-width:3; outline: none; cursor: pointer; }
 input:focus, textarea:focus, select:focus { outline: 3px solid rgba(6,182,212,0.14); outline-offset: 2px; }
 #tooltip { color: #e6eef6; background: rgba(2,6,23,0.95); }
+  #overviewHeader .overview-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #overviewHeader button {
+    padding: 3px 7px;
+    font-size: 11px;
+  }
 
 /* inspector control sizing */
 #opacityInput { width:160px; margin:0 8px; vertical-align:middle; }
@@ -222,11 +327,35 @@ input:focus, textarea:focus, select:focus { outline: 3px solid rgba(6,182,212,0.
    - make the #links group not capture pointer events itself,
    - allow path.link to capture pointer events only where their stroke is visible (visibleStroke)
 */
+
+  body.overview-floating #overviewPanel {
+    top: 86px;
+    left: calc(100vw - 278px);
+    right: auto;
+    bottom: auto;
+    width: 240px;
+    max-height: calc(100vh - 100px);
+    min-width: 180px;
+    min-height: 180px;
+    resize: both;
+  }
+
+  body.overview-floating #overviewHeader {
+    cursor: move;
+  }
+
+  body.overview-floating #overviewCanvas {
+    min-height: 148px;
+  }
 #links { pointer-events: none; }
 path.link { pointer-events: visibleStroke; }
 
 /* expanders (appear when a panel is collapsed) */
 .expander { position:fixed; z-index:100000; width:28px; height:56px; border-radius:6px; background:var(--panel); color:var(--muted); border:1px solid rgba(255,255,255,0.04); display:none; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+
+  body.overview-floating #overviewPanel {
+    box-shadow:0 12px 28px rgba(60,50,37,0.18);
+  }
 .expander:focus{outline:3px solid rgba(6,182,212,0.18)}
 .left-expander{ left:8px; top:50%; transform:translateY(-50%); }
 .right-expander{ left:calc(var(--left-width) + 8px); top:50%; transform:translateY(-50%); right:auto; }
@@ -980,6 +1109,13 @@ svg{
   color: #5b21b6;
 }
 
+.top-state-chip[data-mode="unsaved"]{
+  border-color: rgba(234,88,12,0.42);
+  background: rgba(251,146,60,0.18);
+  color: #9a3412;
+  font-weight: 600;
+}
+
 .menu-item:hover,
 .menu-item:focus{
   background:#eef5ff;
@@ -1054,6 +1190,82 @@ body.menu-ui #inspectorPopupBtn.active{
   color:#2059bd;
 }
 
+body.inspector-floating .app{
+  grid-template-columns:var(--left-width) 1fr !important;
+}
+
+body.inspector-floating .app > #mainPanel{
+  grid-column:2 !important;
+}
+
+body.inspector-floating .app > #rightPanel{
+  grid-column:auto !important;
+  grid-row:auto !important;
+  height:auto !important;
+}
+
+body.inspector-floating #rightPanel{
+  position:fixed;
+  top:86px;
+  left:calc(100vw - 390px);
+  right:auto;
+  bottom:auto;
+  width:min(380px, calc(100vw - 20px));
+  max-height:calc(100vh - 100px);
+  min-width:280px;
+  min-height:220px;
+  overflow:auto;
+  z-index:120001;
+  resize:both;
+}
+
+body.inspector-floating #rightPanel .panel-header{
+  cursor:move;
+  user-select:none;
+}
+
+body.inspector-floating #rightPanel .panel-header button{
+  cursor:pointer;
+}
+
+body.inspector-floating #rightPanel.collapsed{
+  transform:none;
+  opacity:0;
+  pointer-events:none;
+  visibility:hidden;
+}
+
+body.node-tools-floating #leftPanel{
+  position:fixed;
+  top:86px;
+  left:10px;
+  right:auto;
+  bottom:auto;
+  width:min(360px, calc(100vw - 20px));
+  max-height:calc(100vh - 100px);
+  min-width:260px;
+  min-height:220px;
+  overflow:auto;
+  z-index:120000;
+  resize:both;
+}
+
+body.node-tools-floating #leftPanel .panel-header{
+  cursor:move;
+  user-select:none;
+}
+
+body.node-tools-floating #leftPanel .panel-header button{
+  cursor:pointer;
+}
+
+body.node-tools-floating #leftPanel.collapsed{
+  transform:none;
+  opacity:0;
+  pointer-events:none;
+  visibility:hidden;
+}
+
 @media (max-width: 1180px){
   #topMenuBar{ flex-wrap:wrap; }
   #topMenuMenus{ order:3; width:100%; flex-wrap:wrap; }
@@ -1070,6 +1282,27 @@ body.menu-ui #inspectorPopupBtn.active{
   #zoomPanBar{left:50%;right:auto;bottom:10px;transform:translateX(-50%);justify-content:center;flex-wrap:wrap;max-width:calc(100vw - 20px);}
   #overviewPanel{right:10px;bottom:94px;width:200px;}
   #overviewCanvas{height:124px;}
+  body.inspector-floating #rightPanel{
+    width:min(92vw, 380px);
+  }
+  body.node-tools-floating #leftPanel{
+    width:min(92vw, 360px);
+  }
+  #layersPanel{
+    left:10px;
+    top:94px;
+    width:min(92vw, 340px);
+  }
+  #flowPanel{
+    left:10px;
+    top:120px;
+    width:min(92vw, 320px);
+  }
+  #nodeStylePanel{
+    right:10px;
+    top:146px;
+    width:min(92vw, 360px);
+  }
 }
 </style>
 </head>
@@ -1140,10 +1373,21 @@ body.menu-ui #inspectorPopupBtn.active{
         <button id="clearFilters" type="button" class="menu-item" role="menuitem">Clear filters</button>
         <button id="enableAllWatching" type="button" class="menu-item" role="menuitem">Turn on watching for all nodes</button>
         <button id="disableAllWatching" type="button" class="menu-item" role="menuitem">Turn off watching for all nodes</button>
+        <button id="openFlowPanelBtn" type="button" class="menu-item" role="menuitem">Open Flow panel</button>
+        <button id="openLayersPanelBtn" type="button" class="menu-item" role="menuitem">Open Layers panel</button>
+        <button id="viewSplashScreenBtn" type="button" class="menu-item" role="menuitem">View splash screen</button>
+        <button id="resetOverviewPositionBtn" type="button" class="menu-item" role="menuitem">Reset overview position</button>
+      </div>
+    </div>
+    <div class="menu-dropdown" data-menu="options">
+      <button type="button" class="btn menu-trigger" aria-expanded="false" aria-haspopup="true">Options</button>
+      <div class="menu-panel" role="menu" aria-label="Options menu" style="min-width:220px;">
+        <button id="toggleZoomToNewNodeBtn" type="button" class="menu-item" role="menuitem" aria-pressed="true">Zoom to New Node: On</button>
       </div>
     </div>
   </div>
   <div id="topActionStateDisplay" title="No toggled actions active" aria-live="polite">Modes: none</div>
+  <span id="unsavedChip" class="top-state-chip" data-mode="unsaved" title="Unsaved changes" style="display:none" aria-live="polite">● Unsaved</span>
   <div id="watchChangeIndicator" title="Upstream watch change detected — click to dismiss">⬤ Watch change</div>
   <div id="lastLoadedFileDisplay" title="No file loaded" aria-live="polite">Last loaded: none</div>
   <button id="inspectorPopupBtn" type="button" class="btn" aria-label="Toggle inspector popup" aria-expanded="false">Inspector</button>
@@ -1153,43 +1397,32 @@ body.menu-ui #inspectorPopupBtn.active{
 
 <div class="app" id="appRoot">
   <div class="panel" id="leftPanel" aria-label="Tool panel">
-    <div class="panel-header">
+    <div class="panel-header" id="nodeToolsHeader">
       <div style="display:flex;align-items:center;gap:8px">
-        <h4 style="margin:0;color:var(--accent)">🛠 Node Tools</h4>
+        <h4 id="nodeToolsDragHandle" style="margin:0;color:var(--accent)">🛠 Node Tools</h4>
       </div>
-      <button id="toggleLeft" class="collapse-btn" aria-label="Collapse left panel" aria-expanded="true">◀</button>
+      <div class="panel-header-actions">
+        <button id="nodeToolsFloatBtn" class="collapse-btn" type="button" aria-label="Toggle node tools floating mode" aria-pressed="false" title="Toggle node tools floating mode">Float</button>
+        <button id="toggleLeft" class="collapse-btn" aria-label="Collapse left panel" aria-expanded="true">◀</button>
+      </div>
     </div>
 
     <div class="tool-section">
       <div class="toolbar" role="toolbar" aria-label="Node tools">
         <button id="addNode" type="button" class="btn tool-btn" aria-label="Add node"><span class="icon">➕</span><span>Add node</span></button>
+        <button id="deleteBtn" type="button" class="btn tool-btn" aria-label="Delete selected"><span class="icon">🗑️</span><span>Delete</span></button>
+        <button id="copyBtn" type="button" class="btn tool-btn"><span class="icon">📄</span><span>Copy</span></button>
+        <button id="pasteBtn" type="button" class="btn tool-btn"><span class="icon">📋</span><span>Paste</span></button>
+
+        <h4 style="margin:10px 0 2px 0;color:var(--accent)" title="Connection creation and link behavior options.">🔗 Links/Connections</h4>
         <button id="connectMode" type="button" class="btn tool-btn" aria-pressed="false"><span class="icon">🔗</span><span>Connect</span></button>
         <div id="connectionStyleRow" role="group" aria-label="Default connection line style" style="display:flex;gap:4px;padding-left:32px;margin-top:-2px">
           <button id="routeCurvedBtn" type="button" class="btn primary" aria-pressed="true" title="New connections use curved (Bezier) lines" style="padding:3px 8px;font-size:12px">↗ Curved</button>
           <button id="routeOrthogonalBtn" type="button" class="btn" aria-pressed="false" title="New connections use orthogonal (right-angle) lines" style="padding:3px 8px;font-size:12px">┐ Ortho</button>
           <button id="routeStraightBtn" type="button" class="btn" aria-pressed="false" title="New connections use straight lines" style="padding:3px 8px;font-size:12px">╱ Straight</button>
         </div>
-        <button id="deleteBtn" type="button" class="btn tool-btn" aria-label="Delete selected"><span class="icon">🗑️</span><span>Delete</span></button>
-        <button id="copyBtn" type="button" class="btn tool-btn"><span class="icon">📄</span><span>Copy</span></button>
-        <button id="pasteBtn" type="button" class="btn tool-btn"><span class="icon">📋</span><span>Paste</span></button>
-
-        <!-- New: allow parallel links toggle -->
-        <div style="height:8px"></div>
         <button id="toggleParallel" type="button" class="btn tool-btn" aria-pressed="false"><span class="icon">🧷</span><span>Allow parallel links</span></button>
 
-      </div>
-    </div>
-
-    <div class="tool-section" aria-label="Flow animation controls">
-      <h4 style="margin:6px 0 6px 0;color:var(--accent)" title="Turn flow animation on/off and control particle count. Set Particle limit to 0 to disable spawning while keeping animation ready.">✨ Flow Animation</h4>
-      <div class="flow-controls" role="group" aria-label="Flow animation controls">
-        <label for="flowToggle" title="Enable or disable animated packet flow.">Enable animation</label>
-        <input id="flowToggle" type="checkbox"  aria-label="Toggle flow animation"/>
-      </div>
-      <div class="flow-controls" role="group" aria-label="Particle limit control">
-        <label for="particleLimit" title="Maximum number of animated particles. Set to 0 to stop spawning.">Particle limit</label>
-        <input id="particleLimit" type="range" min="0" max="1000" step="10" value="300" aria-label="Max particles"/>
-        <span id="particleLimitVal" class="small">300</span>
       </div>
     </div>
 
@@ -1205,15 +1438,6 @@ body.menu-ui #inspectorPopupBtn.active{
         <input id="boundaryStepInput" type="range" min="0" max="30" step="1" value="10" aria-label="Boundary summary nesting percentage step"/>
         <span id="boundaryStepVal" class="small">10%</span>
       </div>
-    </div>
-
-    <div class="tool-section" id="layersSection" aria-label="Layers">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-        <h4 style="margin:0;color:var(--accent)" title="Manage diagram layers. New nodes are added to the active layer (highlighted in blue).">◫ Layers</h4>
-        <span style="font-size:11px;color:var(--muted)">Active = new items</span>
-      </div>
-      <div id="layersList" class="layers-list" role="list" aria-label="Layers"></div>
-      <button id="addLayerBtn" type="button" class="add-layer-btn" aria-label="Add new layer">＋ Add layer</button>
     </div>
 
     <div style="margin-top:12px">
@@ -1240,18 +1464,19 @@ body.menu-ui #inspectorPopupBtn.active{
   </div>
 
   <div class="panel right" id="rightPanel" aria-label="Inspector">
-    <div class="panel-header">
-      <h3 style="margin:0 0 10px 0;color:var(--accent)">Inspector</h3>
-      <button id="toggleRight" class="collapse-btn" aria-label="Collapse inspector panel" aria-expanded="true">◀</button>
+    <div class="panel-header" id="inspectorHeader">
+      <h3 id="inspectorDragHandle" style="margin:0 0 10px 0;color:var(--accent)">Inspector</h3>
+      <div class="panel-header-actions">
+        <button id="inspectorFloatBtn" class="collapse-btn" type="button" aria-label="Toggle inspector floating mode" aria-pressed="false" title="Toggle inspector floating mode">Float</button>
+        <button id="toggleRight" class="collapse-btn" aria-label="Collapse inspector panel" aria-expanded="true">◀</button>
+      </div>
     </div>
 
     <div class="section" id="nodeInspector">
       <div class="controls-row"><strong id="selType">None selected</strong></div>
-
       <div class="inspector-row">
         <label for="labelInput">Label</label>
         <input id="labelInput" aria-label="Node label" placeholder="Label" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
-        <button id="nodeLabelRotateBtn" class="btn" type="button" style="padding:4px 8px;font-size:11px;min-width:32px" title="Toggle label orientation (H/V)">H</button>
       </div>
       <div class="inspector-row" style="margin-top:2px;padding-left:86px">
         <div style="color:var(--muted);font-size:11px">Alt+drag label text on canvas to reposition</div>
@@ -1276,46 +1501,10 @@ body.menu-ui #inspectorPopupBtn.active{
           <option value="processSite">Process Site</option>
           <option value="product">Product</option>
           <option value="productSplitter">Product Splitter</option>
-          <option value="router">Router</option>
+          <option value="router">Network Device</option>
           <option value="provider">Provider</option>
           <option value="providerSite">Provider Site</option>
         </select>
-      </div>
-
-      <div class="inspector-row">
-        <label for="widthInput">Width</label>
-        <input id="widthInput" aria-label="Node width" type="number" min="40" style="width:120px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
-     </div>
-      <div class="inspector-row">
-        <label for="heightInput">Height</label>
-        <input id="heightInput" aria-label="Node height" type="number" min="30" style="width:120px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;">
-      </div>
-
-      <!-- Shape, Color, Opacity below Height -->
-      <div class="inspector-row">
-        <label for="shapeSelect">Shape</label>
-        <select id="shapeSelect" class="select-input" aria-label="Node shape" style="flex:1">
-          <option value="rect">Rectangle</option>
-          <option value="round">Rounded Rectangle</option>
-          <option value="ellipse">Ellipse</option>
-          <option value="diamond">Diamond</option>
-          <option value="arrow">Arrow</option>
-          <option value="polygon">Polygon</option>
-        </select>
-      </div>
-
-      <div class="inspector-row">
-        <label for="colorInput">Color</label>
-        <input id="colorInput" class="color-input" type="color" aria-label="Node color" value="#b7b7b7">
-        <button id="nodeColorLastBtn" class="btn" type="button" style="padding:3px 7px;font-size:11px" title="Apply last used node color">↺ Last</button>
-        <div style="flex:1;color:var(--muted);font-size:13px">Node fill color</div>
-      </div>
-
-      <div class="inspector-row" id="opacityRow" style="margin-top:8px; display:flex;">
-        <label for="opacityInput">Opacity</label>
-        <input id="opacityInput" type="range" min="0" max="100" step="1" value="100" aria-label="Node opacity" />
-        <input id="opacityNum" class="range-num" type="number" min="0" max="100" value="100" aria-label="Node opacity percentage" />
-        <div style="flex:1;color:var(--muted);font-size:13px">0 = fully transparent (fill), 100 = opaque</div>
       </div>
 
       <div class="inspector-row" id="statusRow">
@@ -1369,62 +1558,6 @@ body.menu-ui #inspectorPopupBtn.active{
 
       <div class="section-divider" aria-hidden="true"></div>
 
-      <!-- font/text configuration -->
-      <div class="inspector-row">
-        <label for="textAlignSelect">Text</label>
-        <select id="textAlignSelect" class="select-input" aria-label="Text alignment" style="flex:1">
-          <option value="start">Left</option>
-          <option value="middle">Center</option>
-          <option value="end">Right</option>
-        </select>
-      </div>
-
-      <div class="inspector-row" id="labelVPosRow" style="margin-top:8px; display:none">
-        <label for="labelVPosSelect">Vertical position</label>
-        <select id="labelVPosSelect" class="select-input" aria-label="Label vertical position" style="flex:1">
-          <option value="top">Top</option>
-          <option value="middle">Middle</option>
-          <option value="bottom">Bottom</option>
-        </select>
-      </div>
-
-      <div class="inspector-row" id="fontFamilyRow" style="margin-top:8px;">
-        <label for="fontFamilySelect">Font</label>
-        <select id="fontFamilySelect" class="select-input" aria-label="Node font family" style="flex:1">
-          <option value="Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial">Inter (system)</option>
-          <option value="Arial, Helvetica, sans-serif">Arial</option>
-          <option value="Roboto, Arial, sans-serif">Roboto</option>
-          <option value="Georgia, serif">Georgia (serif)</option>
-          <option value="'Courier New', monospace">Monospace</option>
-        </select>
-      </div>
-
-      <div class="inspector-row" id="fontStyleRow" style="margin-top:8px;">
-        <label for="fontStyleSelect">Style</label>
-        <select id="fontStyleSelect" class="select-input" aria-label="Node font style" style="flex:1">
-          <option value="normal">Normal</option>
-          <option value="italic">Italic</option>
-          <option value="bold">Bold</option>
-          <option value="bold-italic">Bold + Italic</option>
-        </select>
-      </div>
-
-      <div class="inspector-row" id="fontSizeRow" style="margin-top:8px; display:flex;">
-        <label for="fontSizeInput">Font size</label>
-        <input id="fontSizeInput" type="range" min="8" max="128" step="1" value="13" aria-label="Node font size" />
-        <input id="fontSizeNum" class="range-num" type="number" min="8" max="128" value="13" aria-label="Node font size number" />
-        <div style="flex:1;color:var(--muted);font-size:13px">Change node label font size (px)</div>
-      </div>
-
-      <div class="inspector-row" id="fontColorRow" style="margin-top:8px; display:flex;">
-        <label for="fontColorInput">Font color</label>
-        <input id="fontColorInput" class="color-input" type="color" aria-label="Node font color" value="#0f1724">
-        <button id="fontColorLastBtn" class="btn" type="button" style="padding:3px 7px;font-size:11px" title="Apply last used font color">↺ Last</button>
-        <div style="flex:1;color:var(--muted);font-size:13px">Node label color</div>
-      </div>
-
-      <div class="section-divider" aria-hidden="true"></div>
-
       <div class="inspector-row" id="urlRow" style="margin-top:8px">
         <label for="urlInput">URL</label>
         <input id="urlInput" type="url" aria-label="Node URL" placeholder="https://example.com" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
@@ -1433,6 +1566,12 @@ body.menu-ui #inspectorPopupBtn.active{
       <div class="inspector-row" id="commentRow" style="margin-top:8px; display:flex;">
         <label for="commentInput">Details</label>
         <textarea id="commentInput" aria-label="Comment" placeholder="Comment" style="width:100%;height:60px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe"></textarea>
+      </div>
+
+      <div class="inspector-row" style="margin-top:8px">
+        <label>Node styles</label>
+        <button id="openNodeStylePanelBtn" class="btn" type="button" style="padding:6px 10px;font-size:12px" title="Open or close Node Styles panel">Open Styles</button>
+        <div style="flex:1;color:var(--muted);font-size:12px">Height, width, shape, text and font controls</div>
       </div>
 
       <div class="section-divider" aria-hidden="true"></div>
@@ -1503,13 +1642,13 @@ body.menu-ui #inspectorPopupBtn.active{
         <div class="hint" style="margin-top:8px">Use separate popups for channel add/delete, raw JSON edits, and route mapping. Traffic cannot flow through mux/demux links unless both the incoming and outgoing links are connected via a mapped channel.</div>
       </div>
 
-      <!-- Router configuration area -->
+      <!-- Network Device configuration area -->
       <div id="routerConfig" style="margin-top:12px; display:none">
-        <strong>Router configuration</strong>
+        <strong>Network Device configuration</strong>
         <div style="margin-top:10px; display:grid; gap:8px">
-          <button id="openRouterConfigBtn" class="btn" type="button" style="width:100%">Open Router Config...</button>
+          <button id="openRouterConfigBtn" class="btn" type="button" style="width:100%">Open Network Device Config...</button>
         </div>
-        <div class="hint" style="margin-top:8px">Forward traffic to specific output links based on product name matching. Rules are evaluated top-to-bottom; first match wins. The default route is used when no rule matches.</div>
+        <div class="hint" style="margin-top:8px">Forward traffic to specific output links based on product name matching. All matching rules are applied; if none match, the default route is used.</div>
       </div>
 
       <!-- Link inspector -->
@@ -1632,11 +1771,13 @@ body.menu-ui #inspectorPopupBtn.active{
       <div id="waypointControls" style="margin-top:8px; display:none">
         <button id="addWaypointBtn" class="btn" type="button">Add Waypoint</button>
         <button id="clearWaypointsBtn" class="btn" type="button">Clear Waypoints</button>
-        <div style="margin-top:6px; display:flex;gap:8px">
-          <button id="resetEndpointsBtn" class="btn" type="button" style="flex:1">Reset Endpoints</button>
-        </div>
         <div class="hint" style="margin-top:6px">Click "Add Waypoint" then click on the link to place a waypoint. Drag waypoints to reshape the line.</div>
         <div class="hint" style="margin-top:6px"><strong>Endpoint handles:</strong> Drag the <span style="color:#f97316">●</span> (source) or <span style="color:#22c55e">●</span> (target) circles to attach links to any point on a node's border.</div>
+      </div>
+
+      <div id="resetEndpointsRow" class="inspector-row" style="margin-top:8px; display:none">
+        <div style="flex:1"></div>
+        <button id="resetEndpointsBtn" class="btn" type="button" style="min-width:170px">Reset Endpoints</button>
       </div>
 
       <div class="hint" style="margin-top:6px">Use <strong>multiplexed</strong> + <strong>mux inputs</strong> to indicate which upstream product nodes are bundled on this link. Use <strong>Allowed inputs</strong> to whitelist which mux inputs are permitted downstream (demux output links). Rules support <code>*</code> wildcards and exclusions with <code>!</code> (example: <code>*2*, !29</code>).</div>
@@ -1855,9 +1996,9 @@ body.menu-ui #inspectorPopupBtn.active{
   </div>
 </div>
 
-<!-- Router Config modal for router nodes -->
-<div id="routerConfigModal" role="dialog" aria-hidden="true" aria-label="Router configuration" class="floating-ui-panel" style="display:none; width:640px; max-width:calc(100% - 32px); max-height:80vh; overflow:auto; background:#1e2d42; border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:8px; z-index:300007; box-shadow:0 12px 36px rgba(2,6,23,0.6)">
-  <h4 id="routerConfigTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Router Config — <span id="routerConfigNodeLabel"></span></h4>
+<!-- Network Device Config modal for router nodes -->
+<div id="routerConfigModal" role="dialog" aria-hidden="true" aria-label="Network Device configuration" class="floating-ui-panel" style="display:none; width:640px; max-width:calc(100% - 32px); max-height:80vh; overflow:auto; background:#1e2d42; border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:8px; z-index:300007; box-shadow:0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="routerConfigTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Network Device Config — <span id="routerConfigNodeLabel"></span></h4>
 
   <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:6px">Routing Rules</div>
   <div class="hint" style="margin-bottom:8px; font-size:11px">Rules are matched top-to-bottom. Each row accepts a comma-separated mini-rule list using allowed-input logic, e.g. <code>Data A,*Video,!Test</code>.</div>
@@ -1880,6 +2021,144 @@ body.menu-ui #inspectorPopupBtn.active{
   </div>
 </div>
 
+<div class="panel" id="layersPanel" aria-label="Layers panel" hidden>
+  <div class="panel-header" id="layersPanelHeader">
+    <h4 style="margin:0;color:var(--accent)" title="Manage diagram layers. New nodes are added to the active layer.">◫ Layers</h4>
+    <div class="panel-header-actions">
+      <button id="layersPanelCloseBtn" class="collapse-btn" type="button" aria-label="Close layers panel" title="Close layers panel">✕</button>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:4px">
+    <span style="font-size:11px;color:var(--muted)">Active = new items</span>
+  </div>
+  <div id="layersList" class="layers-list" role="list" aria-label="Layers"></div>
+  <button id="addLayerBtn" type="button" class="add-layer-btn" aria-label="Add new layer">＋ Add layer</button>
+</div>
+
+<div class="panel" id="flowPanel" aria-label="Flow panel" hidden>
+  <div class="panel-header" id="flowPanelHeader">
+    <h4 style="margin:0;color:var(--accent)" title="Turn flow animation on/off and control particle count.">✨ Flow Animation</h4>
+    <div class="panel-header-actions">
+      <button id="flowPanelCloseBtn" class="collapse-btn" type="button" aria-label="Close flow panel" title="Close flow panel">✕</button>
+    </div>
+  </div>
+  <div class="flow-controls" role="group" aria-label="Flow animation controls">
+    <label for="flowToggle" title="Enable or disable animated packet flow.">Enable animation</label>
+    <input id="flowToggle" type="checkbox" aria-label="Toggle flow animation"/>
+  </div>
+  <div class="flow-controls" role="group" aria-label="Particle limit control">
+    <label for="particleLimit" title="Maximum number of animated particles. Set to 0 to stop spawning.">Particle limit</label>
+    <input id="particleLimit" type="range" min="0" max="1000" step="10" value="300" aria-label="Max particles"/>
+    <span id="particleLimitVal" class="small">300</span>
+  </div>
+</div>
+
+<div class="panel" id="nodeStylePanel" aria-label="Node style panel" hidden>
+  <div class="panel-header" id="nodeStylePanelHeader">
+    <h4 style="margin:0;color:var(--accent)">Node Styles</h4>
+    <div class="panel-header-actions">
+      <button id="nodeStylePanelDockBtn" class="collapse-btn" type="button" aria-label="Dock node style panel" aria-pressed="false" title="Dock node style panel">Dock</button>
+      <button id="nodeStylePanelCloseBtn" class="collapse-btn" type="button" aria-label="Close node style panel" title="Close node style panel">✕</button>
+    </div>
+  </div>
+
+  <div class="inspector-row" style="margin-top:10px">
+    <label for="widthInput">Width</label>
+    <input id="widthInput" aria-label="Node width" type="number" min="40" style="width:120px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe">
+    <div style="flex:1;color:var(--muted);font-size:12px">Node width in pixels</div>
+  </div>
+  <div class="inspector-row">
+    <label for="heightInput">Height</label>
+    <input id="heightInput" aria-label="Node height" type="number" min="30" style="width:120px;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe;">
+    <div style="flex:1;color:var(--muted);font-size:12px">Node height in pixels</div>
+  </div>
+
+  <div class="inspector-row">
+    <label for="shapeSelect">Shape</label>
+    <select id="shapeSelect" class="select-input" aria-label="Node shape" style="flex:1">
+      <option value="rect">Rectangle</option>
+      <option value="round">Rounded Rectangle</option>
+      <option value="ellipse">Ellipse</option>
+      <option value="diamond">Diamond</option>
+      <option value="arrow">Arrow</option>
+      <option value="polygon">Polygon</option>
+    </select>
+  </div>
+
+  <div class="inspector-row">
+    <label for="colorInput">Color</label>
+    <input id="colorInput" class="color-input" type="color" aria-label="Node color" value="#b7b7b7">
+    <button id="nodeColorLastBtn" class="btn" type="button" style="padding:3px 7px;font-size:11px" title="Apply last used node color">↺ Last</button>
+    <div style="flex:1;color:var(--muted);font-size:13px">Node fill color</div>
+  </div>
+
+  <div class="inspector-row" id="opacityRow" style="margin-top:8px; display:flex;">
+    <label for="opacityInput">Opacity</label>
+    <input id="opacityInput" type="range" min="0" max="100" step="1" value="100" aria-label="Node opacity" />
+    <input id="opacityNum" class="range-num" type="number" min="0" max="100" value="100" aria-label="Node opacity percentage" />
+    <div style="flex:1;color:var(--muted);font-size:13px">0 = fully transparent (fill), 100 = opaque</div>
+  </div>
+
+  <div class="inspector-row">
+    <label for="textAlignSelect">Text</label>
+    <select id="textAlignSelect" class="select-input" aria-label="Text alignment" style="flex:1">
+      <option value="start">Left</option>
+      <option value="middle">Center</option>
+      <option value="end">Right</option>
+    </select>
+  </div>
+
+  <div class="inspector-row" style="margin-top:8px;">
+    <label for="nodeLabelRotateBtn">H/V position</label>
+    <button id="nodeLabelRotateBtn" class="btn" type="button" style="padding:4px 8px;font-size:11px;min-width:42px" title="Toggle label orientation (H/V)">H</button>
+    <div style="flex:1;color:var(--muted);font-size:12px">Horizontal/vertical text orientation</div>
+  </div>
+
+  <div class="inspector-row" id="labelVPosRow" style="margin-top:8px; display:none">
+    <label for="labelVPosSelect">Vertical position</label>
+    <select id="labelVPosSelect" class="select-input" aria-label="Label vertical position" style="flex:1">
+      <option value="top">Top</option>
+      <option value="middle">Middle</option>
+      <option value="bottom">Bottom</option>
+    </select>
+  </div>
+
+  <div class="inspector-row" id="fontFamilyRow" style="margin-top:8px;">
+    <label for="fontFamilySelect">Font</label>
+    <select id="fontFamilySelect" class="select-input" aria-label="Node font family" style="flex:1">
+      <option value="Inter, system-ui, -apple-system, Roboto, 'Segoe UI', Arial">Inter (system)</option>
+      <option value="Arial, Helvetica, sans-serif">Arial</option>
+      <option value="Roboto, Arial, sans-serif">Roboto</option>
+      <option value="Georgia, serif">Georgia (serif)</option>
+      <option value="'Courier New', monospace">Monospace</option>
+    </select>
+  </div>
+
+  <div class="inspector-row" id="fontStyleRow" style="margin-top:8px;">
+    <label for="fontStyleSelect">Style</label>
+    <select id="fontStyleSelect" class="select-input" aria-label="Node font style" style="flex:1">
+      <option value="normal">Normal</option>
+      <option value="italic">Italic</option>
+      <option value="bold">Bold</option>
+      <option value="bold-italic">Bold + Italic</option>
+    </select>
+  </div>
+
+  <div class="inspector-row" id="fontSizeRow" style="margin-top:8px; display:flex;">
+    <label for="fontSizeInput">Font size</label>
+    <input id="fontSizeInput" type="range" min="8" max="128" step="1" value="13" aria-label="Node font size" />
+    <input id="fontSizeNum" class="range-num" type="number" min="8" max="128" value="13" aria-label="Node font size number" />
+    <div style="flex:1;color:var(--muted);font-size:13px">Change node label font size (px)</div>
+  </div>
+
+  <div class="inspector-row" id="fontColorRow" style="margin-top:8px; display:flex;">
+    <label for="fontColorInput">Font color</label>
+    <input id="fontColorInput" class="color-input" type="color" aria-label="Node font color" value="#0f1724">
+    <button id="fontColorLastBtn" class="btn" type="button" style="padding:3px 7px;font-size:11px" title="Apply last used font color">↺ Last</button>
+    <div style="flex:1;color:var(--muted);font-size:13px">Node label color</div>
+  </div>
+</div>
+
 <div id="zoomPanBar">
   <button id="zoomOut" type="button" aria-label="Zoom out">-</button>
   <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
@@ -1899,7 +2178,10 @@ body.menu-ui #inspectorPopupBtn.active{
 
 <div id="overviewPanel" role="region" aria-label="Overview map" aria-hidden="false">
   <div id="overviewHeader">
-    <span>Overview</span>
+    <span class="overview-title">
+      <span>Overview</span>
+      <button id="overviewFloatBtn" class="collapse-btn" type="button" aria-label="Toggle overview floating mode" aria-pressed="false" title="Toggle overview floating mode">Float</button>
+    </span>
     <span id="overviewScale">100%</span>
   </div>
   <canvas id="overviewCanvas" width="220" height="148" aria-label="Overview mini map"></canvas>
@@ -1948,7 +2230,27 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const leftExpander = document.getElementById('leftExpander');
   const rightExpander = document.getElementById('rightExpander');
   const nodeToolsHamburger = document.getElementById('nodeToolsHamburger');
+  const nodeToolsFloatBtn = document.getElementById('nodeToolsFloatBtn');
+  const nodeToolsHeader = document.getElementById('nodeToolsHeader');
   const inspectorPopupBtn = document.getElementById('inspectorPopupBtn');
+  const inspectorFloatBtn = document.getElementById('inspectorFloatBtn');
+  const inspectorHeader = document.getElementById('inspectorHeader');
+  const openNodeStylePanelBtn = document.getElementById('openNodeStylePanelBtn');
+  const nodeStylePanel = document.getElementById('nodeStylePanel');
+  const nodeStylePanelHeader = document.getElementById('nodeStylePanelHeader');
+  const nodeStylePanelDockBtn = document.getElementById('nodeStylePanelDockBtn');
+  const nodeStylePanelCloseBtn = document.getElementById('nodeStylePanelCloseBtn');
+  const layersPanel = document.getElementById('layersPanel');
+  const layersPanelHeader = document.getElementById('layersPanelHeader');
+  const layersPanelCloseBtn = document.getElementById('layersPanelCloseBtn');
+  const openLayersPanelBtn = document.getElementById('openLayersPanelBtn');
+  const flowPanel = document.getElementById('flowPanel');
+  const flowPanelHeader = document.getElementById('flowPanelHeader');
+  const flowPanelCloseBtn = document.getElementById('flowPanelCloseBtn');
+  const openFlowPanelBtn = document.getElementById('openFlowPanelBtn');
+  const viewSplashScreenBtn = document.getElementById('viewSplashScreenBtn');
+  const resetOverviewPositionBtn = document.getElementById('resetOverviewPositionBtn');
+  const toggleZoomToNewNodeBtn = document.getElementById('toggleZoomToNewNodeBtn');
   const topMenuBar = document.getElementById('topMenuBar');
   const topActionStateDisplay = document.getElementById('topActionStateDisplay');
   const lastLoadedFileDisplay = document.getElementById('lastLoadedFileDisplay');
@@ -2027,31 +2329,347 @@ document.addEventListener('DOMContentLoaded', ()=> {
   }
 
   function setLeftCollapsed(collapsed, save=true){
-    document.documentElement.style.setProperty('--left-width', collapsed ? '0px' : '280px');
+    const floating = document.body.classList.contains('node-tools-floating');
+    document.documentElement.style.setProperty('--left-width', (collapsed || floating) ? '0px' : '280px');
     leftPanel.classList.toggle('collapsed', collapsed);
     toggleLeftBtn.setAttribute('aria-expanded', String(!collapsed));
     if(nodeToolsHamburger){
       nodeToolsHamburger.setAttribute('aria-expanded', String(!collapsed));
       nodeToolsHamburger.classList.toggle('active', !collapsed);
     }
-    leftExpander.style.display = collapsed ? 'flex' : 'none';
+    leftExpander.style.display = (collapsed && !floating) ? 'flex' : 'none';
     leftExpander.setAttribute('aria-hidden', String(!collapsed));
     if(save) localStorage.setItem('topo_left_collapsed', collapsed ? '1' : '0');
   }
   function setRightCollapsed(collapsed, save=true){
-    document.documentElement.style.setProperty('--right-width', collapsed ? '0px' : '320px');
+    const floating = document.body.classList.contains('inspector-floating');
+    document.documentElement.style.setProperty('--right-width', (collapsed || floating) ? '0px' : '320px');
     rightPanel.classList.toggle('collapsed', collapsed);
     toggleRightBtn.setAttribute('aria-expanded', String(!collapsed));
     if(inspectorPopupBtn){
       inspectorPopupBtn.setAttribute('aria-expanded', String(!collapsed));
       inspectorPopupBtn.classList.toggle('active', !collapsed);
     }
-    rightExpander.style.display = collapsed ? 'flex' : 'none';
+    rightExpander.style.display = (collapsed && !floating) ? 'flex' : 'none';
     rightExpander.setAttribute('aria-hidden', String(!collapsed));
+    if(collapsed) setNodeStylePanelOpen(false);
     if(save) localStorage.setItem('topo_right_collapsed', collapsed ? '1' : '0');
+  }
+  function clampInspectorPosition(){
+    if(!document.body.classList.contains('inspector-floating')) return;
+    const rect = rightPanel.getBoundingClientRect();
+    const margin = 8;
+    const minTop = 62;
+    let left = parseFloat(rightPanel.style.left);
+    let top = parseFloat(rightPanel.style.top);
+    if(!Number.isFinite(left)) left = Math.max(margin, window.innerWidth - rect.width - 10);
+    if(!Number.isFinite(top)) top = Math.max(minTop, Math.min(window.innerHeight - rect.height - margin, 86));
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+    left = Math.min(Math.max(margin, left), maxLeft);
+    top = Math.min(Math.max(minTop, top), maxTop);
+    rightPanel.style.left = `${Math.round(left)}px`;
+    rightPanel.style.top = `${Math.round(top)}px`;
+    rightPanel.style.right = 'auto';
+    rightPanel.style.bottom = 'auto';
+  }
+  function saveInspectorPosition(){
+    if(!document.body.classList.contains('inspector-floating')) return;
+    try{
+      localStorage.setItem('topo_inspector_position', JSON.stringify({ left:rightPanel.style.left, top:rightPanel.style.top }));
+    }catch(e){}
+  }
+  function restoreInspectorPosition(){
+    try{
+      const raw = localStorage.getItem('topo_inspector_position');
+      if(!raw) return;
+      const pos = JSON.parse(raw);
+      if(pos && typeof pos.left === 'string' && pos.left.trim()) rightPanel.style.left = pos.left;
+      if(pos && typeof pos.top === 'string' && pos.top.trim()) rightPanel.style.top = pos.top;
+    }catch(e){}
+    clampInspectorPosition();
+  }
+  function setInspectorFloating(enabled, save=true){
+    document.body.classList.toggle('inspector-floating', enabled);
+    if(inspectorFloatBtn){
+      inspectorFloatBtn.setAttribute('aria-pressed', String(enabled));
+      inspectorFloatBtn.textContent = enabled ? 'Dock' : 'Float';
+      inspectorFloatBtn.title = enabled ? 'Dock inspector in side panel' : 'Float inspector panel';
+    }
+    if(enabled){
+      if(rightPanel.classList.contains('collapsed')) setRightCollapsed(false, false);
+      restoreInspectorPosition();
+      document.documentElement.style.setProperty('--right-width', '0px');
+      rightExpander.style.display = 'none';
+    }else{
+      rightPanel.style.left = '';
+      rightPanel.style.top = '';
+      rightPanel.style.right = '';
+      rightPanel.style.bottom = '';
+      document.documentElement.style.setProperty('--right-width', rightPanel.classList.contains('collapsed') ? '0px' : '320px');
+      rightExpander.style.display = rightPanel.classList.contains('collapsed') ? 'flex' : 'none';
+    }
+    if(save){
+      try{ localStorage.setItem('topo_inspector_floating', enabled ? '1' : '0'); }catch(e){}
+    }
+  }
+  function clampNodeToolsPosition(){
+    if(!document.body.classList.contains('node-tools-floating')) return;
+    const rect = leftPanel.getBoundingClientRect();
+    const margin = 8;
+    const minTop = 62;
+    let left = parseFloat(leftPanel.style.left);
+    let top = parseFloat(leftPanel.style.top);
+    if(!Number.isFinite(left)) left = 10;
+    if(!Number.isFinite(top)) top = Math.max(minTop, Math.min(window.innerHeight - rect.height - margin, 86));
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+    left = Math.min(Math.max(margin, left), maxLeft);
+    top = Math.min(Math.max(minTop, top), maxTop);
+    leftPanel.style.left = `${Math.round(left)}px`;
+    leftPanel.style.top = `${Math.round(top)}px`;
+    leftPanel.style.right = 'auto';
+    leftPanel.style.bottom = 'auto';
+  }
+  function saveNodeToolsPosition(){
+    if(!document.body.classList.contains('node-tools-floating')) return;
+    try{
+      localStorage.setItem('topo_node_tools_position', JSON.stringify({ left:leftPanel.style.left, top:leftPanel.style.top }));
+    }catch(e){}
+  }
+  function restoreNodeToolsPosition(){
+    try{
+      const raw = localStorage.getItem('topo_node_tools_position');
+      if(!raw) return;
+      const pos = JSON.parse(raw);
+      if(pos && typeof pos.left === 'string' && pos.left.trim()) leftPanel.style.left = pos.left;
+      if(pos && typeof pos.top === 'string' && pos.top.trim()) leftPanel.style.top = pos.top;
+    }catch(e){}
+    clampNodeToolsPosition();
+  }
+  function setNodeToolsFloating(enabled, save=true){
+    document.body.classList.toggle('node-tools-floating', enabled);
+    if(nodeToolsFloatBtn){
+      nodeToolsFloatBtn.setAttribute('aria-pressed', String(enabled));
+      nodeToolsFloatBtn.textContent = enabled ? 'Dock' : 'Float';
+      nodeToolsFloatBtn.title = enabled ? 'Dock node tools in side panel' : 'Float node tools panel';
+    }
+    if(enabled){
+      if(leftPanel.classList.contains('collapsed')) setLeftCollapsed(false, false);
+      restoreNodeToolsPosition();
+      document.documentElement.style.setProperty('--left-width', '0px');
+      leftExpander.style.display = 'none';
+    }else{
+      leftPanel.style.left = '';
+      leftPanel.style.top = '';
+      leftPanel.style.right = '';
+      leftPanel.style.bottom = '';
+      document.documentElement.style.setProperty('--left-width', leftPanel.classList.contains('collapsed') ? '0px' : '280px');
+      leftExpander.style.display = leftPanel.classList.contains('collapsed') ? 'flex' : 'none';
+    }
+    if(save){
+      try{ localStorage.setItem('topo_node_tools_floating', enabled ? '1' : '0'); }catch(e){}
+    }
+  }
+  function clampLayersPanelPosition(){
+    if(!layersPanel || layersPanel.hidden) return;
+    const rect = layersPanel.getBoundingClientRect();
+    const margin = 8;
+    const minTop = 62;
+    let left = parseFloat(layersPanel.style.left);
+    let top = parseFloat(layersPanel.style.top);
+    if(!Number.isFinite(left)) left = 18;
+    if(!Number.isFinite(top)) top = Math.max(minTop, Math.min(window.innerHeight - rect.height - margin, 86));
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+    left = Math.min(Math.max(margin, left), maxLeft);
+    top = Math.min(Math.max(minTop, top), maxTop);
+    layersPanel.style.left = `${Math.round(left)}px`;
+    layersPanel.style.top = `${Math.round(top)}px`;
+    layersPanel.style.right = 'auto';
+    layersPanel.style.bottom = 'auto';
+  }
+  function saveLayersPanelPosition(){
+    if(!layersPanel || layersPanel.hidden) return;
+    try{
+      localStorage.setItem('topo_layers_panel_position', JSON.stringify({ left: layersPanel.style.left, top: layersPanel.style.top }));
+    }catch(e){}
+  }
+  function restoreLayersPanelPosition(){
+    if(!layersPanel) return;
+    try{
+      const raw = localStorage.getItem('topo_layers_panel_position');
+      if(!raw) return;
+      const pos = JSON.parse(raw);
+      if(pos && typeof pos.left === 'string' && pos.left.trim()) layersPanel.style.left = pos.left;
+      if(pos && typeof pos.top === 'string' && pos.top.trim()) layersPanel.style.top = pos.top;
+    }catch(e){}
+    clampLayersPanelPosition();
+  }
+  function setLayersPanelOpen(open, save=true){
+    if(!layersPanel) return;
+    layersPanel.hidden = !open;
+    if(openLayersPanelBtn) openLayersPanelBtn.textContent = open ? 'Hide Layers panel' : 'Open Layers panel';
+    if(open){
+      restoreLayersPanelPosition();
+      renderLayersPanel();
+      clampLayersPanelPosition();
+    }
+    if(save){
+      try{ localStorage.setItem('topo_layers_panel_open', open ? '1' : '0'); }catch(e){}
+    }
+  }
+  function clampFlowPanelPosition(){
+    if(!flowPanel || flowPanel.hidden) return;
+    const rect = flowPanel.getBoundingClientRect();
+    const margin = 8;
+    const minTop = 62;
+    let left = parseFloat(flowPanel.style.left);
+    let top = parseFloat(flowPanel.style.top);
+    if(!Number.isFinite(left)) left = 372;
+    if(!Number.isFinite(top)) top = Math.max(minTop, Math.min(window.innerHeight - rect.height - margin, 86));
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+    left = Math.min(Math.max(margin, left), maxLeft);
+    top = Math.min(Math.max(minTop, top), maxTop);
+    flowPanel.style.left = `${Math.round(left)}px`;
+    flowPanel.style.top = `${Math.round(top)}px`;
+    flowPanel.style.right = 'auto';
+    flowPanel.style.bottom = 'auto';
+  }
+  function saveFlowPanelPosition(){
+    if(!flowPanel || flowPanel.hidden) return;
+    try{
+      localStorage.setItem('topo_flow_panel_position', JSON.stringify({ left: flowPanel.style.left, top: flowPanel.style.top }));
+    }catch(e){}
+  }
+  function restoreFlowPanelPosition(){
+    if(!flowPanel) return;
+    try{
+      const raw = localStorage.getItem('topo_flow_panel_position');
+      if(!raw) return;
+      const pos = JSON.parse(raw);
+      if(pos && typeof pos.left === 'string' && pos.left.trim()) flowPanel.style.left = pos.left;
+      if(pos && typeof pos.top === 'string' && pos.top.trim()) flowPanel.style.top = pos.top;
+    }catch(e){}
+    clampFlowPanelPosition();
+  }
+  function setFlowPanelOpen(open, save=true){
+    if(!flowPanel) return;
+    flowPanel.hidden = !open;
+    if(openFlowPanelBtn) openFlowPanelBtn.textContent = open ? 'Hide Flow panel' : 'Open Flow panel';
+    if(open){
+      restoreFlowPanelPosition();
+      clampFlowPanelPosition();
+    }
+    if(save){
+      try{ localStorage.setItem('topo_flow_panel_open', open ? '1' : '0'); }catch(e){}
+    }
+  }
+  function clampNodeStylePanelPosition(){
+    if(!nodeStylePanel || nodeStylePanel.hidden || nodeStylePanelDocked) return;
+    const rect = nodeStylePanel.getBoundingClientRect();
+    const margin = 8;
+    const minTop = 62;
+    let left = parseFloat(nodeStylePanel.style.left);
+    let top = parseFloat(nodeStylePanel.style.top);
+    if(!Number.isFinite(left)) left = Math.max(margin, window.innerWidth - rect.width - 404);
+    if(!Number.isFinite(top)) top = Math.max(minTop, Math.min(window.innerHeight - rect.height - margin, 86));
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+    left = Math.min(Math.max(margin, left), maxLeft);
+    top = Math.min(Math.max(minTop, top), maxTop);
+    nodeStylePanel.style.left = `${Math.round(left)}px`;
+    nodeStylePanel.style.top = `${Math.round(top)}px`;
+    nodeStylePanel.style.right = 'auto';
+    nodeStylePanel.style.bottom = 'auto';
+  }
+  function saveNodeStylePanelPosition(){
+    if(!nodeStylePanel || nodeStylePanel.hidden || nodeStylePanelDocked) return;
+    try{
+      localStorage.setItem('topo_node_style_panel_position', JSON.stringify({ left: nodeStylePanel.style.left, top: nodeStylePanel.style.top }));
+    }catch(e){}
+  }
+  function restoreNodeStylePanelPosition(){
+    if(!nodeStylePanel || nodeStylePanelDocked) return;
+    try{
+      const raw = localStorage.getItem('topo_node_style_panel_position');
+      if(!raw) return;
+      const pos = JSON.parse(raw);
+      if(pos && typeof pos.left === 'string' && pos.left.trim()) nodeStylePanel.style.left = pos.left;
+      if(pos && typeof pos.top === 'string' && pos.top.trim()) nodeStylePanel.style.top = pos.top;
+    }catch(e){}
+    clampNodeStylePanelPosition();
+  }
+
+  const nodeStylePanelOriginalParent = nodeStylePanel ? nodeStylePanel.parentNode : null;
+  const nodeStylePanelOriginalNextSibling = nodeStylePanel ? nodeStylePanel.nextSibling : null;
+  let nodeStylePanelDocked = false;
+
+  function setNodeStylePanelDocked(docked, save=true){
+    if(!nodeStylePanel || !rightPanel) return;
+    nodeStylePanelDocked = !!docked;
+    document.body.classList.toggle('node-style-docked', nodeStylePanelDocked);
+
+    if(nodeStylePanelDockBtn){
+      nodeStylePanelDockBtn.setAttribute('aria-pressed', String(nodeStylePanelDocked));
+      nodeStylePanelDockBtn.textContent = nodeStylePanelDocked ? 'Float' : 'Dock';
+      nodeStylePanelDockBtn.title = nodeStylePanelDocked ? 'Detach node style panel from inspector' : 'Dock node style panel to inspector';
+      nodeStylePanelDockBtn.setAttribute('aria-label', nodeStylePanelDocked ? 'Float node style panel' : 'Dock node style panel');
+    }
+
+    if(nodeStylePanelDocked){
+      if(nodeStylePanel.parentNode !== rightPanel) rightPanel.appendChild(nodeStylePanel);
+      nodeStylePanel.style.left = '';
+      nodeStylePanel.style.top = '';
+      nodeStylePanel.style.right = '';
+      nodeStylePanel.style.bottom = '';
+    } else {
+      if(nodeStylePanelOriginalParent){
+        if(nodeStylePanelOriginalNextSibling && nodeStylePanelOriginalNextSibling.parentNode === nodeStylePanelOriginalParent){
+          nodeStylePanelOriginalParent.insertBefore(nodeStylePanel, nodeStylePanelOriginalNextSibling);
+        } else {
+          nodeStylePanelOriginalParent.appendChild(nodeStylePanel);
+        }
+      }
+      if(!nodeStylePanel.hidden){
+        restoreNodeStylePanelPosition();
+        clampNodeStylePanelPosition();
+      }
+    }
+
+    if(save){
+      try{ localStorage.setItem('topo_node_style_docked', nodeStylePanelDocked ? '1' : '0'); }catch(e){}
+    }
+  }
+
+  function setNodeStylePanelOpen(open){
+    if(!nodeStylePanel) return;
+    if(open && rightPanel && rightPanel.classList.contains('collapsed')) setRightCollapsed(false, false);
+    nodeStylePanel.hidden = !open;
+    if(openNodeStylePanelBtn) openNodeStylePanelBtn.textContent = open ? 'Close Styles' : 'Open Styles';
+    if(open){
+      if(nodeStylePanelDocked){
+        if(nodeStylePanel.parentNode !== rightPanel) rightPanel.appendChild(nodeStylePanel);
+      } else {
+        restoreNodeStylePanelPosition();
+        clampNodeStylePanelPosition();
+      }
+    }
   }
   toggleLeftBtn.addEventListener('click', ()=> setLeftCollapsed(!leftPanel.classList.contains('collapsed')));
   toggleRightBtn.addEventListener('click', ()=> setRightCollapsed(!rightPanel.classList.contains('collapsed')));
+  if(nodeToolsFloatBtn) nodeToolsFloatBtn.addEventListener('click', ()=> setNodeToolsFloating(!document.body.classList.contains('node-tools-floating')));
+  if(inspectorFloatBtn) inspectorFloatBtn.addEventListener('click', ()=> setInspectorFloating(!document.body.classList.contains('inspector-floating')));
+  if(openNodeStylePanelBtn) openNodeStylePanelBtn.addEventListener('click', ()=> setNodeStylePanelOpen(!nodeStylePanel || nodeStylePanel.hidden));
+  if(nodeStylePanelDockBtn) nodeStylePanelDockBtn.addEventListener('click', ()=> setNodeStylePanelDocked(!nodeStylePanelDocked));
+  if(nodeStylePanelCloseBtn) nodeStylePanelCloseBtn.addEventListener('click', ()=> setNodeStylePanelOpen(false));
+  if(openFlowPanelBtn) openFlowPanelBtn.addEventListener('click', ()=> setFlowPanelOpen(!flowPanel || flowPanel.hidden));
+  if(flowPanelCloseBtn) flowPanelCloseBtn.addEventListener('click', ()=> setFlowPanelOpen(false));
+  if(openLayersPanelBtn) openLayersPanelBtn.addEventListener('click', ()=> setLayersPanelOpen(!layersPanel || layersPanel.hidden));
+  if(layersPanelCloseBtn) layersPanelCloseBtn.addEventListener('click', ()=> setLayersPanelOpen(false));
+  if(resetOverviewPositionBtn) resetOverviewPositionBtn.addEventListener('click', ()=> resetOverviewPanelPosition());
+  if(toggleZoomToNewNodeBtn) toggleZoomToNewNodeBtn.addEventListener('click', ()=> setZoomToNewNodeEnabled(!zoomToNewNodeEnabled));
   const watchChangeIndicator = document.getElementById('watchChangeIndicator');
   if(watchChangeIndicator) watchChangeIndicator.addEventListener('click', ()=>{
     nodes.forEach(n => { if(n && n.watchTraffic && n.watchHasTrafficChange){ n.watchHasTrafficChange = false; n.watchTrafficDiff = null; } });
@@ -2065,6 +2683,319 @@ document.addEventListener('DOMContentLoaded', ()=> {
     setLeftCollapsed(localStorage.getItem('topo_left_collapsed') !== '0', false);
     setRightCollapsed(localStorage.getItem('topo_right_collapsed') === '1', false);
   }catch(e){}
+  try{
+    setNodeToolsFloating(localStorage.getItem('topo_node_tools_floating') === '1', false);
+  }catch(e){}
+  try{
+    setInspectorFloating(localStorage.getItem('topo_inspector_floating') === '1', false);
+  }catch(e){}
+  try{
+    setLayersPanelOpen(localStorage.getItem('topo_layers_panel_open') === '1', false);
+  }catch(e){}
+  try{
+    setFlowPanelOpen(localStorage.getItem('topo_flow_panel_open') === '1', false);
+  }catch(e){}
+  try{
+    setZoomToNewNodeEnabled(localStorage.getItem('topo_zoom_to_new_node') !== '0', false);
+  }catch(e){}
+  setNodeStylePanelOpen(false);
+  try{
+    setNodeStylePanelDocked(localStorage.getItem('topo_node_style_docked') === '1', false);
+  }catch(e){}
+  let nodeToolsDragState = null;
+  if(nodeToolsHeader){
+    nodeToolsHeader.addEventListener('pointerdown', (e)=>{
+      if(!document.body.classList.contains('node-tools-floating')) return;
+      if(e.button !== 0) return;
+      if(e.target && e.target.closest && e.target.closest('button,input,select,textarea,a,label')) return;
+      const rect = leftPanel.getBoundingClientRect();
+      nodeToolsDragState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        startLeft: rect.left,
+        startTop: rect.top
+      };
+      if(typeof nodeToolsHeader.setPointerCapture === 'function'){
+        try{ nodeToolsHeader.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      e.preventDefault();
+    });
+  }
+  let inspectorDragState = null;
+  if(inspectorHeader){
+    inspectorHeader.addEventListener('pointerdown', (e)=>{
+      if(!document.body.classList.contains('inspector-floating')) return;
+      if(e.button !== 0) return;
+      if(e.target && e.target.closest && e.target.closest('button,input,select,textarea,a,label')) return;
+      const rect = rightPanel.getBoundingClientRect();
+      inspectorDragState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        startLeft: rect.left,
+        startTop: rect.top
+      };
+      if(typeof inspectorHeader.setPointerCapture === 'function'){
+        try{ inspectorHeader.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      e.preventDefault();
+    });
+  }
+  let layersPanelDragState = null;
+  if(layersPanelHeader){
+    layersPanelHeader.addEventListener('pointerdown', (e)=>{
+      if(!layersPanel || layersPanel.hidden) return;
+      if(e.button !== 0) return;
+      if(e.target && e.target.closest && e.target.closest('button,input,select,textarea,a,label')) return;
+      const rect = layersPanel.getBoundingClientRect();
+      layersPanelDragState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        startLeft: rect.left,
+        startTop: rect.top
+      };
+      if(typeof layersPanelHeader.setPointerCapture === 'function'){
+        try{ layersPanelHeader.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      e.preventDefault();
+    });
+  }
+  let flowPanelDragState = null;
+  if(flowPanelHeader){
+    flowPanelHeader.addEventListener('pointerdown', (e)=>{
+      if(!flowPanel || flowPanel.hidden) return;
+      if(e.button !== 0) return;
+      if(e.target && e.target.closest && e.target.closest('button,input,select,textarea,a,label')) return;
+      const rect = flowPanel.getBoundingClientRect();
+      flowPanelDragState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        startLeft: rect.left,
+        startTop: rect.top
+      };
+      if(typeof flowPanelHeader.setPointerCapture === 'function'){
+        try{ flowPanelHeader.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      e.preventDefault();
+    });
+  }
+  let nodeStylePanelDragState = null;
+  if(nodeStylePanelHeader){
+    nodeStylePanelHeader.addEventListener('pointerdown', (e)=>{
+      if(!nodeStylePanel || nodeStylePanel.hidden || nodeStylePanelDocked) return;
+      if(e.button !== 0) return;
+      if(e.target && e.target.closest && e.target.closest('button,input,select,textarea,a,label')) return;
+      const rect = nodeStylePanel.getBoundingClientRect();
+      nodeStylePanelDragState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        startLeft: rect.left,
+        startTop: rect.top
+      };
+      if(typeof nodeStylePanelHeader.setPointerCapture === 'function'){
+        try{ nodeStylePanelHeader.setPointerCapture(e.pointerId); }catch(err){}
+      }
+      e.preventDefault();
+    });
+  }
+  document.addEventListener('pointermove', (e)=>{
+    if(nodeToolsDragState && document.body.classList.contains('node-tools-floating')){
+      const dx = e.clientX - nodeToolsDragState.startX;
+      const dy = e.clientY - nodeToolsDragState.startY;
+      leftPanel.style.left = `${Math.round(nodeToolsDragState.startLeft + dx)}px`;
+      leftPanel.style.top = `${Math.round(nodeToolsDragState.startTop + dy)}px`;
+      leftPanel.style.right = 'auto';
+      leftPanel.style.bottom = 'auto';
+      clampNodeToolsPosition();
+    }
+    if(inspectorDragState && document.body.classList.contains('inspector-floating')){
+      const dx = e.clientX - inspectorDragState.startX;
+      const dy = e.clientY - inspectorDragState.startY;
+      rightPanel.style.left = `${Math.round(inspectorDragState.startLeft + dx)}px`;
+      rightPanel.style.top = `${Math.round(inspectorDragState.startTop + dy)}px`;
+      rightPanel.style.right = 'auto';
+      rightPanel.style.bottom = 'auto';
+      clampInspectorPosition();
+    }
+    if(layersPanelDragState && layersPanel && !layersPanel.hidden){
+      const dx = e.clientX - layersPanelDragState.startX;
+      const dy = e.clientY - layersPanelDragState.startY;
+      layersPanel.style.left = `${Math.round(layersPanelDragState.startLeft + dx)}px`;
+      layersPanel.style.top = `${Math.round(layersPanelDragState.startTop + dy)}px`;
+      layersPanel.style.right = 'auto';
+      layersPanel.style.bottom = 'auto';
+      clampLayersPanelPosition();
+    }
+    if(flowPanelDragState && flowPanel && !flowPanel.hidden){
+      const dx = e.clientX - flowPanelDragState.startX;
+      const dy = e.clientY - flowPanelDragState.startY;
+      flowPanel.style.left = `${Math.round(flowPanelDragState.startLeft + dx)}px`;
+      flowPanel.style.top = `${Math.round(flowPanelDragState.startTop + dy)}px`;
+      flowPanel.style.right = 'auto';
+      flowPanel.style.bottom = 'auto';
+      clampFlowPanelPosition();
+    }
+    if(overviewPanelDragState && overviewPanel && !overviewPanel.hidden && overviewFloating){
+      const dx = e.clientX - overviewPanelDragState.startX;
+      const dy = e.clientY - overviewPanelDragState.startY;
+      overviewPanel.style.left = `${Math.round(overviewPanelDragState.startLeft + dx)}px`;
+      overviewPanel.style.top = `${Math.round(overviewPanelDragState.startTop + dy)}px`;
+      overviewPanel.style.right = 'auto';
+      overviewPanel.style.bottom = 'auto';
+      clampOverviewPanelPosition();
+    }
+    if(nodeStylePanelDragState && nodeStylePanel && !nodeStylePanel.hidden){
+      const dx = e.clientX - nodeStylePanelDragState.startX;
+      const dy = e.clientY - nodeStylePanelDragState.startY;
+      nodeStylePanel.style.left = `${Math.round(nodeStylePanelDragState.startLeft + dx)}px`;
+      nodeStylePanel.style.top = `${Math.round(nodeStylePanelDragState.startTop + dy)}px`;
+      nodeStylePanel.style.right = 'auto';
+      nodeStylePanel.style.bottom = 'auto';
+      clampNodeStylePanelPosition();
+    }
+  });
+  document.addEventListener('pointerup', ()=>{
+    if(nodeToolsDragState){
+      nodeToolsDragState = null;
+      saveNodeToolsPosition();
+    }
+    if(inspectorDragState){
+      inspectorDragState = null;
+      saveInspectorPosition();
+    }
+    if(layersPanelDragState){
+      layersPanelDragState = null;
+      saveLayersPanelPosition();
+    }
+    if(flowPanelDragState){
+      flowPanelDragState = null;
+      saveFlowPanelPosition();
+    }
+    if(overviewPanelDragState){
+      overviewPanelDragState = null;
+      saveOverviewPanelPosition();
+    }
+    if(nodeStylePanelDragState){
+      nodeStylePanelDragState = null;
+      saveNodeStylePanelPosition();
+    }
+  });
+  window.addEventListener('resize', ()=>{
+    if(document.body.classList.contains('node-tools-floating')){
+      clampNodeToolsPosition();
+      saveNodeToolsPosition();
+    }
+    if(document.body.classList.contains('inspector-floating')){
+      clampInspectorPosition();
+      saveInspectorPosition();
+    }
+    if(layersPanel && !layersPanel.hidden){
+      clampLayersPanelPosition();
+      saveLayersPanelPosition();
+    }
+    if(flowPanel && !flowPanel.hidden){
+      clampFlowPanelPosition();
+      saveFlowPanelPosition();
+    }
+    if(overviewPanel && !overviewPanel.hidden){
+      clampOverviewPanelPosition();
+      saveOverviewPanelPosition();
+    }
+    if(nodeStylePanel && !nodeStylePanel.hidden){
+      clampNodeStylePanelPosition();
+      saveNodeStylePanelPosition();
+    }
+  });
+
+  function clampOverviewPanelPosition(){
+    if(!overviewPanel || overviewPanel.hidden || !overviewFloating) return;
+    const rect = overviewPanel.getBoundingClientRect();
+    const margin = 8;
+    const minTop = 62;
+    let left = parseFloat(overviewPanel.style.left);
+    let top = parseFloat(overviewPanel.style.top);
+    if(!Number.isFinite(left)) left = Math.max(margin, window.innerWidth - rect.width - 10);
+    if(!Number.isFinite(top)) top = Math.max(minTop, Math.min(window.innerHeight - rect.height - margin, 86));
+    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+    const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+    left = Math.min(Math.max(margin, left), maxLeft);
+    top = Math.min(Math.max(minTop, top), maxTop);
+    overviewPanel.style.left = `${Math.round(left)}px`;
+    overviewPanel.style.top = `${Math.round(top)}px`;
+    overviewPanel.style.right = 'auto';
+    overviewPanel.style.bottom = 'auto';
+  }
+
+  function saveOverviewPanelPosition(){
+    if(!overviewPanel || overviewPanel.hidden || !overviewFloating) return;
+    try{
+      localStorage.setItem('topo_overview_panel_position', JSON.stringify({ left: overviewPanel.style.left, top: overviewPanel.style.top }));
+    }catch(e){}
+  }
+
+  function restoreOverviewPanelPosition(){
+    if(!overviewPanel) return;
+    try{
+      const raw = localStorage.getItem('topo_overview_panel_position');
+      if(!raw) return;
+      const pos = JSON.parse(raw);
+      if(pos && typeof pos.left === 'string' && pos.left.trim()) overviewPanel.style.left = pos.left;
+      if(pos && typeof pos.top === 'string' && pos.top.trim()) overviewPanel.style.top = pos.top;
+    }catch(e){}
+    clampOverviewPanelPosition();
+  }
+
+  function setOverviewFloating(enabled, save=true){
+    if(!overviewPanel) return;
+    overviewFloating = !!enabled;
+    document.body.classList.toggle('overview-floating', overviewFloating);
+    if(overviewFloatBtn){
+      overviewFloatBtn.setAttribute('aria-pressed', String(overviewFloating));
+      overviewFloatBtn.textContent = overviewFloating ? 'Dock' : 'Float';
+      overviewFloatBtn.title = overviewFloating ? 'Dock overview panel' : 'Float overview panel';
+    }
+    if(overviewFloating){
+      restoreOverviewPanelPosition();
+      clampOverviewPanelPosition();
+    } else {
+      overviewPanel.style.left = '';
+      overviewPanel.style.top = '';
+      overviewPanel.style.right = '';
+      overviewPanel.style.bottom = '';
+      overviewPanel.style.width = '240px';
+    }
+    if(save){
+      try{ localStorage.setItem('topo_overview_floating', overviewFloating ? '1' : '0'); }catch(e){}
+    }
+    drawOverviewPanel();
+  }
+
+  function resetOverviewPanelPosition(){
+    try{ localStorage.removeItem('topo_overview_panel_position'); }catch(e){}
+    overviewPanelDragState = null;
+    if(overviewPanel){
+      overviewPanel.style.left = '';
+      overviewPanel.style.top = '';
+      overviewPanel.style.right = '18px';
+      overviewPanel.style.bottom = '74px';
+    }
+    setOverviewFloating(false, true);
+  }
+
+  let zoomToNewNodeEnabled = true;
+
+  function setZoomToNewNodeEnabled(enabled, save=true){
+    zoomToNewNodeEnabled = !!enabled;
+    if(toggleZoomToNewNodeBtn){
+      toggleZoomToNewNodeBtn.setAttribute('aria-pressed', String(zoomToNewNodeEnabled));
+      toggleZoomToNewNodeBtn.textContent = `Zoom to New Node: ${zoomToNewNodeEnabled ? 'On' : 'Off'}`;
+      toggleZoomToNewNodeBtn.title = zoomToNewNodeEnabled
+        ? 'Disable automatic zoom/center when adding a new node'
+        : 'Enable automatic zoom/center when adding a new node';
+    }
+    if(save){
+      try{ localStorage.setItem('topo_zoom_to_new_node', zoomToNewNodeEnabled ? '1' : '0'); }catch(e){}
+    }
+  }
 
   // Core DOM refs
   const svg = document.getElementById('svgRoot');
@@ -2074,6 +3005,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const nodesG = document.getElementById('nodes');
   const mainPanel = document.getElementById('mainPanel');
   const overviewPanel = document.getElementById('overviewPanel');
+  const overviewHeader = document.getElementById('overviewHeader');
+  const overviewFloatBtn = document.getElementById('overviewFloatBtn');
   const overviewCanvas = document.getElementById('overviewCanvas');
   const overviewScale = document.getElementById('overviewScale');
   const toggleOverviewBtn = document.getElementById('toggleOverview');
@@ -2087,6 +3020,64 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   const statusBar = document.getElementById('status');
   const tooltip = document.getElementById('tooltip');
+  const unsavedChip = document.getElementById('unsavedChip');
+  const splashVersion = document.getElementById('splashVersion');
+  let isDirty = false;
+  let savedHistoryIndex = -1;
+
+  // App versioning: major is source-controlled, minor increments on each change.
+  const APP_VERSION_MAJOR = 2;
+  const APP_VERSION_STORAGE_KEY = 'topo_app_version';
+  let appVersionMinor = 0;
+
+  function saveAppVersionState(){
+    try{
+      localStorage.setItem(APP_VERSION_STORAGE_KEY, JSON.stringify({ major: APP_VERSION_MAJOR, minor: appVersionMinor }));
+    }catch(e){}
+  }
+
+  function loadAppVersionState(){
+    appVersionMinor = 0;
+    try{
+      const raw = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        const major = Number(parsed && parsed.major);
+        const minor = Number(parsed && parsed.minor);
+        if(major === APP_VERSION_MAJOR && Number.isFinite(minor) && minor >= 0){
+          appVersionMinor = Math.floor(minor);
+        }
+      }
+    }catch(e){}
+    saveAppVersionState();
+  }
+
+  function appVersionText(){
+    return `v${APP_VERSION_MAJOR}.${appVersionMinor}`;
+  }
+
+  function renderAppVersion(){
+    if(splashVersion) splashVersion.textContent = appVersionText();
+  }
+
+  function bumpMinorVersion(){
+    appVersionMinor += 1;
+    saveAppVersionState();
+    renderAppVersion();
+  }
+
+  loadAppVersionState();
+  renderAppVersion();
+  function setDirty(){
+    if(isDirty) return;
+    isDirty = true;
+    if(unsavedChip) unsavedChip.style.display = 'inline-flex';
+  }
+  function clearDirty(){
+    isDirty = false;
+    savedHistoryIndex = historyIndex;
+    if(unsavedChip) unsavedChip.style.display = 'none';
+  }
 
   // Flow UI
   const flowToggle = document.getElementById('flowToggle');
@@ -2317,6 +3308,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let lastWatchSnapshotSelectionNodeId = null;
   let connectMode = false, connectSource = null;
   let hoveredEndpointKey = null; // 'source' | 'target' | null — which endpoint handle the mouse is over
+  let activeEndpointKey = null; // 'source' | 'target' | null — endpoint targeted by keyboard nudging
 
   // view transform
   let zoom = 1, panX = 0, panY = 0;
@@ -2324,6 +3316,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const MAX_ZOOM = 8;
   let overviewVisible = true;
   let overviewDragging = false;
+  let overviewFloating = false;
+  let overviewPanelDragState = null;
   const overviewMap = {
     minX: 0,
     minY: 0,
@@ -2480,6 +3474,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return value;
   }
 
+  function getNodeTypeDisplayName(type){
+    const normalized = normalizeNodeType(type);
+    if(normalized === 'router') return 'Network Device';
+    return `${normalized.charAt(0).toUpperCase() + normalized.slice(1)}`;
+  }
+
   function isBoundarySummaryMode(){
     return dynamicZoomEnabled && zoom < 0.45;
   }
@@ -2500,11 +3500,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // Core model ops
   // -----------------
   function pushHistory(){
-    if(historyIndex < history.length - 1) history.splice(historyIndex+1);
+    if(historyIndex < history.length - 1){
+      // Branching away from saved index — it's no longer reachable
+      if(savedHistoryIndex > historyIndex) savedHistoryIndex = -1;
+      history.splice(historyIndex+1);
+    }
     const snapshot = JSON.stringify({nodes,links,layers,activeLayerId});
     history.push(snapshot);
-    if(history.length > HISTORY_LIMIT) history.shift();
+    if(history.length > HISTORY_LIMIT){
+      history.shift();
+      savedHistoryIndex--; // adjust for the removed entry
+    }
     historyIndex = history.length - 1;
+    bumpMinorVersion();
+    setDirty();
   }
   function applySnapshot(snapshotStr){
     try{
@@ -2566,8 +3575,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       updateInspector();
     }catch(e){ console.warn('restore snapshot failed',e); }
   }
-  function undo(){ if(historyIndex > 0){ historyIndex--; applySnapshot(history[historyIndex]); statusBar.textContent = 'Undone'; } }
-  function redo(){ if(historyIndex < history.length - 1){ historyIndex++; applySnapshot(history[historyIndex]); statusBar.textContent = 'Redone'; } }
+  function undo(){ if(historyIndex > 0){ historyIndex--; applySnapshot(history[historyIndex]); statusBar.textContent = 'Undone'; if(historyIndex === savedHistoryIndex) clearDirty(); } }
+  function redo(){ if(historyIndex < history.length - 1){ historyIndex++; applySnapshot(history[historyIndex]); statusBar.textContent = 'Redone'; if(historyIndex === savedHistoryIndex) clearDirty(); } }
 
   // Option: allow parallel links toggle (default false)
   let allowParallelLinks = false;
@@ -3100,6 +4109,95 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return dy >= 0 ? { x: 0.5, y: 1 } : { x: 0.5, y: 0 };
   }
 
+  function getFacingSide(node, otherNode){
+    if(!node || !otherNode) return null;
+    const cx = node.x + node.w / 2;
+    const cy = node.y + node.h / 2;
+    const ox = otherNode.x + otherNode.w / 2;
+    const oy = otherNode.y + otherNode.h / 2;
+    const dx = ox - cx;
+    const dy = oy - cy;
+    if(Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? 'right' : 'left';
+    return dy >= 0 ? 'bottom' : 'top';
+  }
+
+  function isSideCenterEndpointNorm(norm){
+    const n = sanitizeEndpointNorm(norm);
+    if(!n) return false;
+    const EPS = 1e-6;
+    const isNear = (a, b) => Math.abs(a - b) <= EPS;
+    if((isNear(n.x, 0) || isNear(n.x, 1)) && isNear(n.y, 0.5)) return true;
+    if((isNear(n.y, 0) || isNear(n.y, 1)) && isNear(n.x, 0.5)) return true;
+    return false;
+  }
+
+  function nearestEndpointSide(norm){
+    const n = sanitizeEndpointNorm(norm);
+    if(!n) return null;
+    const distances = [
+      { side: 'left', d: n.x },
+      { side: 'right', d: 1 - n.x },
+      { side: 'top', d: n.y },
+      { side: 'bottom', d: 1 - n.y }
+    ];
+    distances.sort((a, b) => a.d - b.d);
+    return distances[0].side;
+  }
+
+  function customEndpointNormForFacingSide(currentNorm, facingSide){
+    const n = sanitizeEndpointNorm(currentNorm);
+    if(!n || !facingSide) return undefined;
+    const offX = n.x - 0.5;
+    const offY = n.y - 0.5;
+    if(facingSide === 'left') return { x: 0, y: Math.max(0, Math.min(1, 0.5 + offY)) };
+    if(facingSide === 'right') return { x: 1, y: Math.max(0, Math.min(1, 0.5 + offY)) };
+    if(facingSide === 'top') return { x: Math.max(0, Math.min(1, 0.5 + offX)), y: 0 };
+    if(facingSide === 'bottom') return { x: Math.max(0, Math.min(1, 0.5 + offX)), y: 1 };
+    return undefined;
+  }
+
+  function refreshAutoFacingEndpointsForMovedNodes(movedNodeIds){
+    if(!Array.isArray(movedNodeIds) || movedNodeIds.length === 0) return;
+    const movedSet = new Set(movedNodeIds);
+    links.forEach(l => {
+      if(!l) return;
+      const src = nodesById.get(l.source);
+      const tgt = nodesById.get(l.target);
+      if(!src || !tgt) return;
+      if(!movedSet.has(src.id) && !movedSet.has(tgt.id)) return;
+
+      // Preserve custom endpoint attachment points; only auto-refresh default side-center endpoints.
+      const canAutoSource = !l.sourceDetachedPos && !l.lockedSourcePos;
+      const canAutoTarget = !l.targetDetachedPos && !l.lockedTargetPos;
+
+      if(canAutoSource){
+        if(!l.sourceEndpointNorm || isSideCenterEndpointNorm(l.sourceEndpointNorm)){
+          l.sourceEndpointNorm = getFacingSideCenterEndpointNorm(src, tgt);
+        } else {
+          const desiredSide = getFacingSide(src, tgt);
+          const currentSide = nearestEndpointSide(l.sourceEndpointNorm);
+          if(desiredSide && currentSide && desiredSide !== currentSide){
+            const nextNorm = customEndpointNormForFacingSide(l.sourceEndpointNorm, desiredSide);
+            if(nextNorm) l.sourceEndpointNorm = nextNorm;
+          }
+        }
+      }
+
+      if(canAutoTarget){
+        if(!l.targetEndpointNorm || isSideCenterEndpointNorm(l.targetEndpointNorm)){
+          l.targetEndpointNorm = getFacingSideCenterEndpointNorm(tgt, src);
+        } else {
+          const desiredSide = getFacingSide(tgt, src);
+          const currentSide = nearestEndpointSide(l.targetEndpointNorm);
+          if(desiredSide && currentSide && desiredSide !== currentSide){
+            const nextNorm = customEndpointNormForFacingSide(l.targetEndpointNorm, desiredSide);
+            if(nextNorm) l.targetEndpointNorm = nextNorm;
+          }
+        }
+      }
+    });
+  }
+
   function portPoint(node, other, customEndpointNorm, customEndpointAngle){
     const endpointPoint = endpointNormToWorld(node, customEndpointNorm);
     if(endpointPoint) return endpointPoint;
@@ -3124,6 +4222,35 @@ document.addEventListener('DOMContentLoaded', ()=> {
       else return { x: node.x + node.w/2, y: node.y };
     }
   }
+
+  function endpointTangentVector(node, worldPoint, endpointNorm, role){
+    if(!node) return null;
+    let side = null;
+
+    const norm = sanitizeEndpointNorm(endpointNorm);
+    if(norm) side = nearestEndpointSide(norm);
+
+    if(!side && worldPoint){
+      const dLeft = Math.abs(worldPoint.x - node.x);
+      const dRight = Math.abs(worldPoint.x - (node.x + node.w));
+      const dTop = Math.abs(worldPoint.y - node.y);
+      const dBottom = Math.abs(worldPoint.y - (node.y + node.h));
+      const ranked = [
+        { side: 'left', d: dLeft },
+        { side: 'right', d: dRight },
+        { side: 'top', d: dTop },
+        { side: 'bottom', d: dBottom }
+      ].sort((a, b) => a.d - b.d);
+      side = ranked[0].side;
+    }
+
+    if(!side) return null;
+    const isTarget = role === 'target';
+    if(side === 'left') return isTarget ? { x: 1, y: 0 } : { x: -1, y: 0 };
+    if(side === 'right') return isTarget ? { x: -1, y: 0 } : { x: 1, y: 0 };
+    if(side === 'top') return isTarget ? { x: 0, y: 1 } : { x: 0, y: -1 };
+    return isTarget ? { x: 0, y: -1 } : { x: 0, y: 1 };
+  }
   function cubicPoint(t, p0, p1, p2, p3){
     const u = 1 - t;
     const tt = t*t;
@@ -3137,20 +4264,42 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // Generate orthogonal (Manhattan) path between two points
   function orthogonalPath(a, b, waypoints = []){
-    let path = `M ${a.x} ${a.y}`;
-    
+    const MIN_SEG = 14;
+    const pts = [{ x: a.x, y: a.y }];
+
+    function pushPt(x, y){
+      const px = Number(x);
+      const py = Number(y);
+      if(!Number.isFinite(px) || !Number.isFinite(py)) return;
+      const last = pts[pts.length - 1];
+      if(last && Math.abs(last.x - px) < 0.01 && Math.abs(last.y - py) < 0.01) return;
+      pts.push({ x: px, y: py });
+    }
+
     if(Array.isArray(waypoints) && waypoints.length > 0){
-      // Use provided waypoints
+      // Use provided waypoints, but skip duplicates to avoid degenerate marker orientation.
       for(const wp of waypoints){
-        path += ` L ${wp.x} ${wp.y}`;
+        if(!wp) continue;
+        pushPt(wp.x, wp.y);
       }
     } else {
-      // Generate default waypoint at horizontal midpoint
-      const midX = a.x + (b.x - a.x) / 2;
-      path += ` L ${midX} ${a.y} L ${midX} ${b.y}`;
+      // Default dogleg at horizontal midpoint.
+      let midX = a.x + (b.x - a.x) / 2;
+      // If source/target are nearly vertically aligned, force a visible dogleg.
+      if(Math.abs(midX - a.x) < MIN_SEG && Math.abs(midX - b.x) < MIN_SEG){
+        const dir = (b.y >= a.y) ? 1 : -1;
+        midX = a.x + (dir * MIN_SEG);
+      }
+      pushPt(midX, a.y);
+      pushPt(midX, b.y);
     }
-    
-    path += ` L ${b.x} ${b.y}`;
+
+    pushPt(b.x, b.y);
+
+    let path = `M ${pts[0].x} ${pts[0].y}`;
+    for(let i = 1; i < pts.length; i++){
+      path += ` L ${pts[i].x} ${pts[i].y}`;
+    }
     return path;
   }
 
@@ -3563,9 +4712,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return !!(nodeObj && nodeObj.type === 'router');
   }
 
-  // Returns the output link ID for an incoming product, or null if no rule/default matches.
-  function getRouterOutputLinkForProduct(routerNode, productId){
+  // Returns all matching output link IDs for an incoming product.
+  // If rules match, return those; otherwise return default if available.
+  function getRouterOutputLinksForProduct(routerNode, productId){
     const rules = Array.isArray(routerNode.routingRules) ? routerNode.routingRules : [];
+    const matchedLinks = new Set();
     for(const rule of rules){
       if(!rule || typeof rule.productPattern !== 'string' || !rule.outputLinkId) continue;
       if(rule.suspended) continue;
@@ -3577,17 +4728,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
       // Router rule matching intentionally reuses the exact same matcher used by
       // link "allowed inputs" rules (wildcards, exclusions, alias resolution).
       if(listContainsProductRef(refs, productId)){
-        return rule.outputLinkId;
+        matchedLinks.add(rule.outputLinkId);
       }
     }
-    return routerNode.defaultOutputLinkId || null;
+    // If any explicit rules matched, use those; otherwise use default if available
+    if(matchedLinks.size > 0) return matchedLinks;
+    if(routerNode.defaultOutputLinkId) return new Set([routerNode.defaultOutputLinkId]);
+    return new Set();
   }
 
   function isRouterTraversalAllowed(fromNode, linkObj, productId){
     if(!isRouterNode(fromNode)) return true;
     if(!productId) return false;
-    const selectedLinkId = getRouterOutputLinkForProduct(fromNode, productId);
-    return !!selectedLinkId && selectedLinkId === linkObj.id;
+    const allowedLinkIds = getRouterOutputLinksForProduct(fromNode, productId);
+    return allowedLinkIds.has(linkObj.id);
   }
 
   function outgoingLiveLinks(nodeId){
@@ -3616,7 +4770,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(!existsRouter){
       const opt = document.createElement('option');
       opt.value = 'router';
-      opt.textContent = 'Router';
+      opt.textContent = 'Network Device';
       typeSelect.appendChild(opt);
     }
   })();
@@ -3900,15 +5054,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     if(candidates.length === 0) return null;
 
-    // Router node: select output link deterministically by product-name matching.
+    // Router node: apply all matching rules to route traffic on multiple paths.
     if(tgt.type === 'router'){
-      const targetLinkId = getRouterOutputLinkForProduct(tgt, incomingProduct);
-      if(!targetLinkId) return null;  // no matching rule → drop
-      const matched = candidates.filter(c => c.linkObj.id === targetLinkId);
-      if(matched.length === 0) return null;  // rule exists but link inactive
-      const chosen = matched[0];
-      const newP = spawnParticleOnLink(chosen.linkObj.id, { color: p.color, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null });
-      return newP;
+      const allowedLinkIds = getRouterOutputLinksForProduct(tgt, incomingProduct);
+      if(allowedLinkIds.size === 0) return null;  // no matching rule → drop
+      const matched = candidates.filter(c => allowedLinkIds.has(c.linkObj.id));
+      if(matched.length === 0) return null;  // rules exist but links inactive
+      // Spawn particles on ALL matching routes instead of just one
+      const spawnedParticles = [];
+      matched.forEach(chosen => {
+        const newP = spawnParticleOnLink(chosen.linkObj.id, { color: p.color, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null });
+        if(newP) spawnedParticles.push(newP);
+      });
+      // Return the first spawned particle (or null if none spawned)
+      return spawnedParticles.length > 0 ? spawnedParticles[0] : null;
     }
 
     // Prefer candidates whose destination node hasn't been visited yet so that
@@ -4252,6 +5411,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
     stopEmitFromProducts();
   }
 
+  function hasFlowSourceNodes(){
+    return nodes.some(n => n && (n.type === 'product' || n.type === 'productSplitter'));
+  }
+
   // Flow UI wiring
   particleLimitVal.textContent = String(maxParticles);
   particleLimit.addEventListener('input', (e)=>{
@@ -4264,6 +5427,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
   flowToggle.addEventListener('change', (e)=>{
     flowEnabled = !!e.target.checked;
     if(flowEnabled){
+      if(!hasFlowSourceNodes()){
+        flowEnabled = false;
+        flowToggle.checked = false;
+        stopAnimations();
+        statusBar.textContent = 'Flows disabled · Add a Product or Product Splitter first';
+        window.alert('Flow Animation requires at least one Product or Product Splitter node. Add one, connect it to another node then enable animation.');
+        updateTopActionStateDisplay();
+        return;
+      }
       startAnimations();
       statusBar.textContent = `Flows enabled · ${nodes.length} nodes`;
     } else {
@@ -5007,7 +6179,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(!node) return;
     const incomingLinks = links.filter(l => l.target === hoveredNodeId || (l.bidirectional && l.source === hoveredNodeId));
     const lines = [];
-    lines.push(`${node.type.charAt(0).toUpperCase() + node.type.slice(1)}: ${node.label || node.id}`);
+    lines.push(`${getNodeTypeDisplayName(node.type)}: ${node.label || node.id}`);
     if(node.type !== 'analyser'){
       lines.push(`Status: ${node.status}`);
       lines.push(`Mode: ${node.mode}`);
@@ -6251,15 +7423,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const ddy = b.y - a.y;
       let cx1, cy1, cx2, cy2;
 
-      if(Math.abs(ddx) >= Math.abs(ddy)){
-        const mid = ddx / 2;
-        cx1 = a.x + mid; cy1 = a.y;
-        cx2 = b.x - mid; cy2 = b.y;
-      } else {
-        const mid = ddy / 2;
-        cx1 = a.x; cy1 = a.y + mid;
-        cx2 = b.x; cy2 = b.y - mid;
-      }
+      // Curved routing control points use side-aware tangents so short diagonal
+      // links still enter/exit nodes with a natural arrow direction.
+      const dist = Math.hypot(ddx, ddy) || 1;
+      const baseHandle = Math.max(12, Math.min(96, dist * 0.42));
+      const handle = Math.min(baseHandle, dist * 0.75);
+      const fallbackDir = { x: ddx / dist, y: ddy / dist };
+      const sourceVec = endpointTangentVector(renderSourceNode, a, l.sourceEndpointNorm, 'source') || fallbackDir;
+      const targetVec = endpointTangentVector(renderTargetNode, b, l.targetEndpointNorm, 'target') || fallbackDir;
+      cx1 = a.x + sourceVec.x * handle;
+      cy1 = a.y + sourceVec.y * handle;
+      cx2 = b.x - targetVec.x * handle;
+      cy2 = b.y - targetVec.y * handle;
 
       // ---------- automatic offsetting for parallel links ----------
       // This section offsets cubic control points perpendicular to the baseline
@@ -6741,9 +7916,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           sourceEpt.setAttribute('stroke-width', 1.5);
           sourceEpt.setAttribute('cursor', 'grab');
           sourceEpt.style.pointerEvents = 'auto';
-          sourceEpt.addEventListener('pointerenter', () => { hoveredEndpointKey = 'source'; });
+          sourceEpt.addEventListener('pointerenter', () => { hoveredEndpointKey = 'source'; activeEndpointKey = 'source'; });
           sourceEpt.addEventListener('pointerleave', () => { if(hoveredEndpointKey === 'source') hoveredEndpointKey = null; });
           sourceEpt.addEventListener('pointerdown', (e) => {
+            activeEndpointKey = 'source';
             startLinkEndpointDrag(e, l, 'source', b);
           });
           waypointsGroup.appendChild(sourceEpt);
@@ -6758,9 +7934,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
           targetEpt.setAttribute('stroke-width', 1.5);
           targetEpt.setAttribute('cursor', 'grab');
           targetEpt.style.pointerEvents = 'auto';
-          targetEpt.addEventListener('pointerenter', () => { hoveredEndpointKey = 'target'; });
+          targetEpt.addEventListener('pointerenter', () => { hoveredEndpointKey = 'target'; activeEndpointKey = 'target'; });
           targetEpt.addEventListener('pointerleave', () => { if(hoveredEndpointKey === 'target') hoveredEndpointKey = null; });
           targetEpt.addEventListener('pointerdown', (e) => {
+            activeEndpointKey = 'target';
             startLinkEndpointDrag(e, l, 'target', a);
           });
           waypointsGroup.appendChild(targetEpt);
@@ -7291,33 +8468,6 @@ document.addEventListener('DOMContentLoaded', ()=> {
             txt.setAttribute('pointer-events', 'none');
             txt.textContent = '⇉';
             portsGroup.appendChild(txt);
-          } else if(n.type === 'router'){
-            // Router: multiple input circles on left, multiple output circles on right
-            // plus a diamond routing badge on top
-            const inLinks = links.filter(l => l.target === n.id || (l.bidirectional && l.source === n.id));
-            const outLinks = links.filter(l => l.source === n.id || (l.bidirectional && l.target === n.id));
-            const inCount = Math.max(1, inLinks.length || 2);
-            const outCount = Math.max(1, outLinks.length || 2);
-            for(let i=0;i<inCount;i++){
-              const cy = Math.round((h/(inCount+1))*(i+1));
-              const c = document.createElementNS(svgNS,'circle');
-              c.setAttribute('cx', -6); c.setAttribute('cy', cy); c.setAttribute('r', 5);
-              c.setAttribute('fill', '#111827'); c.setAttribute('stroke', '#ffffff'); c.setAttribute('stroke-width', 1);
-              portsGroup.appendChild(c);
-            }
-            for(let i=0;i<outCount;i++){
-              const cy = Math.round((h/(outCount+1))*(i+1));
-              const c = document.createElementNS(svgNS,'circle');
-              c.setAttribute('cx', w+6); c.setAttribute('cy', cy); c.setAttribute('r', 5);
-              c.setAttribute('fill', '#f59e0b'); c.setAttribute('stroke', '#78350f'); c.setAttribute('stroke-width', 1);
-              portsGroup.appendChild(c);
-            }
-            // diamond routing badge
-            const dx = Math.round(w/2), dy = -8, ds = 6;
-            const diamond = document.createElementNS(svgNS,'polygon');
-            diamond.setAttribute('points', `${dx},${dy-ds} ${dx+ds},${dy} ${dx},${dy+ds} ${dx-ds},${dy}`);
-            diamond.setAttribute('fill', '#f59e0b'); diamond.setAttribute('stroke', '#78350f'); diamond.setAttribute('stroke-width', 1);
-            portsGroup.appendChild(diamond);
           }
         }
       }
@@ -7639,6 +8789,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(muxInputsInput) muxInputsInput.value = '';
     if(muxInputsReverseInput) muxInputsReverseInput.value = '';
     if(reverseRuleInputs) reverseRuleInputs.style.display = 'none';
+    const resetEndpointsRow = document.getElementById('resetEndpointsRow');
+    if(resetEndpointsRow) resetEndpointsRow.style.display = 'none';
+    if(!(selected && selected.type === 'link')) activeEndpointKey = null;
 
     linkInspectorEl.style.display = 'none';
     linkInspectorEl.setAttribute('aria-hidden', 'true');
@@ -7729,6 +8882,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       linkInspectorEl.style.display = 'block';
       linkInspectorEl.setAttribute('aria-hidden', 'false');
       nodeInspectorEl.style.display = 'none';
+      if(resetEndpointsRow) resetEndpointsRow.style.display = 'flex';
       if(opacityRow) opacityRow.style.display = 'none';
       if(lockRow) lockRow.style.display = 'none';
       if(borderRow) borderRow.style.display = 'none';
@@ -7893,6 +9047,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(muxConfigModal && muxConfigModal.style.display === 'block') closeMuxConfigModal();
       const l = linksById.get(selected.id);
       if(!l){ selected=null; updateInspector(); return; }
+      if(!activeEndpointKey) activeEndpointKey = 'source';
       selTypeEl.textContent = `Link • ${l.id}`;
       refreshSelectedLinkConnectionStatus(l);
       if(linkLabelInput) linkLabelInput.value = l.label || '';
@@ -7955,6 +9110,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
             addWaypointBtn.classList.remove('active');
           }
         }
+      }
+      if(resetEndpointsRow){
+        resetEndpointsRow.style.display = 'flex';
       }
       if(muxInputsInput) muxInputsInput.value = (Array.isArray(l.muxInputs) && l.muxInputs.length > 0) ? l.muxInputs.join(',') : '';
 
@@ -9120,8 +10278,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     if(typing) return;
 
-    // Endpoint nudge: arrow keys while hovering a selected link's endpoint handle
-    if(hoveredEndpointKey && selected && selected.type === 'link' && /^Arrow/.test(e.key)){
+    // Endpoint nudge: arrow keys for the hovered endpoint, or the active endpoint key
+    // selected by reset/previous handle interaction.
+    if(selected && selected.type === 'link' && /^Arrow/.test(e.key)){
+      const endpointKeyForKeyboard = hoveredEndpointKey || activeEndpointKey;
+      if(!endpointKeyForKeyboard) {
+        // No endpoint target selected; allow link-translate handler below.
+      } else {
       const arrowDirs = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
       const dir = arrowDirs[e.key];
       if(dir){
@@ -9129,7 +10292,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         const step = e.shiftKey ? 5 : 1;
         const l = linksById.get(selected.id);
         if(l){
-          const keys = getLinkEndpointKeys(hoveredEndpointKey);
+          const keys = getLinkEndpointKeys(endpointKeyForKeyboard);
+          activeEndpointKey = endpointKeyForKeyboard;
 
           // Compute current world position of this endpoint
           let currentWorld = null;
@@ -9177,10 +10341,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
         }
         return;
       }
+      }
     }
 
     // Link translate: arrow keys while a link is selected (no endpoint hover) — move both endpoints
-    if(!hoveredEndpointKey && (selected && selected.type === 'link' || selectedLinks.size > 1) && /^Arrow/.test(e.key)){
+    if(!hoveredEndpointKey && !activeEndpointKey && (selected && selected.type === 'link' || selectedLinks.size > 1) && /^Arrow/.test(e.key)){
       const arrowDirs = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
       const dir = arrowDirs[e.key];
       if(dir){
@@ -9682,7 +10847,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const writable = await handle.createWritable();
           await writable.write(blob);
           await writable.close();
-          statusBar.textContent = 'Saved';
+          clearDirty(); statusBar.textContent = 'Saved';
           return;
         }catch(err){
           if(err && err.name === 'AbortError'){ statusBar.textContent = 'Save cancelled'; return; }
@@ -9693,7 +10858,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         a.download = suggestedName;
         a.click();
         setTimeout(()=> URL.revokeObjectURL(a.href), 1500);
-        statusBar.textContent = 'Downloaded';
+        clearDirty(); statusBar.textContent = 'Downloaded';
       })();
       return;
     }
@@ -9702,7 +10867,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     a.download = suggestedName;
     a.click();
     setTimeout(()=> URL.revokeObjectURL(a.href), 1500);
-    statusBar.textContent = 'Downloaded';
+    clearDirty(); statusBar.textContent = 'Downloaded';
   }
 
   // -----------------
@@ -10008,7 +11173,7 @@ if (fileInput) {
         scheduleRender();
         requestAnimationFrame(() => requestAnimationFrame(() => { fitToVisibleCanvas(); svg.focus(); }));
         setLastLoadedFileDisplay((inputEl && inputEl.value) || file.webkitRelativePath || file.name || 'unknown');
-        statusBar.textContent = `Loaded ${nodes.length} node(s) · ${links.length} link(s)`;
+        clearDirty(); statusBar.textContent = `Loaded ${nodes.length} node(s) · ${links.length} link(s)`;
         console.info(`Loaded topology (replaced): ${nodes.length} nodes, ${links.length} links`);
       } else {
         // Merge / append into existing diagram.
@@ -10153,7 +11318,7 @@ if (fileInput) {
         scheduleRender();
         requestAnimationFrame(() => requestAnimationFrame(() => { fitToVisibleCanvas(); svg.focus(); }));
         setLastLoadedFileDisplay((inputEl && inputEl.value) || file.webkitRelativePath || file.name || 'unknown');
-        statusBar.textContent = `Merged: +${sanitizedNodes.length} node(s) · +${sanitizedLinks.length} link(s) (some links may have been skipped)`;
+        clearDirty(); statusBar.textContent = `Merged: +${sanitizedNodes.length} node(s) · +${sanitizedLinks.length} link(s) (some links may have been skipped)`;
         console.info(`Merged topology: appended ${sanitizedNodes.length} nodes, ${sanitizedLinks.length} links (some links may be skipped)`);
       }
     } catch (err) {
@@ -10401,6 +11566,15 @@ if (fileInput) {
     scheduleRender();
   });
 
+  function clearNodeFocusSelection(){
+    selectedNodes.clear();
+    if(selected && selected.type === 'node') selected = null;
+    const activeEl = document.activeElement;
+    if(activeEl && activeEl.closest && activeEl.closest('#nodes g[data-id]')) svg.focus();
+    updateInspector();
+    scheduleRender();
+  }
+
   if(connectBtn) connectBtn.addEventListener('click', (e)=>{
     e.preventDefault();
     connectMode = !connectMode;
@@ -10409,7 +11583,14 @@ if (fileInput) {
     connectBtn.setAttribute('aria-pressed', String(connectMode));
     statusBar.textContent = connectMode ? 'Connect mode ON — click source node' : '';
     updateTopActionStateDisplay();
-    if(connectMode){ selectedNodes.clear(); selected = null; updateInspector(); scheduleRender(); }
+    if(connectMode){
+      selectedNodes.clear();
+      selected = null;
+      updateInspector();
+      scheduleRender();
+    } else {
+      clearNodeFocusSelection();
+    }
   });
 
   // Connection style toggle (curved / orthogonal / straight default for new links)
@@ -10544,6 +11725,9 @@ if (fileInput) {
       drawOverviewPanel();
     });
   }
+  if(overviewFloatBtn){
+    overviewFloatBtn.addEventListener('click', ()=> setOverviewFloating(!overviewFloating));
+  }
   document.getElementById('zoomIn').addEventListener('click', ()=>{ zoom = Math.min(MAX_ZOOM, zoom * 1.2); applyTransform(); updateDynamicZoomStyle(); updateZoomDisplay(); scheduleRender(); });
   document.getElementById('zoomOut').addEventListener('click', ()=>{ zoom = Math.max(MIN_ZOOM, zoom / 1.2); applyTransform(); updateDynamicZoomStyle(); updateZoomDisplay(); scheduleRender(); });
   document.getElementById('panLeft').addEventListener('click', ()=>{ panX += 50; applyTransform(); });
@@ -10583,6 +11767,22 @@ if (fileInput) {
     });
     overviewCanvas.addEventListener('pointercancel', ()=>{
       overviewDragging = false;
+    });
+  }
+
+  if(overviewHeader){
+    overviewHeader.addEventListener('pointerdown', (evt)=>{
+      if(!overviewPanel || overviewPanel.hidden || !overviewFloating) return;
+      if(evt.target && typeof evt.target.closest === 'function' && evt.target.closest('button')) return;
+      evt.preventDefault();
+      const rect = overviewPanel.getBoundingClientRect();
+      overviewPanelDragState = {
+        startX: evt.clientX,
+        startY: evt.clientY,
+        startLeft: rect.left,
+        startTop: rect.top
+      };
+      try { overviewHeader.setPointerCapture(evt.pointerId); } catch(e){}
     });
   }
   drawOverviewPanel();
@@ -10685,9 +11885,18 @@ if (fileInput) {
           l.targetEndpointNorm = undefined;
           l.sourceEndpointAngle = undefined;
           l.targetEndpointAngle = undefined;
+          // Recompute default side-center attachment immediately so handles
+          // remain interactive right after reset (without requiring node move).
+          const movedNodeIds = [];
+          if(l.source) movedNodeIds.push(l.source);
+          if(l.target) movedNodeIds.push(l.target);
+          refreshAutoFacingEndpointsForMovedNodes(movedNodeIds);
+          hoveredEndpointKey = null;
+          activeEndpointKey = 'source';
           pushHistory();
           refreshSelectedLinkConnectionStatus(l);
           scheduleRender();
+          updateInspector();
         }
       }
     });
@@ -10939,16 +12148,19 @@ if (fileInput) {
       if(!n) return;
       const dx = pt.x - pointerState.startPointerX;
       const dy = pt.y - pointerState.startPointerY;
+      let movedNodeIds = [];
       if(pointerState.isBoundaryDrag){
         if(!pointerState.moved){ pushHistory(); pointerState.moved = true; }
         n.x = pointerState.startNodeX + dx;
         n.y = pointerState.startNodeY + dy;
+        movedNodeIds = [pointerState.nodeId];
         if(pointerState.childNodeIds && pointerState.childNodeIds.length > 0){
           pointerState.childNodeIds.forEach(childId => {
             const child = nodesById.get(childId);
             if(child && pointerState.childStartPositions[childId]){
               child.x = pointerState.childStartPositions[childId].x + dx;
               child.y = pointerState.childStartPositions[childId].y + dy;
+              movedNodeIds.push(childId);
             }
           });
         }
@@ -10959,12 +12171,15 @@ if (fileInput) {
           const nn = nodesById.get(id);
           if(nn && !nn.locked){ nn.x = nn.x + dx; nn.y = nn.y + dy; }
         });
+        movedNodeIds = dragIds.slice();
         pointerState.startPointerX = pt.x; pointerState.startPointerY = pt.y;
       } else {
         if(!pointerState.moved){ pushHistory(); pointerState.moved = true; }
         n.x = pointerState.startNodeX + dx;
         n.y = pointerState.startNodeY + dy;
+        movedNodeIds = [pointerState.nodeId];
       }
+      refreshAutoFacingEndpointsForMovedNodes(movedNodeIds);
       scheduleRender();
     } else if(pointerState && pointerState.type === 'resize'){
       const pt = getPointFromEvent(evt);
@@ -11058,6 +12273,7 @@ if (fileInput) {
       connectMode = false;
       statusBar.textContent = '';
       updateTopActionStateDisplay();
+      clearNodeFocusSelection();
       return;
     }
 
@@ -11225,7 +12441,7 @@ if (fileInput) {
       // arrow nodes are simple decorative indicators: show minimal info (label only)
       hoveredNodeId = null;
       const lines = [];
-      lines.push(`${n.type.charAt(0).toUpperCase() + n.type.slice(1)}: ${n.label || n.id}`);
+      lines.push(`${getNodeTypeDisplayName(n.type)}: ${n.label || n.id}`);
       if(n.type !== 'analyser' && n.type !== 'arrow'){
         lines.push(`Status: ${n.status}`);
         lines.push(`Mode: ${n.mode}`);
@@ -12707,6 +13923,7 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   nodesById.set(id, n);
   // Assign to the currently active layer as the node's first membership.
   setNodeLayerIds(n, [activeLayerId || 'default']);
+  if(zoomToNewNodeEnabled) focusViewOnWorldPoint(n.x + (n.w / 2), n.y + (n.h / 2));
   scheduleRender();
   return n;
 }
@@ -12720,15 +13937,20 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   const splashClose = document.getElementById('splashClose');
   const splashDontShow = document.getElementById('splashDontShow');
   if(splash){
+    function openSplash(){
+      splash.style.display = 'flex';
+      splash.style.opacity = '1';
+      if(splashClose) splashClose.focus();
+      closeAllTopMenus();
+    }
     try {
       if(localStorage.getItem('topo_skip_splash') === '1'){
         splash.style.display = 'none';
       } else {
-        splash.style.display = 'flex';
-        if(splashClose) splashClose.focus();
+        openSplash();
       }
     } catch(e){
-      splash.style.display = 'flex';
+      openSplash();
     }
     function closeSplash(){
       splash.style.opacity = '0';
@@ -12736,6 +13958,9 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
       try {
         if(splashDontShow && splashDontShow.checked) localStorage.setItem('topo_skip_splash','1');
       } catch(e){}
+    }
+    if(viewSplashScreenBtn){
+      viewSplashScreenBtn.addEventListener('click', openSplash);
     }
     if(splashClose) splashClose.addEventListener('click', closeSplash);
     splash.addEventListener('click', (e)=>{ if(e.target === splash) closeSplash(); });
@@ -12753,6 +13978,51 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
       <div>
         <h2 style="margin:0;font-size:22px;color:#06b6d4;letter-spacing:-0.3px;">Thunder Star</h2>
         <div style="font-size:13px;color:#94a3b8;margin-top:2px;">Network Topology Builder</div>
+        <div id="splashVersion" style="font-size:12px;color:#64748b;margin-top:4px;">v1.0</div>
+      </div>
+    </div>
+
+    <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#cbd5e1;">
+      Thunder Star is an interactive tool for building and visualising broadcast &amp; media network topologies. Design signal flows, model resilient routing paths, and simulate live traffic across your network.
+    </p>
+
+    <ul style="margin:0 0 18px;padding-left:20px;font-size:13px;line-height:1.8;color:#94a3b8;">
+      <li><strong style="color:#e2e8f0;">Nodes &amp; Links</strong> — Add products, converters, splitters, muxers, boundaries, and connect them with directional links.</li>
+      <li><strong style="color:#e2e8f0;">Traffic Simulation</strong> — Animate signal flows and inspect what traffic is passing through any node or link.</li>
+      <li><strong style="color:#e2e8f0;">Resilient Routing</strong> — Model dual/redundant paths; traffic is tracked by product, not individual route.</li>
+      <li><strong style="color:#e2e8f0;">Watch Monitoring</strong> — Right-click any node to watch its upstream traffic. Get alerted (purple flash) when a product is gained or lost.</li>
+      <li><strong style="color:#e2e8f0;">Save &amp; Load</strong> — Export/import your topology as JSON from the File menu.</li>
+    </ul>
+
+    <p style="margin:0 0 22px;font-size:12px;color:#64748b;line-height:1.6;">
+      <strong style="color:#94a3b8;">Quick start:</strong> Use <em>File &rarr; Load</em> to open an existing topology, or start adding nodes from the Node Tools panel on the left. Right-click any node on the canvas for context actions.
+    </p>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;cursor:pointer;user-select:none;">
+        <input id="splashDontShow" type="checkbox" style="accent-color:#06b6d4;" />
+        Don't show this again
+      </label>
+      <button id="splashClose" type="button" style="background:#06b6d4;color:#0f172a;border:none;border-radius:7px;padding:9px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='#22d3ee'" onmouseout="this.style.background='#06b6d4'">Get started</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>  }
+
+}); // DOMContentLoaded end
+</script>
+
+<!-- Splash / welcome screen -->
+<div id="splashScreen" role="dialog" aria-modal="true" aria-label="Welcome to Thunder Star" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(2,6,23,0.82);backdrop-filter:blur(4px);align-items:center;justify-content:center;transition:opacity 0.25s;">
+  <div style="background:#111827;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:36px 40px;max-width:560px;width:calc(100% - 40px);box-shadow:0 24px 60px rgba(0,0,0,0.7);color:#e6eef6;font-family:inherit;position:relative;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div style="font-size:36px;line-height:1;">&#9889;</div>
+      <div>
+        <h2 style="margin:0;font-size:22px;color:#06b6d4;letter-spacing:-0.3px;">Thunder Star</h2>
+        <div style="font-size:13px;color:#94a3b8;margin-top:2px;">Network Topology Builder</div>
+        <div id="splashVersion" style="font-size:12px;color:#64748b;margin-top:4px;">v1.0</div>
       </div>
     </div>
 
