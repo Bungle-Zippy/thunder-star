@@ -70,161 +70,130 @@ Core logic concepts:
 
 ## 4.1 Top Menu Bar
 
-1. `File`
-  - `Save`: download current topology JSON
-  - `Load`: load JSON and auto-fit
-  - `Copy JSON`: copy topology data
-  - `Export JPG`: export canvas image
-  - `Show JSON Schema`: view schema summary
+1. Left action buttons
+  - `Node Tools`: opens or focuses the Node Tools workspace.
+  - `Inspector`: opens or focuses the Inspector workspace.
 
-2. `View`
-  - Filter by status (`Any`, `Online`, `Offline`)
-  - Filter by mode (`Any`, `Live`, `Standby`)
-  - Hover behavior:
-    - `Show Full Traffic`
-    - `Show Summary of Traffic`
-  - Bulk watching controls:
-    - Turn on watching for all nodes
-    - Turn off watching for all nodes
+2. Menu groups
+  - `File`
+    - Save, Save Selected, Load
+    - Copy JSON
+    - Export JPG
+    - Show JSON Schema
+  - `Arrange`
+    - Align (left/center/right/top/middle/bottom)
+    - Distribute (horizontal/vertical)
+    - Flip (horizontal/vertical)
+    - Order (bring forward/backward/front/back)
+  - `View`
+    - Status and mode filters
+    - Hover detail level (`Full`, `Summary`, `Basic`)
+    - Clear filters
+    - Turn node watching on/off for all nodes
+    - Open/Hide Flow panel
+    - Open/Hide Layers panel
+    - View splash screen
+    - Reset overview position
+  - `Options`
+    - Zoom to New Node toggle
 
-3. `Modes` indicator
-  - Shows active modes such as Animation, Connect, Dynamic Zoom, Boundary Summary, Watching.
+3. Informational and status indicators in top bar
+  - `Modes` display (dynamic chips): shows active states such as Connect, Animation, Dynamic Zoom, Boundary Summary, Parallel Links, Watching, and active filters.
+  - `Unsaved` chip: appears when edits are pending.
+  - `Watch change` alert: appears when watched upstream traffic changes are detected.
+  - `Last loaded`: shows the most recently loaded file.
 
-4. `Last loaded`
-  - Shows most recently loaded file name.
+## 4.2 Panels and Floating/Docking
 
-5. `Inspector` button
-  - Toggles right-side inspector panel.
+Thunder Star supports both docked sidebars and floating workspaces.
 
-## 4.2 Left Panel (Node Tools)
+1. Node Tools panel (left)
+  - `Float` toggles between docked sidebar and floating draggable panel.
+  - Collapse/expand is available in docked mode.
 
-1. Editing tools:
+2. Inspector panel (right)
+  - `Float` toggles between docked sidebar and floating draggable panel.
+  - Collapse/expand is available in docked mode.
+
+3. Node Styles panel
+  - Open from Inspector (`Open Styles`).
+  - Can be `Dock`ed into Inspector flow or `Float`ed as an independent panel.
+
+4. Flow and Layers panels
+  - Open from `View` menu.
+  - Independent floating panels that can be moved/resized.
+
+5. Overview (minimap) panel
+  - Has its own `Float`/`Dock` toggle.
+  - Supports drag navigation and quick viewport repositioning.
+
+## 4.3 Node Tools Workspace
+
+1. Node actions
   - Add node
-  - Connect
   - Delete
-  - Copy/Paste
+  - Copy / Paste
 
-2. Layer ordering:
-  - Bring forward/backward
-  - Bring to front/back
-
-3. Link behavior:
+2. Links/Connections controls
+  - Connect mode
+  - Default style for new links (Curved, Ortho, Straight)
   - Allow parallel links
-  - Default route style for new links (Curved or Orthogonal)
 
-4. Flow Animation:
-  - Enable/disable animation
-  - Particle limit slider
-
-5. Boundary Summary controls:
+3. Boundary Summary controls
   - Base collapse %
   - Nesting step %
 
-## 4.3 Main Canvas
+4. Status line and hints
+  - Live count (`nodes · links`)
+  - Interaction hints (zoom/pan/multi-select shortcuts)
 
-1. Draw and connect nodes.
-2. Select single or multiple elements.
-3. Pan, zoom, lasso-select.
-4. Use context menu for traffic inspection and URL actions.
+## 4.4 Main Canvas
 
-## 4.4 Right Panel (Inspector)
+1. Core editing surface
+  - Draw, select, connect, move, resize.
 
-The inspector is context-sensitive.
+2. Navigation and selection
+  - Pan, zoom, lasso select, focus via minimap.
 
-1. Node inspector fields:
-  - Label, type, width, height, shape
-  - Color, opacity
-  - Status and mode
-  - Text alignment, vertical position, font family/style/size/color
-  - URL and Details text
+3. Interaction overlays
+  - Hover tooltip for traffic/details.
+  - Context menu for node/link actions.
 
-2. Node-specific sections:
-  - Multiplexer configuration
-  - Converter and auto-converter configuration
-  - Product splitter output configuration
+## 4.5 Inspector Workspace
 
-3. Link inspector fields:
-  - Label, color, thickness
-  - Multiplexed toggle
-  - Mux inputs
-  - Allowed inputs
-  - Route style and waypoint controls
+The Inspector is context-sensitive and switches between node and link editing.
 
-## 4.5 Bottom-Right Navigation Tools
+1. Node inspector
+  - Label/type/status/mode
+  - Color/shape/size/opacity
+  - Text formatting and URL/details
+  - Layer membership, lock, watch flag
+  - Type-specific config sections (converter, mux/demux, splitter, port node, router)
 
-1. Zoom controls: plus/minus, Reset, Fit.
-2. Dynamic Zoom toggle.
-3. Overview panel toggle.
-4. Minimap:
-  - Click or drag to refocus viewport.
+2. Link inspector
+  - Label and endpoint labels
+  - Color and thickness
+  - Route style and waypoint tools
+  - Multiplexing and input filtering
+  - Bidirectional/reverse rules
+  - Block traffic, endpoint lock/reset, reverse direction
 
-## 4.6 Page Function and Highlighted Areas (At a Glance)
+## 4.6 Visual Signals and UI Feedback
 
-This page is an interactive topology workbench. You use it to design node/link diagrams, simulate product flow, and inspect network behavior while editing.
+1. Top-bar state feedback
+  - Mode chips summarize active toggles and filters.
+  - Unsaved chip warns when canvas state differs from last save/load baseline.
+  - Watch-change indicator surfaces upstream monitoring deltas.
 
-Key highlighted areas:
+2. On-canvas status feedback
+  - Online/offline node outlines.
+  - Watch-change visual pulse on affected watched nodes.
+  - Semantic/dynamic zoom reduces visual clutter at low zoom levels.
 
-1. Top Menu Bar
-  - Purpose: global actions and filtering.
-  - Areas to notice:
-    - `File` menu for Save/Load/Export/Schema.
-    - `View` menu for status/mode filters and hover traffic detail level.
-    - `Modes` and `Last loaded` indicators for live state awareness.
-    - `Inspector` toggle for opening/closing the right panel quickly.
-
-2. Left Panel: Node Tools
-  - Purpose: diagram construction and operational toggles.
-  - Areas to notice:
-    - Creation/edit controls: Add, Connect, Delete, Copy/Paste.
-    - Stacking order tools for visual layering.
-    - Parallel-links toggle and default route style (Curved/Ortho).
-    - Flow animation controls (enable + particle limit).
-    - Boundary Summary controls for nested-boundary collapse thresholds.
-    - Layers manager for active layer selection and organization.
-
-3. Main Canvas
-  - Purpose: the primary editing surface where topology is rendered.
-  - Areas to notice:
-    - Node and link drawing space (SVG viewport).
-    - Hover tooltip area for node details and traffic summaries.
-    - Lasso-selection box for multi-select workflows.
-    - Right-click context menu for traffic reports, watch actions, URL opening, and layer actions.
-
-4. Right Panel: Inspector
-  - Purpose: context-sensitive property editor for selected node/link.
-  - Areas to notice:
-    - Node basics: label, type, size, shape, color, opacity.
-    - Behavior controls: status, mode, lock, layer membership.
-    - Link tuning: thickness, route style, multiplexing, input constraints.
-    - Advanced sections for converters, auto-converters, and splitter behavior.
-
-5. Zoom and Navigation Cluster (Bottom-Right)
-  - Purpose: camera/viewport control for large diagrams.
-  - Areas to notice:
-    - Zoom out/in buttons and current zoom percentage.
-    - `Reset` and `Fit` for camera recovery and framing all content.
-    - Dynamic Zoom toggle (`◆`) to reduce visual detail at low zoom.
-    - Overview toggle plus minimap panel for fast navigation.
-
-6. Status Bullets and Visual State Signals
-  - Purpose: quickly communicate health and flow state without opening dialogs.
-  - Areas to notice:
-    - Node border color state:
-      - Online nodes use a green status outline.
-      - Offline nodes use a red status outline.
-    - Tooltip traffic bullets:
-      - Hover details can list traffic items as bullet lines (`• product-name`).
-      - Detail level depends on `View` menu hover mode.
-    - Watch-change pulse:
-      - Watched nodes with detected traffic changes pulse with a highlighted animated border.
-    - Top mode chips:
-      - Active modes (Animation, Connect, Dynamic Zoom, Boundary Summary, Watching) appear in the mode display.
-
-7. Other Interesting Parts
-  - `Skip to canvas` accessibility link for keyboard users.
-  - Collapsible left/right panels with expanders for maximum canvas space.
-  - Traffic-at-point modal with `Summary`, `Simple`, and `Details` tabs plus row filtering.
-  - Semantic zoom behavior that automatically hides low-priority labels/icons when zoomed out.
+3. Accessibility and workspace recovery
+  - `Skip to canvas` link for keyboard-first navigation.
+  - Panel collapse expanders restore hidden sidebars.
+  - Overview reset and splash access from `View` menu.
 
 ## 5. Panels, Views, and Reports
 
@@ -274,60 +243,213 @@ Use this for quick operational checks when changing node status/mode.
 
 ## 6. Component Catalog
 
-## 6.1 Common Node Types
+## 6.1 Complete Node Type Reference (All Types in Type Selector)
 
-1. `source`: traffic origin.
-2. `sink`: terminal destination.
-3. `process`: generic processing step.
-4. `product`: named product seed.
-5. `provider`, `providerSite`, `customer`, `customerSite`, `processSite`: domain-specific structure.
-6. `label`, `arrow`, `other`: visual/annotation helpers.
-7. `boundary`: grouping and zoom-summary wrapper.
+This section maps each node type to its primary purpose and whether it has extra type-specific configuration in the Inspector.
 
-## 6.2 Flow Logic Node Types
+1. `analyser`
+  - Purpose: analysis/observation node in the diagram.
+  - Operation: visual/logical checkpoint only.
+  - Extra configuration: none (status/mode are hidden).
 
-1. `multiplexer`
-  - Bundles multiple upstream products.
+2. `arrow`
+  - Purpose: directional annotation on the canvas.
+  - Operation: visual helper, not a traffic transformer.
+  - Extra configuration:
+    - Direction angle control.
+    - Uses arrow shape by default and border is disabled.
 
-2. `demultiplexer`
-  - Splits traffic using allowed-input constraints.
+3. `autoConverter`
+  - Purpose: rule-driven conversion and forwarding logic.
+  - Operation: converts, forwards, or emits multiple products based on input rules.
+  - Extra configuration:
+    - `Converted to` default product type.
+    - `Input rules` (forward, convert, both, multi, both/multi).
 
-3. `converter`
-  - Explicit mappings, one per line:
+4. `boundary`
+  - Purpose: visual grouping container for topology domains.
+  - Operation: wraps internal nodes and works with boundary summary/dynamic zoom.
+  - Extra configuration:
+    - Uses border color as primary visual identity.
+    - Shape editing is disabled.
 
-  ```text
-  in_product->out_product
-  ```
+5. `converter`
+  - Purpose: explicit product-id remapping node.
+  - Operation: applies deterministic `from->to` mappings.
+  - Extra configuration:
+    - `Mappings` list.
+    - `Stop upstream` (`converterBlock`) toggle.
 
-4. `autoConverter`
-  - Rule-driven behavior:
+6. `customer`
+  - Purpose: business/domain endpoint marker.
+  - Operation: generic traffic pass-through behavior.
+  - Extra configuration: none.
 
-  ```text
-  *:forward
-  camA:convert->camA_report
-  camB:both->camB_report
-  C:multi->C1,C2
-  D:both/multi->D_raw,D_report
-  ```
+7. `customerSite`
+  - Purpose: site/location variant of customer context.
+  - Operation: structural modeling node.
+  - Extra configuration: none.
 
-5. `productSplitter`
-  - Emits multiple configured output labels.
-  - Optional prefixing by input and node-name forwarding.
+8. `demultiplexer`
+  - Purpose: channel-based split/routing stage.
+  - Operation: traffic exits through mapped channels and link constraints.
+  - Extra configuration:
+    - Channel Router modal.
+    - Channel Manager modal.
+    - Channel JSON modal.
 
-## 7. Configuration Examples
+9. `generic`
+  - Purpose: neutral default node for custom workflows.
+  - Operation: standard pass-through processing step.
+  - Extra configuration: none.
 
-## 7.1 Converter Example
+10. `label`
+  - Purpose: text/annotation node.
+  - Operation: visual annotation only.
+  - Extra configuration:
+    - `Border` toggle shown only for label nodes.
+    - Status/mode are hidden.
 
-Use when you need deterministic mappings.
+11. `multiplexer`
+  - Purpose: channel-based merge stage.
+  - Operation: combines selected channels into downstream paths.
+  - Extra configuration:
+    - `Open Multiplexer Config...` helper (for mux input selection on links).
+    - Channel Router modal.
+    - Channel Manager modal.
+    - Channel JSON modal.
+
+12. `other`
+  - Purpose: uncategorized domain object.
+  - Operation: standard pass-through processing step.
+  - Extra configuration: none.
+
+13. `portNode`
+  - Purpose: explicit input/output port mapping node.
+  - Operation: traffic only flows through mapped input-port to output-port pairs.
+  - Extra configuration:
+    - Auto-derived input/output port counts from current links.
+    - Mapping editor and mapping visualization.
+
+14. `process`
+  - Purpose: generic processing stage.
+  - Operation: standard flow step without type-specific transformation.
+  - Extra configuration: none.
+
+15. `processSite`
+  - Purpose: site/location wrapper for processing domains.
+  - Operation: structural modeling node.
+  - Extra configuration: none.
+
+16. `product`
+  - Purpose: product seed/source identity node.
+  - Operation: injects product identity into topology tracing/simulation.
+  - Extra configuration:
+    - `Pass-through` toggle to allow onward routing through the product node.
+
+17. `productSplitter`
+  - Purpose: one-to-many derived product emitter.
+  - Operation: outputs all configured derived labels on downstream links.
+  - Extra configuration:
+    - `Outputs` list (one label per line).
+    - `Prefix input` toggle.
+    - `Forward node name` toggle.
+
+18. `router` (shown in UI as Network Device)
+  - Purpose: rule-based forwarding device.
+  - Operation: sends traffic to output links by product-pattern matching; default route when no rules match.
+  - Extra configuration:
+    - `Open Network Device Config...` modal.
+
+19. `provider`
+  - Purpose: upstream/provider domain marker.
+  - Operation: structural or generic flow node.
+  - Extra configuration: none.
+
+20. `providerSite`
+  - Purpose: provider site/location marker.
+  - Operation: structural modeling node.
+  - Extra configuration: none.
+
+## 6.2 Elements Common Across Nodes
+
+The following node elements are shared across all node types unless noted otherwise:
+
+1. Identity and text
+  - Label
+  - Details/comment
+  - URL (clickable URL icon on canvas)
+
+2. Layout and style
+  - Position on canvas
+  - Width/height (resizable unless locked)
+  - Fill color
+  - Shape
+  - Opacity
+  - Text alignment and vertical label position
+  - Font controls (family, style, size, color)
+
+3. Operational controls
+  - Locked state (prevents drag/resize/nudge)
+  - Monitoring/watch flag
+  - Layer membership (primary layer plus additional membership)
+
+4. Status and mode defaults
+  - Most functional nodes expose `status` and `mode`.
+  - `label`, `analyser`, `arrow`, and `boundary` hide status/mode controls in the Inspector.
+
+## 6.3 Extra Capability Configuration Checklist
+
+Use this quick checklist when configuring advanced node behavior:
+
+1. Conversion logic
+  - For `converter`: add one `from->to` mapping per line and decide whether to stop upstream tracing.
+  - For `autoConverter`: set a default target and explicit rules before using wildcard rules.
+
+2. Channel logic
+  - For `multiplexer`/`demultiplexer`: define channels, then map inputs/outputs in Channel Router.
+  - Validate both inbound and outbound channel mappings; unmapped channel paths do not carry traffic.
+
+3. Split logic
+  - For `productSplitter`: define output labels first, then decide on prefixing and node-name forwarding.
+
+4. Port logic
+  - For `portNode`: confirm input/output links exist so port counts are populated, then map allowed port paths.
+
+5. Rule-based forwarding
+  - For `router` (Network Device): add product-pattern rules and set a default output.
+
+## 7. Demo Examples
+
+## 7.1 Converter Demo (Deterministic Mapping)
+
+Goal: strict product transformation through one stage.
+
+Node setup:
+
+1. Add three nodes: `product` -> `converter` -> `process`.
+2. Keep all three online/live.
+3. In converter mappings, set:
 
 ```text
 raw_video->video_clean
 video_clean->video_for_distribution
 ```
 
-## 7.2 Auto Converter Example (Safe Pattern)
+What to verify:
 
-Use explicit source products to avoid accidental growth loops.
+1. Hover/report at converter output shows mapped product types.
+2. Toggling `Stop upstream` changes upstream tracing behavior when conversion occurs.
+
+## 7.2 Auto Converter Demo (Rules + Safe Wildcard)
+
+Goal: forward normal traffic while generating report products.
+
+Node setup:
+
+1. Add: two `product` nodes -> `autoConverter` -> `process`.
+2. In autoConverter, set `Converted to` = `fallback_report`.
+3. Add rules:
 
 ```text
 main_feed:both->main_feed_report
@@ -335,19 +457,63 @@ backup_feed:both->backup_feed_report
 *:forward
 ```
 
-## 7.3 Link Filtering Example
+What to verify:
 
-Use link-level allowed inputs to constrain resilience paths.
+1. Specific feeds emit both original and report products.
+2. Unspecified products continue via wildcard forward rule.
+
+## 7.3 Port Node Demo (Port Mapping Gate)
+
+Goal: prove that only mapped port pairs pass traffic.
+
+Node setup:
+
+1. Add two upstream nodes, one `portNode`, and two downstream nodes.
+2. Connect links so the port node has multiple in/out links.
+3. Open `Configure Mapping...` and map only one in-port to one out-port.
+
+What to verify:
+
+1. Traffic passes only along the mapped pair.
+2. Adding a second mapping enables a second flow path.
+
+## 7.4 Multiplexer/Demultiplexer Demo (Channel Routing)
+
+Goal: bundle and split traffic by channel definition.
+
+Node setup:
+
+1. Add: two product/process sources -> `multiplexer` -> `demultiplexer` -> two outputs.
+2. In Channel Manager, define channels (for example `chA`, `chB`).
+3. In Channel Router, map source links to channels and demux outputs to channels.
+
+What to verify:
+
+1. Traffic follows only mapped channel routes.
+2. Editing channel mapping immediately changes reachable outputs.
+
+## 7.5 Product Splitter Demo (Derived Multi-Output)
+
+Goal: generate multiple derived outputs from one node.
+
+Node setup:
+
+1. Add: `product` -> `productSplitter` -> two downstream nodes.
+2. Set splitter outputs:
 
 ```text
-allowedInputs: outbound_sw, outbound_fw
+video_main
+video_proxy
+audio_main
 ```
 
-or with exclusion style rules:
+3. Enable `Prefix input` if you want derived labels prefixed with upstream product identity.
+4. Enable `Forward node name` to emit splitter label as a product type.
 
-```text
-* , !* report*
-```
+What to verify:
+
+1. Downstream links show all configured derived product labels.
+2. Prefix and node-name toggles change emitted product naming as expected.
 
 ## 8. Step-by-Step Topology Guides
 
@@ -356,8 +522,8 @@ or with exclusion style rules:
 Target use case: quick proof-of-concept.
 
 1. Click Add node three times.
-2. Set node types to `source`, `process`, `sink`.
-3. Enable Connect and link source -> process -> sink.
+2. Set node types to `product`, `process`, `customer`.
+3. Enable Connect and link product -> process -> customer.
 4. Select each node and set status `online`, mode `live`.
 5. In left panel, enable Flow Animation.
 6. Set particle limit to 20-40.
@@ -425,7 +591,191 @@ Target use case: production-scale or multi-domain architecture.
 Expected result:
 Large topologies remain understandable through boundaries, minimap navigation, watch mode, and summary reporting.
 
-## 9. Suggested Build Workflow
+## 9. Connections / Links Guide
+
+This section focuses on connection lifecycle, styling, movement, traffic control, and maintenance workflows.
+
+## 9.1 Add Links
+
+1. Turn on `Connect` from Node Tools.
+2. Click source node, then click target node to create a directed link.
+3. Use default connection style buttons to choose how new links are drawn:
+  - `Curved`
+  - `Ortho`
+  - `Straight`
+4. If you need more than one link between the same pair of nodes, enable `Allow parallel links`.
+
+Notes:
+
+1. Link count updates in the status line (`X nodes · Y links`).
+2. If parallel links are disabled, duplicate source-target connections are prevented.
+
+## 9.2 Link Styling and Labels
+
+Select a link to open the Link Inspector.
+
+1. Labeling
+  - Set main `Label`.
+  - Set `Source label` and `Target label` independently.
+  - Toggle H/V orientation for each label.
+  - Drag any link label on canvas to reposition.
+
+2. Visual styling
+  - Set `Color`.
+  - Use `Last` to reapply your previously used link color.
+  - Set `Thickness` (slider or numeric input).
+
+3. Route shape
+  - Use `Route Style` to switch between Curved, Orthogonal, and Straight.
+  - Use context action `Straighten link` / `Use routed path` for quick toggling.
+
+## 9.3 Link Traffic Behavior and Filtering
+
+1. `Multiplexed`
+  - Marks a link as carrying multiplexed traffic bundles.
+  - Usually paired with `muxInputs` metadata.
+
+2. `Mux inputs`
+  - Defines which upstream inputs are bundled on this link.
+  - Enter manually or use `Pick mux inputs...`.
+  - Supports direct refs and wildcard/exclusion rules.
+
+3. `Allowed inputs`
+  - Whitelist/filter for what bundled inputs may traverse the link.
+  - Enter manually or use `Pick allowed inputs...`.
+  - Supports `*` wildcard and `!` exclusions.
+
+4. `Bidirectional`
+  - Allows traffic in both source->target and target->source directions.
+  - Exposes reverse-direction rule fields:
+    - `Mux inputs (reverse)`
+    - `Allowed inputs (reverse)`
+
+5. `Block traffic`
+  - Hard stop for all traffic on the selected link.
+  - Also available from right-click context menu (`Block all traffic` / `Unblock traffic`).
+
+## 9.4 Moving Links and Endpoints
+
+1. Endpoint handles
+  - Drag source handle (orange) or target handle (green) to reattach endpoint to any point on a node border.
+
+2. Endpoint lock
+  - Enable `Lock endpoints` to keep endpoint anchors fixed when node sizes change.
+
+3. Reset endpoint anchors
+  - Use `Reset Endpoints` when anchors have drifted and you want default attachment positions.
+
+4. Orthogonal shaping with waypoints
+  - Set route style to `Orthogonal`.
+  - Click `Add Waypoint`, then click link to place waypoint.
+  - Drag waypoint dots to reshape path.
+  - Use `Clear Waypoints` to restore simple orthogonal routing.
+
+5. Direction maintenance
+  - Use `Reverse Direction` to swap source/target direction while preserving link data.
+
+## 9.5 Other Useful Link Functions
+
+1. Connection health
+  - `Connections` row shows whether both endpoints are connected.
+
+2. Selection and editing
+  - Links can be selected directly and edited with inspector fields.
+  - Multi-select supports applying shared link properties in batches.
+
+3. Channel-based link routing context
+  - For multiplexer/demultiplexer workflows, link behavior is additionally controlled by channel mappings in:
+    - Channel Router
+    - Channel Manager
+    - Channel JSON
+
+## 9.5.1 Quick Link Field Troubleshooting Table
+
+| Link field | When to use | Common failure symptom |
+|---|---|---|
+| `Label` / endpoint labels | Clarify path purpose and endpoint role in dense diagrams | Wrong link edited because visually similar links are hard to distinguish |
+| `Color` | Group paths by service/domain/fault-state | Team reads wrong route as primary/backup due to uniform colors |
+| `Thickness` | Emphasize critical links or capacity tiers | Important path is overlooked during incident review |
+| `Route Style` | Improve readability around crowded nodes (`Orthogonal` is best for lane-like layouts) | Link crossings make topology ambiguous |
+| `Multiplexed` | Mark links that carry bundled mux traffic | Demux behavior looks incorrect because upstream link was never marked multiplexed |
+| `Mux inputs` | Declare which source products are bundled on a mux path | Expected source product never appears downstream |
+| `Allowed inputs` | Restrict/whitelist which mux inputs may pass a branch | Wrong branch receives traffic, or intended branch remains empty |
+| `Bidirectional` | Support normal and reverse/fallback traffic on the same link | Reverse path never activates even though topology appears connected |
+| `Mux inputs (reverse)` | Define bundled inputs specifically for reverse direction | Bidirectional link enabled, but reverse flow still missing product types |
+| `Allowed inputs (reverse)` | Apply reverse-direction whitelist constraints | Reverse traffic leaks to wrong branch or is fully blocked |
+| `Block traffic` | Force temporary outage/maintenance simulation on a path | Flow appears "broken" because link was left blocked after testing |
+| `Lock endpoints` | Preserve manual anchor placement while resizing/moving nearby nodes | Endpoints jump after node resize and path alignment is lost |
+| `Add/Clear Waypoint` | Shape orthogonal routes around obstacles | Link overlaps labels/nodes after layout changes |
+| `Reset Endpoints` | Recover from overly tweaked endpoint anchors | Link appears attached to awkward border points after edits |
+| `Reverse Direction` | Correct source-target orientation without recreating link | Filters/rules behave opposite to expectation due to wrong direction |
+
+## 9.6 Link Demo Examples
+
+## 9.6.1 Demo: Build and Style Parallel Links
+
+Goal: create two visual routes between same nodes with distinct styles.
+
+1. Add two nodes (`product` and `process`).
+2. Enable `Allow parallel links`.
+3. Create first link and keep it Curved.
+4. Create second link and set it Orthogonal.
+5. Give each link a unique color, label, and thickness.
+
+What to verify:
+
+1. Both links coexist between the same endpoints.
+2. Style differences remain clear in canvas and inspector.
+
+## 9.6.2 Demo: Multiplex + Allowed Input Filtering
+
+Goal: permit only selected mux traffic on a downstream branch.
+
+1. Build `product A` + `product B` -> `multiplexer` -> `demultiplexer` -> two outputs.
+2. On mux output link:
+  - Enable `Multiplexed`.
+  - Set `Mux inputs` to include both products.
+3. On one demux output link:
+  - Set `Allowed inputs` to only product A pattern.
+4. On second demux output link:
+  - Set `Allowed inputs` to only product B pattern.
+
+What to verify:
+
+1. Each branch carries only its permitted input set.
+2. Editing allowed rules immediately changes visible flow paths.
+
+## 9.6.3 Demo: Bidirectional Rules + Block Control
+
+Goal: model maintenance by allowing reverse traffic and temporarily blocking path.
+
+1. Select a link in an active flow path.
+2. Enable `Bidirectional`.
+3. Add reverse rules in `Mux inputs (reverse)` and `Allowed inputs (reverse)`.
+4. Turn on `Block traffic` and observe flow stop.
+5. Turn block off and observe flow recovery.
+
+What to verify:
+
+1. Reverse rule fields appear only when bidirectional is enabled.
+2. Block toggle immediately suppresses and restores link traffic.
+
+## 9.6.4 Demo: Endpoint Reposition + Orthogonal Waypoints
+
+Goal: reshape a busy link path for readability.
+
+1. Set selected link `Route Style` to `Orthogonal`.
+2. Drag source and target endpoint handles to cleaner attachment points.
+3. Click `Add Waypoint` and place 2-3 waypoints around congested areas.
+4. Drag waypoints to align with diagram lanes.
+5. Enable `Lock endpoints`.
+
+What to verify:
+
+1. Path avoids overlapping nodes/labels.
+2. Endpoint anchors remain stable when nearby nodes are resized.
+
+## 10. Suggested Build Workflow
 
 1. Sketch structure first (domains and boundaries).
 2. Add flow logic (mux/demux/converter) second.
@@ -436,7 +786,7 @@ Large topologies remain understandable through boundaries, minimap navigation, w
   - Show traffic at this point (Summary then Details)
 5. Save milestone JSON files frequently.
 
-## 10. Keyboard and Interaction Shortcuts
+## 11. Keyboard and Interaction Shortcuts
 
 1. `Ctrl/Cmd + C`: Copy selection
 2. `Ctrl/Cmd + V`: Paste
@@ -448,7 +798,7 @@ Large topologies remain understandable through boundaries, minimap navigation, w
 8. `Shift + F10` or Context Menu key: open context menu
 9. Hold `Space` + drag: Pan
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 1. No flow visible:
   - Ensure node status is online and mode is live/both.
@@ -466,6 +816,6 @@ Large topologies remain understandable through boundaries, minimap navigation, w
   - Enable Dynamic Zoom.
   - Use boundary summary settings.
 
-## 12. Final Notes
+## 13. Final Notes
 
 Thunder Star scales from simple 3-node demos to large, layered network topologies. The best results come from consistent product naming, strict input constraints, and frequent use of Summary reports while iterating.

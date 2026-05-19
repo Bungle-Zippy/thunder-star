@@ -401,7 +401,7 @@ path.link { pointer-events: visibleStroke; }
   display: none;
   margin: 2px 0 0 0;
   padding: 4px;
-  border-top: 1px solid rgba(65,55,43,0.12);
+  border-top: 1px solid rgba(148,163,184,0.28);
 }
 #ctx-layer-submenu .ctx-layer-opt {
   display: flex;
@@ -415,7 +415,7 @@ path.link { pointer-events: visibleStroke; }
   cursor: pointer;
   border-radius: 6px;
   font-size: 13px;
-  color: #2f2a23;
+  color: #e2e8f0;
   font-family: inherit;
 }
 #ctx-layer-submenu .ctx-layer-opt:hover, #ctx-layer-submenu .ctx-layer-opt:focus {
@@ -630,6 +630,35 @@ path.link { pointer-events: visibleStroke; }
   color: #94a3b8;
   margin-left: 8px;
 }
+/* Channel Router step-flow enhancements */
+#channelRouterChannels.step-locked,
+#channelRouterOutputs.step-locked {
+  opacity: 0.35;
+  pointer-events: none;
+}
+#channelRouterInputs .link-item.mapped,
+#channelRouterChannels .channel-item.mapped,
+#channelRouterOutputs .link-item.mapped {
+  border-color: rgba(52,211,153,0.55);
+  background: rgba(52,211,153,0.1);
+}
+#channelRouterOutputs .link-item.mapped-active {
+  border-color: rgba(251,191,36,0.7);
+  background: rgba(251,191,36,0.13);
+  font-style: italic;
+}
+.channel-router-col-header { transition: background 0.2s, color 0.2s; }
+.channel-router-col-header.active-step  { background: rgba(96,165,250,0.28) !important; color: #93c5fd !important; }
+.channel-router-col-header.done-step    { background: rgba(52,211,153,0.18) !important; color: #6ee7b7  !important; }
+.channel-router-col-header.pending-step { opacity: 0.5; }
+#channelRouterStepHint {
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: rgba(96,165,250,0.1);
+  border: 1px dashed rgba(96,165,250,0.4);
+  color: #93c5fd;
+  font-size: 12px;
+}
 
 /* Floating panel behavior for channel UIs */
 .floating-ui-panel {
@@ -639,6 +668,94 @@ path.link { pointer-events: visibleStroke; }
 .floating-ui-panel h4 {
   cursor: move;
   user-select: none;
+}
+
+/* Shared readability for dark floating config panels */
+#channelManagerModal,
+#channelJsonModal,
+#routerConfigModal,
+#channelRouterModal,
+#portNodeMappingModal,
+#portNodeMappingVizModal,
+#routerRuleVizModal {
+  color: #e2e8f0;
+}
+#channelManagerModal h4,
+#channelJsonModal h4,
+#routerConfigModal h4,
+#channelRouterModal h4,
+#portNodeMappingModal h4,
+#portNodeMappingVizModal h4,
+#routerRuleVizModal h4 {
+  color: #93c5fd !important;
+}
+#channelManagerModal .hint,
+#channelJsonModal .hint,
+#routerConfigModal .hint,
+#channelRouterModal .hint,
+#portNodeMappingModal .hint,
+#portNodeMappingVizModal .hint,
+#routerRuleVizModal .hint,
+#channelManagerModal strong,
+#channelJsonModal strong,
+#routerConfigModal strong,
+#channelRouterModal strong,
+#portNodeMappingModal strong,
+#portNodeMappingVizModal strong,
+#routerRuleVizModal strong,
+#channelManagerModal label,
+#channelJsonModal label,
+#routerConfigModal label,
+#channelRouterModal label,
+#portNodeMappingModal label,
+#portNodeMappingVizModal label,
+#routerRuleVizModal label {
+  color: #cbd5e1 !important;
+}
+#channelManagerModal input,
+#channelManagerModal select,
+#channelJsonModal textarea,
+#routerConfigModal input,
+#routerConfigModal select,
+#portNodeMappingModal input,
+#portNodeMappingModal select {
+  background: rgba(15, 23, 42, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.55) !important;
+  color: #e2e8f0 !important;
+}
+#channelManagerModal input::placeholder,
+#channelJsonModal textarea::placeholder,
+#routerConfigModal input::placeholder,
+#portNodeMappingModal input::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+#channelManagerModal .btn,
+#channelJsonModal .btn,
+#routerConfigModal .btn,
+#channelRouterModal .btn,
+#portNodeMappingModal .btn,
+#portNodeMappingVizModal .btn,
+#routerRuleVizModal .btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(148, 163, 184, 0.55);
+  color: #f8fafc;
+}
+#channelManagerModal .btn:hover,
+#channelJsonModal .btn:hover,
+#routerConfigModal .btn:hover,
+#channelRouterModal .btn:hover,
+#portNodeMappingModal .btn:hover,
+#portNodeMappingVizModal .btn:hover,
+#routerRuleVizModal .btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(203, 213, 225, 0.8);
+  color: #ffffff;
+}
+#portNodeMappingModal table,
+#portNodeMappingModal th,
+#portNodeMappingModal td {
+  color: #e2e8f0;
 }
 
 /* Channel Manager / JSON modal readability */
@@ -671,7 +788,7 @@ path.link { pointer-events: visibleStroke; }
 }
 #channelManagerModal .btn,
 #channelJsonModal .btn {
-  color: #1f2937;
+  color: #f8fafc;
 }
 #channelsList strong {
   color: #f8fafc;
@@ -700,7 +817,7 @@ path.link { pointer-events: visibleStroke; }
   opacity: 1;
 }
 #routerConfigModal .btn {
-  color: #1f2937;
+  color: #f8fafc;
 }
 
 /* Excalidraw-inspired UI theme overrides (functionality unchanged) */
@@ -1497,6 +1614,7 @@ body.node-tools-floating #leftPanel.collapsed{
           <option value="label">Label</option>
           <option value="multiplexer">Multiplexer</option>
           <option value="other">Other</option>
+          <option value="portNode">Port Node</option>
           <option value="process">Process</option>
           <option value="processSite">Process Site</option>
           <option value="product">Product</option>
@@ -1628,6 +1746,27 @@ body.node-tools-floating #leftPanel.collapsed{
           <div style="flex:1;color:var(--muted);font-size:13px">Emit this node's name as a traffic type on outgoing links.</div>
         </div>
         <div class="hint" style="margin-top:8px">This node acts as both a product source and a multi-output splitter. Enter one derived product label per line. All configured outputs are carried on every outgoing link.</div>
+      </div>
+
+      <!-- Port Node configuration area -->
+      <div id="portNodeConfig" style="margin-top:12px; display:none">
+        <strong>Port Node configuration</strong>
+        <div class="inspector-row" style="margin-top:8px">
+          <label for="portNodeInputCount">Input ports</label>
+          <input id="portNodeInputCount" type="number" min="0" max="32" step="1" value="0" readonly title="Automatically derived from incoming connections" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe" />
+        </div>
+        <div class="inspector-row" style="margin-top:8px">
+          <label for="portNodeOutputCount">Output ports</label>
+          <input id="portNodeOutputCount" type="number" min="0" max="32" step="1" value="0" readonly title="Automatically derived from outgoing connections" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#dbeafe" />
+        </div>
+        <div class="inspector-row" style="margin-top:8px;align-items:flex-start">
+          <label>Mapping</label>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+            <button id="openPortNodeMappingBtn" class="btn" type="button" style="width:100%">Configure Mapping...</button>
+            <div id="portNodeMappingInlineSummary" class="hint"></div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px">Input and output port counts are automatic and follow current inbound/outbound connections. Open the mapping editor to connect ports; if no mappings are defined, traffic will not flow through this Port Node.</div>
       </div>
 
       <!-- Multiplexer / Demultiplexer configuration area -->
@@ -1917,26 +2056,24 @@ body.node-tools-floating #leftPanel.collapsed{
   <div style="display:flex; gap:8px; margin-top:8px; height:400px; overflow:hidden">
     <!-- Left side: Input links -->
     <div style="flex:0 0 30%; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.2); border-radius:6px; overflow:hidden">
-      <div style="background:rgba(255,255,255,0.15); padding:8px; border-bottom:1px solid rgba(255,255,255,0.2); font-weight:bold; font-size:12px; color:#e2e8f0">Input Links</div>
+      <div id="channelRouterInputHeader" class="channel-router-col-header" style="background:rgba(255,255,255,0.15); padding:8px; border-bottom:1px solid rgba(255,255,255,0.2); font-weight:bold; font-size:12px; color:#e2e8f0">① Input Links</div>
       <div id="channelRouterInputs" style="flex:1; overflow:auto; padding:8px; font-size:12px; background:rgba(255,255,255,0.05); color:#cbd5e1"></div>
     </div>
     
     <!-- Middle: Channels -->
     <div style="flex:0 0 40%; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.2); border-radius:6px; overflow:hidden">
-      <div style="background:rgba(255,255,255,0.15); padding:8px; border-bottom:1px solid rgba(255,255,255,0.2); font-weight:bold; font-size:12px; color:#e2e8f0">Channels</div>
+      <div id="channelRouterChannelsHeader" class="channel-router-col-header" style="background:rgba(255,255,255,0.15); padding:8px; border-bottom:1px solid rgba(255,255,255,0.2); font-weight:bold; font-size:12px; color:#e2e8f0">② Channels</div>
       <div id="channelRouterChannels" style="flex:1; overflow:auto; padding:8px; font-size:12px; background:rgba(255,255,255,0.05); color:#cbd5e1"></div>
     </div>
     
     <!-- Right side: Output links -->
     <div style="flex:0 0 30%; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,0.2); border-radius:6px; overflow:hidden">
-      <div style="background:rgba(255,255,255,0.15); padding:8px; border-bottom:1px solid rgba(255,255,255,0.2); font-weight:bold; font-size:12px; color:#e2e8f0">Output Links</div>
+      <div id="channelRouterOutputHeader" class="channel-router-col-header" style="background:rgba(255,255,255,0.15); padding:8px; border-bottom:1px solid rgba(255,255,255,0.2); font-weight:bold; font-size:12px; color:#e2e8f0">③ Output Links</div>
       <div id="channelRouterOutputs" style="flex:1; overflow:auto; padding:8px; font-size:12px; background:rgba(255,255,255,0.05); color:#cbd5e1"></div>
     </div>
   </div>
-  
-  <div class="hint" style="margin-top:8px; font-size:11px">
-    <strong>Usage:</strong> Click an input link, then a channel, then an output link to create a mapping.
-  </div>
+
+  <div id="channelRouterStepHint" class="hint" style="margin-top:8px">① Select an input link</div>
 
   <div style="margin-top:10px">
     <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:6px">Current Mappings</div>
@@ -1944,6 +2081,8 @@ body.node-tools-floating #leftPanel.collapsed{
   </div>
 
   <div class="report-actions" style="margin-top:12px">
+    <button id="openMuxRouteVizBtn" class="btn" type="button">View Channel/Route Visualization...</button>
+    <button id="channelRouterRemoveAll" class="btn" type="button">Remove All Routes</button>
     <button id="channelRouterCopy" class="btn" type="button">Copy Routes</button>
     <button id="channelRouterClose" class="btn primary" type="button">Close</button>
   </div>
@@ -2007,6 +2146,7 @@ body.node-tools-floating #leftPanel.collapsed{
 
   <div style="display:flex; gap:8px; margin-bottom:14px">
     <button id="routerAddRuleBtn" class="btn" type="button" style="font-size:11px; padding:4px 12px">+ Add Rule</button>
+    <button id="openRouterRuleVizBtn" class="btn" type="button" style="font-size:11px; padding:4px 12px">View Rule Visualization...</button>
   </div>
 
   <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:6px">Default Output (catch-all)</div>
@@ -2018,6 +2158,58 @@ body.node-tools-floating #leftPanel.collapsed{
 
   <div class="report-actions" style="margin-top:4px">
     <button id="routerConfigClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Router Rule visualization modal -->
+<div id="routerRuleVizModal" role="dialog" aria-hidden="true" aria-label="Network Device rule visualization" class="floating-ui-panel" style="display:none; width:1280px; max-width:calc(100% - 20px); max-height:90vh; overflow:auto; background:#1e2d42; border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:8px; z-index:300010; box-shadow:0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="routerRuleVizTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Network Device Rule Visualization — <span id="routerRuleVizNodeLabel"></span></h4>
+  <div id="routerRuleVizCanvas" style="max-height:72vh; overflow:auto; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px"></div>
+  <div id="routerRuleVizSummary" class="hint" style="margin-top:8px"></div>
+  <div class="report-actions" style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end">
+    <button id="routerRuleVizSizeToggle" class="btn" type="button">Near Full Screen</button>
+    <button id="routerRuleVizClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Multiplexer/Demultiplexer channel route visualization modal -->
+<div id="muxRouteVizModal" role="dialog" aria-hidden="true" aria-label="Channel route visualization" class="floating-ui-panel" style="display:none; width:1280px; max-width:calc(100% - 20px); max-height:90vh; overflow:auto; background:#1e2d42; border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:8px; z-index:300011; box-shadow:0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="muxRouteVizTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Channel Route Visualization — <span id="muxRouteVizNodeLabel"></span></h4>
+  <div id="muxRouteVizCanvas" style="max-height:72vh; overflow:auto; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px"></div>
+  <div id="muxRouteVizSummary" class="hint" style="margin-top:8px"></div>
+  <div class="report-actions" style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end">
+    <button id="muxRouteVizSizeToggle" class="btn" type="button">Near Full Screen</button>
+    <button id="muxRouteVizClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Port Node Mapping modal -->
+<div id="portNodeMappingModal" role="dialog" aria-hidden="true" aria-label="Port node mapping configuration" class="floating-ui-panel" style="display:none; width:760px; max-width:calc(100% - 32px); max-height:80vh; overflow:auto; background:#1e2d42; border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:8px; z-index:300008; box-shadow:0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="portNodeMappingTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Port Node Mapping — <span id="portNodeMappingNodeLabel"></span></h4>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+    <button id="portNodePresetOneToOne" class="btn" type="button">Preset 1-to-1</button>
+    <button id="portNodePresetOneToMany" class="btn" type="button">Preset 1-to-many</button>
+    <button id="portNodePresetClear" class="btn" type="button">Clear</button>
+    <button id="openPortNodeMappingVizBtn" class="btn" type="button">View Mapping Visualization...</button>
+  </div>
+  <div id="portNodeMappingGrid" style="max-height:44vh;overflow:auto;border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:6px"></div>
+  <div id="portNodeMappingSummary" class="hint" style="margin-top:8px"></div>
+  <div id="portNodeInputLegend" class="hint" style="margin-top:6px"></div>
+  <div id="portNodeOutputLegend" class="hint" style="margin-top:6px"></div>
+  <div class="hint" style="margin-top:8px">Tip: click and drag across cells to quickly draw or erase many mappings.</div>
+  <div class="report-actions" style="margin-top:12px">
+    <button id="portNodeMappingClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Port Node Mapping visualization modal -->
+<div id="portNodeMappingVizModal" role="dialog" aria-hidden="true" aria-label="Port node mapping visualization" class="floating-ui-panel" style="display:none; width:1320px; max-width:calc(100% - 20px); max-height:90vh; overflow:auto; background:#1e2d42; border:1px solid rgba(255,255,255,0.2); padding:14px; border-radius:8px; z-index:300009; box-shadow:0 12px 36px rgba(2,6,23,0.6)">
+  <h4 id="portNodeMappingVizTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Port Mapping Visualization — <span id="portNodeMappingVizNodeLabel"></span></h4>
+  <div id="portNodeMappingVizCanvas" style="max-height:72vh; overflow:auto; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px"></div>
+  <div id="portNodeMappingVizSummary" class="hint" style="margin-top:8px"></div>
+  <div class="report-actions" style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end">
+    <button id="portNodeMappingVizSizeToggle" class="btn" type="button">Near Full Screen</button>
+    <button id="portNodeMappingVizClose" class="btn primary" type="button">Close</button>
   </div>
 </div>
 
@@ -3026,7 +3218,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let savedHistoryIndex = -1;
 
   // App versioning: major is source-controlled, minor increments on each change.
-  const APP_VERSION_MAJOR = 2;
+  const APP_VERSION_MAJOR = 5;
   const APP_VERSION_STORAGE_KEY = 'topo_app_version';
   let appVersionMinor = 0;
 
@@ -3183,13 +3375,47 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const splitterPrefixInputCheckbox = document.getElementById('splitterPrefixInputCheckbox');
   const splitterForwardNodeNameCheckbox = document.getElementById('splitterForwardNodeNameCheckbox');
 
+  // Port Node UI refs
+  const portNodeConfig = document.getElementById('portNodeConfig');
+  const portNodeInputCount = document.getElementById('portNodeInputCount');
+  const portNodeOutputCount = document.getElementById('portNodeOutputCount');
+  const openPortNodeMappingBtn = document.getElementById('openPortNodeMappingBtn');
+  const portNodeMappingInlineSummary = document.getElementById('portNodeMappingInlineSummary');
+  const portNodeMappingModal = document.getElementById('portNodeMappingModal');
+  const portNodeMappingTitle = document.getElementById('portNodeMappingTitle');
+  const portNodeMappingNodeLabel = document.getElementById('portNodeMappingNodeLabel');
+  const portNodeMappingClose = document.getElementById('portNodeMappingClose');
+  const openPortNodeMappingVizBtn = document.getElementById('openPortNodeMappingVizBtn');
+  const portNodeMappingVizModal = document.getElementById('portNodeMappingVizModal');
+  const portNodeMappingVizTitle = document.getElementById('portNodeMappingVizTitle');
+  const portNodeMappingVizNodeLabel = document.getElementById('portNodeMappingVizNodeLabel');
+  const portNodeMappingVizCanvas = document.getElementById('portNodeMappingVizCanvas');
+  const portNodeMappingVizSummary = document.getElementById('portNodeMappingVizSummary');
+  const portNodeMappingVizSizeToggle = document.getElementById('portNodeMappingVizSizeToggle');
+  const portNodeMappingVizClose = document.getElementById('portNodeMappingVizClose');
+  const portNodePresetOneToOne = document.getElementById('portNodePresetOneToOne');
+  const portNodePresetOneToMany = document.getElementById('portNodePresetOneToMany');
+  const portNodePresetClear = document.getElementById('portNodePresetClear');
+  const portNodeMappingGrid = document.getElementById('portNodeMappingGrid');
+  const portNodeMappingSummary = document.getElementById('portNodeMappingSummary');
+  const portNodeInputLegend = document.getElementById('portNodeInputLegend');
+  const portNodeOutputLegend = document.getElementById('portNodeOutputLegend');
+
   // Multiplexer / Demultiplexer UI refs
   const muxDemuxConfig = document.getElementById('muxDemuxConfig');
+  const openMuxRouteVizBtn = document.getElementById('openMuxRouteVizBtn');
   const openChannelManagerBtn = document.getElementById('openChannelManagerBtn');
   const openChannelJsonBtn = document.getElementById('openChannelJsonBtn');
   const muxChannelsInput = document.getElementById('muxChannelsInput');
   const muxInputMappingsInput = document.getElementById('muxInputMappingsInput');
   const muxOutputMappingsInput = document.getElementById('muxOutputMappingsInput');
+  const muxRouteVizModal = document.getElementById('muxRouteVizModal');
+  const muxRouteVizTitle = document.getElementById('muxRouteVizTitle');
+  const muxRouteVizNodeLabel = document.getElementById('muxRouteVizNodeLabel');
+  const muxRouteVizCanvas = document.getElementById('muxRouteVizCanvas');
+  const muxRouteVizSummary = document.getElementById('muxRouteVizSummary');
+  const muxRouteVizSizeToggle = document.getElementById('muxRouteVizSizeToggle');
+  const muxRouteVizClose = document.getElementById('muxRouteVizClose');
 
   // Router UI refs
   const routerConfig = document.getElementById('routerConfig');
@@ -3199,6 +3425,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const routerConfigNodeLabel = document.getElementById('routerConfigNodeLabel');
   const routerRulesList = document.getElementById('routerRulesList');
   const routerAddRuleBtn = document.getElementById('routerAddRuleBtn');
+  const openRouterRuleVizBtn = document.getElementById('openRouterRuleVizBtn');
+  const routerRuleVizModal = document.getElementById('routerRuleVizModal');
+  const routerRuleVizTitle = document.getElementById('routerRuleVizTitle');
+  const routerRuleVizNodeLabel = document.getElementById('routerRuleVizNodeLabel');
+  const routerRuleVizCanvas = document.getElementById('routerRuleVizCanvas');
+  const routerRuleVizSummary = document.getElementById('routerRuleVizSummary');
+  const routerRuleVizSizeToggle = document.getElementById('routerRuleVizSizeToggle');
+  const routerRuleVizClose = document.getElementById('routerRuleVizClose');
   const routerDefaultOutputSelect = document.getElementById('routerDefaultOutputSelect');
   const routerConfigClose = document.getElementById('routerConfigClose');
 
@@ -3209,6 +3443,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const channelRouterInputs = document.getElementById('channelRouterInputs');
   const channelRouterChannels = document.getElementById('channelRouterChannels');
   const channelRouterOutputs = document.getElementById('channelRouterOutputs');
+  const channelRouterRemoveAll = document.getElementById('channelRouterRemoveAll');
   const channelRouterCopy = document.getElementById('channelRouterCopy');
   const channelRouterClose = document.getElementById('channelRouterClose');
   const channelRouterMappings = document.getElementById('channelRouterMappings');
@@ -3340,6 +3575,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let copyBuffer = null;
   let currentMuxConfigNodeId = null;
   let currentRouterConfigNodeId = null;
+  var routerRuleVizSizeState = { fullScreen: false };
+  var muxRouteVizSizeState = { fullScreen: false };
   let lastTabForBoundaryAt = 0;
   let lastTabBoundaryId = null;
   try { copyBuffer = JSON.parse(sessionStorage.getItem('topo_copy')||'null'); } catch(e){ copyBuffer=null; }
@@ -3471,12 +3708,132 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function normalizeNodeType(value){
     if(value === 'autoconverter') return 'autoConverter';
     if(value === 'productsplitter') return 'productSplitter';
+    if(value === 'portnode') return 'portNode';
     return value;
+  }
+
+  function sanitizePortCount(value, fallback = 2){
+    const num = Number(value);
+    if(!Number.isFinite(num)) return fallback;
+    return Math.max(1, Math.min(32, Math.round(num)));
+  }
+
+  function sanitizePortCountAuto(value, fallback = 0){
+    const num = Number(value);
+    if(!Number.isFinite(num)) return fallback;
+    return Math.max(0, Math.min(32, Math.round(num)));
+  }
+
+  function sanitizePortNodeConnectionMode(value){
+    const normalized = String(value || '').trim();
+    if(normalized === 'oneToOne' || normalized === 'oneToMany') return normalized;
+    return 'none';
+  }
+
+  function getPortNodeConnectionCounts(nodeObj){
+    if(!nodeObj || nodeObj.type !== 'portNode') return { inCount: 0, outCount: 0 };
+    const inCount = sanitizePortCountAuto(getPortNodeIncomingLinkOrder(nodeObj.id).length, 0);
+    const outCount = sanitizePortCountAuto(getPortNodeOutgoingLinkOrder(nodeObj.id).length, 0);
+    return { inCount, outCount };
+  }
+
+  function normalizePortNodeMappings(nodeObj){
+    if(!nodeObj || nodeObj.type !== 'portNode') return;
+    const inCount = sanitizePortCountAuto(nodeObj.inputPortCount, 0);
+    const outCount = sanitizePortCountAuto(nodeObj.outputPortCount, 0);
+    const normalized = [];
+    const seen = new Set();
+    const raw = Array.isArray(nodeObj.portNodeMappings) ? nodeObj.portNodeMappings : [];
+
+    raw.forEach(m => {
+      if(!m || typeof m !== 'object') return;
+      const inPort = sanitizePortCount(m.inPort, NaN);
+      const outPort = sanitizePortCount(m.outPort, NaN);
+      if(!Number.isFinite(inPort) || !Number.isFinite(outPort)) return;
+      if(inPort < 1 || inPort > inCount) return;
+      if(outPort < 1 || outPort > outCount) return;
+      const key = `${inPort}->${outPort}`;
+      if(seen.has(key)) return;
+      seen.add(key);
+      normalized.push({ inPort, outPort });
+    });
+
+    normalized.sort((a, b) => (a.inPort - b.inPort) || (a.outPort - b.outPort));
+    nodeObj.portNodeMappings = normalized;
+  }
+
+  function normalizePortNodeDisabledPorts(nodeObj){
+    if(!nodeObj || nodeObj.type !== 'portNode') return;
+    const inCount = sanitizePortCountAuto(nodeObj.inputPortCount, 0);
+    const outCount = sanitizePortCountAuto(nodeObj.outputPortCount, 0);
+
+    function normalizePortList(raw, maxPort){
+      const list = Array.isArray(raw) ? raw : [];
+      const seen = new Set();
+      const normalized = [];
+      list.forEach(v => {
+        const port = sanitizePortCount(v, NaN);
+        if(!Number.isFinite(port)) return;
+        if(port < 1 || port > maxPort) return;
+        if(seen.has(port)) return;
+        seen.add(port);
+        normalized.push(port);
+      });
+      normalized.sort((a, b) => a - b);
+      return normalized;
+    }
+
+    nodeObj.portNodeDisabledInPorts = normalizePortList(nodeObj.portNodeDisabledInPorts, inCount);
+    nodeObj.portNodeDisabledOutPorts = normalizePortList(nodeObj.portNodeDisabledOutPorts, outCount);
+  }
+
+  function isPortNodeInputDisabled(nodeObj, inPort){
+    if(!nodeObj || nodeObj.type !== 'portNode') return false;
+    const disabled = Array.isArray(nodeObj.portNodeDisabledInPorts) ? nodeObj.portNodeDisabledInPorts : [];
+    return disabled.includes(inPort);
+  }
+
+  function isPortNodeOutputDisabled(nodeObj, outPort){
+    if(!nodeObj || nodeObj.type !== 'portNode') return false;
+    const disabled = Array.isArray(nodeObj.portNodeDisabledOutPorts) ? nodeObj.portNodeDisabledOutPorts : [];
+    return disabled.includes(outPort);
+  }
+
+  function normalizePortNodeConfig(nodeObj){
+    if(!nodeObj || nodeObj.type !== 'portNode') return;
+    const counts = getPortNodeConnectionCounts(nodeObj);
+    nodeObj.inputPortCount = counts.inCount;
+    nodeObj.outputPortCount = counts.outCount;
+    nodeObj.portNodeConnectionMode = sanitizePortNodeConnectionMode(nodeObj.portNodeConnectionMode);
+
+    // Backward compatibility: migrate old mode-based behavior into explicit mappings once.
+    if(!Array.isArray(nodeObj.portNodeMappings)){
+      const inCount = nodeObj.inputPortCount;
+      const outCount = nodeObj.outputPortCount;
+      if(nodeObj.portNodeConnectionMode === 'oneToMany'){
+        const all = [];
+        for(let i = 1; i <= inCount; i++){
+          for(let j = 1; j <= outCount; j++) all.push({ inPort: i, outPort: j });
+        }
+        nodeObj.portNodeMappings = all;
+      } else if(nodeObj.portNodeConnectionMode === 'oneToOne'){
+        const diag = [];
+        const maxPair = Math.min(inCount, outCount);
+        for(let i = 1; i <= maxPair; i++) diag.push({ inPort: i, outPort: i });
+        nodeObj.portNodeMappings = diag;
+      } else {
+        nodeObj.portNodeMappings = [];
+      }
+    }
+
+    normalizePortNodeMappings(nodeObj);
+    normalizePortNodeDisabledPorts(nodeObj);
   }
 
   function getNodeTypeDisplayName(type){
     const normalized = normalizeNodeType(type);
     if(normalized === 'router') return 'Network Device';
+    if(normalized === 'portNode') return 'Port Node';
     return `${normalized.charAt(0).toUpperCase() + normalized.slice(1)}`;
   }
 
@@ -4611,12 +4968,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return outMap;
   }
 
-  function getTraversableOutgoingEntries(nodeId, productId){
+  function getTraversableOutgoingEntries(nodeId, productId, opts = {}){
     const outMap = buildTraversalMap();
     const neighbors = outMap.get(nodeId) || [];
+    const incomingLinkId = (opts && typeof opts.incomingLinkId === 'string') ? opts.incomingLinkId : null;
     return neighbors.filter(entry => {
       if(!isLinkActive(entry.link, productId, entry.from, entry.target)) return false;
       const fromNode = nodesById.get(entry.from);
+      if(!isPortNodeTraversalAllowed(fromNode, entry.link, incomingLinkId)) return false;
       if(!isRouterTraversalAllowed(fromNode, entry.link, productId)) return false;
       return true;
     });
@@ -4680,14 +5039,16 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return channel;
   }
 
-  function getNodeOutputChannelForLink(nodeObj, linkId){
-    if(!isMuxDemuxNode(nodeObj)) return null;
+  function getNodeOutputChannelsForLink(nodeObj, linkId){
+    if(!isMuxDemuxNode(nodeObj)) return new Set();
     const validChannels = getChannelIdSetForNode(nodeObj);
-    const mapping = (nodeObj.outputMappings || []).find(m => m && m.linkId === linkId);
-    if(!mapping || typeof mapping.channel !== 'string') return null;
-    const channel = mapping.channel.trim();
-    if(!channel || !validChannels.has(channel)) return null;
-    return channel;
+    const channels = new Set();
+    (nodeObj.outputMappings || []).forEach(mapping => {
+      if(!mapping || mapping.linkId !== linkId || typeof mapping.channel !== 'string') return;
+      const channel = mapping.channel.trim();
+      if(channel && validChannels.has(channel)) channels.add(channel);
+    });
+    return channels;
   }
 
   function evaluateMuxDemuxTraversal(fromNode, toNode, linkObj, currentChannel){
@@ -4695,8 +5056,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     if(isMuxDemuxNode(fromNode)){
       if(!currentChannel) return { allowed: false, nextChannel: null };
-      const outputChannel = getNodeOutputChannelForLink(fromNode, linkObj.id);
-      if(!outputChannel || outputChannel !== currentChannel) return { allowed: false, nextChannel: null };
+      const outputChannels = getNodeOutputChannelsForLink(fromNode, linkObj.id);
+      if(!outputChannels.has(currentChannel)) return { allowed: false, nextChannel: null };
     }
 
     if(isMuxDemuxNode(toNode)){
@@ -4708,18 +5069,597 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return { allowed: true, nextChannel };
   }
 
+  function getPortNodeConnectionMode(nodeObj){
+    if(!nodeObj || nodeObj.type !== 'portNode') return 'oneToMany';
+    return sanitizePortNodeConnectionMode(nodeObj.portNodeConnectionMode);
+  }
+
+  function hasPortNodeMapping(nodeObj, inPort, outPort){
+    if(!nodeObj || nodeObj.type !== 'portNode') return false;
+    const mappings = Array.isArray(nodeObj.portNodeMappings) ? nodeObj.portNodeMappings : [];
+    return mappings.some(m => m && m.inPort === inPort && m.outPort === outPort);
+  }
+
+  function getPortNodeIncomingLinkOrder(nodeId){
+    return links.filter(l => l && l.target === nodeId).map(l => l.id);
+  }
+
+  function getPortNodeOutgoingLinkOrder(nodeId){
+    return links.filter(l => l && l.source === nodeId).map(l => l.id);
+  }
+
+  function applyPortNodeMappingPreset(nodeObj, preset){
+    if(!nodeObj || nodeObj.type !== 'portNode') return;
+    normalizePortNodeConfig(nodeObj);
+    const inCount = nodeObj.inputPortCount;
+    const outCount = nodeObj.outputPortCount;
+    const mappings = [];
+
+    if(preset === 'oneToOne'){
+      const maxPair = Math.min(inCount, outCount);
+      for(let i = 1; i <= maxPair; i++) mappings.push({ inPort: i, outPort: i });
+    } else if(preset === 'oneToMany'){
+      for(let i = 1; i <= inCount; i++){
+        for(let j = 1; j <= outCount; j++) mappings.push({ inPort: i, outPort: j });
+      }
+    }
+
+    nodeObj.portNodeMappings = mappings;
+    normalizePortNodeConfig(nodeObj);
+  }
+
+  function updatePortNodeMappingSummary(nodeObj){
+    const count = Array.isArray(nodeObj.portNodeMappings) ? nodeObj.portNodeMappings.length : 0;
+    const disabledInCount = Array.isArray(nodeObj.portNodeDisabledInPorts) ? nodeObj.portNodeDisabledInPorts.length : 0;
+    const disabledOutCount = Array.isArray(nodeObj.portNodeDisabledOutPorts) ? nodeObj.portNodeDisabledOutPorts.length : 0;
+    const summaryText = count > 0
+      ? `${count} internal link mapping(s) configured.`
+      : 'No internal mappings configured. Traffic through this Port Node is blocked.';
+    const disabledText = (disabledInCount > 0 || disabledOutCount > 0)
+      ? ` Disabled ports: ${disabledInCount} input, ${disabledOutCount} output.`
+      : '';
+    if(portNodeMappingSummary) portNodeMappingSummary.textContent = `${summaryText}${disabledText}`;
+    if(portNodeMappingInlineSummary) portNodeMappingInlineSummary.textContent = `${summaryText}${disabledText}`;
+  }
+
+  function updatePortNodeMappingLegends(nodeObj){
+    const incomingOrder = getPortNodeIncomingLinkOrder(nodeObj.id);
+    const outgoingOrder = getPortNodeOutgoingLinkOrder(nodeObj.id);
+    if(portNodeInputLegend){
+      if(incomingOrder.length === 0) portNodeInputLegend.textContent = 'Input port link assignment: none connected';
+      else {
+        const txt = incomingOrder.map((lid, idx) => {
+          const l = linksById.get(lid);
+          const src = l ? nodeLabelFor(l.source) : lid;
+          return `In ${idx + 1} = ${src}`;
+        }).join(' | ');
+        portNodeInputLegend.textContent = `Input port link assignment: ${txt}`;
+      }
+    }
+    if(portNodeOutputLegend){
+      if(outgoingOrder.length === 0) portNodeOutputLegend.textContent = 'Output port link assignment: none connected';
+      else {
+        const txt = outgoingOrder.map((lid, idx) => {
+          const l = linksById.get(lid);
+          const tgt = l ? nodeLabelFor(l.target) : lid;
+          return `Out ${idx + 1} = ${tgt}`;
+        }).join(' | ');
+        portNodeOutputLegend.textContent = `Output port link assignment: ${txt}`;
+      }
+    }
+  }
+
+  function renderPortNodeMappingVisualization(nodeId){
+    if(!portNodeMappingVizCanvas) return;
+    const nodeObj = nodesById.get(nodeId);
+    if(!nodeObj || nodeObj.type !== 'portNode'){
+      portNodeMappingVizCanvas.innerHTML = '';
+      if(portNodeMappingVizNodeLabel) portNodeMappingVizNodeLabel.textContent = '';
+      if(portNodeMappingVizSummary) portNodeMappingVizSummary.textContent = '';
+      return;
+    }
+
+    normalizePortNodeConfig(nodeObj);
+    const inCount = nodeObj.inputPortCount;
+    const outCount = nodeObj.outputPortCount;
+    const mappings = Array.isArray(nodeObj.portNodeMappings) ? nodeObj.portNodeMappings : [];
+    const disabledInSet = new Set(Array.isArray(nodeObj.portNodeDisabledInPorts) ? nodeObj.portNodeDisabledInPorts : []);
+    const disabledOutSet = new Set(Array.isArray(nodeObj.portNodeDisabledOutPorts) ? nodeObj.portNodeDisabledOutPorts : []);
+    const incomingOrder = getPortNodeIncomingLinkOrder(nodeObj.id);
+    const outgoingOrder = getPortNodeOutgoingLinkOrder(nodeObj.id);
+
+    if(portNodeMappingVizNodeLabel) portNodeMappingVizNodeLabel.textContent = nodeObj.label || nodeObj.id;
+
+    function formatInPortLabel(inPort){
+      const linkId = incomingOrder[inPort - 1];
+      if(!linkId) return `In ${inPort}`;
+      const link = linksById.get(linkId);
+      const upstreamLabel = link ? nodeLabelFor(link.source) : linkId;
+      const linkLabel = link && typeof link.label === 'string' ? link.label.trim() : '';
+      return linkLabel ? `In ${inPort} - ${upstreamLabel} (via ${linkLabel})` : `In ${inPort} - ${upstreamLabel}`;
+    }
+
+    function formatOutPortLabel(outPort){
+      const linkId = outgoingOrder[outPort - 1];
+      if(!linkId) return `Out ${outPort}`;
+      const link = linksById.get(linkId);
+      const downstreamLabel = link ? nodeLabelFor(link.target) : linkId;
+      const linkLabel = link && typeof link.label === 'string' ? link.label.trim() : '';
+      return linkLabel ? `Out ${outPort} - ${downstreamLabel} (via ${linkLabel})` : `Out ${outPort} - ${downstreamLabel}`;
+    }
+
+    const inLabels = [];
+    for(let i = 1; i <= inCount; i++){
+      const base = formatInPortLabel(i);
+      inLabels.push(disabledInSet.has(i) ? `${base} [DISABLED]` : base);
+    }
+    const outLabels = [];
+    for(let i = 1; i <= outCount; i++){
+      const base = formatOutPortLabel(i);
+      outLabels.push(disabledOutSet.has(i) ? `${base} [DISABLED]` : base);
+    }
+
+    const maxInChars = inLabels.reduce((m, s) => Math.max(m, (s || '').length), 0);
+    const maxOutChars = outLabels.reduce((m, s) => Math.max(m, (s || '').length), 0);
+    const leftLabelWidth = Math.max(360, Math.min(760, Math.round(maxInChars * 7.4) + 40));
+    const rightLabelWidth = Math.max(360, Math.min(760, Math.round(maxOutChars * 7.4) + 40));
+
+    const rowCount = Math.max(inCount, outCount, 1);
+    const rowHeight = 42;
+    const topPad = 42;
+    const bottomPad = 42;
+    const coreGap = 760;
+    const leftPortX = leftLabelWidth + 40;
+    const rightPortX = leftPortX + coreGap;
+    const width = rightPortX + rightLabelWidth + 80;
+    const height = Math.max(220, topPad + bottomPad + rowCount * rowHeight);
+    const nodeRectX = Math.round((leftPortX + rightPortX) / 2) - 70;
+    const nodeRectWidth = 140;
+    const nodeRectY = Math.max(20, (height / 2) - 34);
+    const nodeRectHeight = 68;
+
+    function yForInPort(inPort){
+      return topPad + ((inPort - 1) * rowHeight) + (rowHeight / 2);
+    }
+
+    function yForOutPort(outPort){
+      return topPad + ((outPort - 1) * rowHeight) + (rowHeight / 2);
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.style.background = 'rgba(15,23,42,0.55)';
+    svg.style.borderRadius = '8px';
+    svg.style.minWidth = `${width}px`;
+
+    const nodeRect = document.createElementNS(ns, 'rect');
+    nodeRect.setAttribute('x', String(nodeRectX));
+    nodeRect.setAttribute('y', String(nodeRectY));
+    nodeRect.setAttribute('width', String(nodeRectWidth));
+    nodeRect.setAttribute('height', String(nodeRectHeight));
+    nodeRect.setAttribute('rx', '10');
+    nodeRect.setAttribute('fill', '#0f172a');
+    nodeRect.setAttribute('stroke', '#60a5fa');
+    nodeRect.setAttribute('stroke-width', '1.5');
+    svg.appendChild(nodeRect);
+
+    const nodeText = document.createElementNS(ns, 'text');
+    nodeText.setAttribute('x', String(nodeRectX + (nodeRectWidth / 2)));
+    nodeText.setAttribute('y', String(nodeRectY + (nodeRectHeight / 2) + 4));
+    nodeText.setAttribute('text-anchor', 'middle');
+    nodeText.setAttribute('font-size', '13');
+    nodeText.setAttribute('fill', '#e2e8f0');
+    nodeText.textContent = nodeObj.label || nodeObj.id;
+    svg.appendChild(nodeText);
+
+    mappings.forEach(m => {
+      if(!m || typeof m !== 'object') return;
+      if(m.inPort < 1 || m.inPort > inCount || m.outPort < 1 || m.outPort > outCount) return;
+      const inY = yForInPort(m.inPort);
+      const outY = yForOutPort(m.outPort);
+      const disabled = disabledInSet.has(m.inPort) || disabledOutSet.has(m.outPort);
+
+      const path = document.createElementNS(ns, 'path');
+      const c1x = leftPortX + 130;
+      const c2x = rightPortX - 130;
+      path.setAttribute('d', `M ${leftPortX} ${inY} C ${c1x} ${inY}, ${c2x} ${outY}, ${rightPortX} ${outY}`);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', disabled ? '#64748b' : '#22c55e');
+      path.setAttribute('stroke-width', disabled ? '1.6' : '2.2');
+      if(disabled) path.setAttribute('stroke-dasharray', '5 4');
+      svg.appendChild(path);
+    });
+
+    for(let inPort = 1; inPort <= inCount; inPort++){
+      const y = yForInPort(inPort);
+      const disabled = disabledInSet.has(inPort);
+
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', String(leftPortX));
+      circle.setAttribute('cy', String(y));
+      circle.setAttribute('r', '6');
+      circle.setAttribute('fill', disabled ? '#475569' : '#38bdf8');
+      circle.setAttribute('stroke', disabled ? '#94a3b8' : '#e2e8f0');
+      circle.setAttribute('stroke-width', '1');
+      svg.appendChild(circle);
+
+      const label = document.createElementNS(ns, 'text');
+      label.setAttribute('x', String(leftPortX - 14));
+      label.setAttribute('y', String(y + 4));
+      label.setAttribute('text-anchor', 'end');
+      label.setAttribute('font-size', '13');
+      label.setAttribute('fill', disabled ? '#94a3b8' : '#e2e8f0');
+      label.textContent = inLabels[inPort - 1];
+      svg.appendChild(label);
+    }
+
+    for(let outPort = 1; outPort <= outCount; outPort++){
+      const y = yForOutPort(outPort);
+      const disabled = disabledOutSet.has(outPort);
+
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', String(rightPortX));
+      circle.setAttribute('cy', String(y));
+      circle.setAttribute('r', '6');
+      circle.setAttribute('fill', disabled ? '#475569' : '#34d399');
+      circle.setAttribute('stroke', disabled ? '#94a3b8' : '#e2e8f0');
+      circle.setAttribute('stroke-width', '1');
+      svg.appendChild(circle);
+
+      const label = document.createElementNS(ns, 'text');
+      label.setAttribute('x', String(rightPortX + 14));
+      label.setAttribute('y', String(y + 4));
+      label.setAttribute('text-anchor', 'start');
+      label.setAttribute('font-size', '13');
+      label.setAttribute('fill', disabled ? '#94a3b8' : '#e2e8f0');
+      label.textContent = outLabels[outPort - 1];
+      svg.appendChild(label);
+    }
+
+    portNodeMappingVizCanvas.innerHTML = '';
+    portNodeMappingVizCanvas.appendChild(svg);
+
+    const activeMappingCount = mappings.filter(m => m && !disabledInSet.has(m.inPort) && !disabledOutSet.has(m.outPort)).length;
+    if(portNodeMappingVizSummary){
+      portNodeMappingVizSummary.textContent = `Showing ${mappings.length} total mapping(s): ${activeMappingCount} active and ${mappings.length - activeMappingCount} currently suppressed by disabled ports.`;
+    }
+  }
+
+  const portNodeMappingVizSizeState = {
+    fullScreen: false
+  };
+
+  function applyPortNodeMappingVizSizeMode(){
+    if(!portNodeMappingVizModal) return;
+    if(portNodeMappingVizSizeState.fullScreen){
+      portNodeMappingVizModal.style.width = 'calc(100vw - 12px)';
+      portNodeMappingVizModal.style.maxWidth = 'calc(100vw - 12px)';
+      portNodeMappingVizModal.style.maxHeight = '94vh';
+      portNodeMappingVizModal.style.left = '6px';
+      portNodeMappingVizModal.style.top = '3vh';
+      portNodeMappingVizModal.style.right = 'auto';
+      portNodeMappingVizModal.style.transform = 'none';
+      if(portNodeMappingVizSizeToggle) portNodeMappingVizSizeToggle.textContent = 'Restore Size';
+      return;
+    }
+    portNodeMappingVizModal.style.width = '1320px';
+    portNodeMappingVizModal.style.maxWidth = 'calc(100% - 20px)';
+    portNodeMappingVizModal.style.maxHeight = '90vh';
+    portNodeMappingVizModal.style.left = 'auto';
+    portNodeMappingVizModal.style.right = '34px';
+    portNodeMappingVizModal.style.top = '126px';
+    portNodeMappingVizModal.style.transform = 'none';
+    if(portNodeMappingVizSizeToggle) portNodeMappingVizSizeToggle.textContent = 'Near Full Screen';
+  }
+
+  const portNodePaintState = {
+    active: false,
+    nodeId: null,
+    makeChecked: false,
+    touched: new Set()
+  };
+
+  function setPortNodeMappingCell(nodeObj, inPort, outPort, shouldEnable){
+    if(!nodeObj || nodeObj.type !== 'portNode') return false;
+    normalizePortNodeConfig(nodeObj);
+    if(shouldEnable && (isPortNodeInputDisabled(nodeObj, inPort) || isPortNodeOutputDisabled(nodeObj, outPort))){
+      return false;
+    }
+    const nextSet = new Set((nodeObj.portNodeMappings || []).map(m => `${m.inPort}->${m.outPort}`));
+    const key = `${inPort}->${outPort}`;
+    const had = nextSet.has(key);
+    if(shouldEnable){
+      if(had) return false;
+      nextSet.add(key);
+    } else {
+      if(!had) return false;
+      nextSet.delete(key);
+    }
+    nodeObj.portNodeMappings = Array.from(nextSet).map(k => {
+      const parts = k.split('->');
+      return { inPort: Number(parts[0]), outPort: Number(parts[1]) };
+    });
+    normalizePortNodeMappings(nodeObj);
+    return true;
+  }
+
+  function endPortNodeMappingPaint(refreshEditor = true){
+    if(!portNodePaintState.active) return;
+    portNodePaintState.active = false;
+    const nodeId = portNodePaintState.nodeId;
+    portNodePaintState.nodeId = null;
+    portNodePaintState.makeChecked = false;
+    portNodePaintState.touched = new Set();
+    if(refreshEditor && nodeId) renderPortNodeMappingEditor(nodeId);
+  }
+
+  document.addEventListener('pointerup', () => {
+    endPortNodeMappingPaint(true);
+  });
+
+  document.addEventListener('pointercancel', () => {
+    endPortNodeMappingPaint(true);
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if(!portNodePaintState.active) return;
+    const target = document.elementFromPoint(e.clientX, e.clientY);
+    const chk = target && target.closest ? target.closest('input[data-port-map-cell="1"]') : null;
+    if(!chk) return;
+    const nodeId = chk.dataset.nodeId;
+    if(!nodeId || nodeId !== portNodePaintState.nodeId) return;
+    const key = `${chk.dataset.inPort}->${chk.dataset.outPort}`;
+    if(portNodePaintState.touched.has(key)) return;
+    const nodeObj = nodesById.get(nodeId);
+    if(!nodeObj || nodeObj.type !== 'portNode') return;
+    const changed = setPortNodeMappingCell(nodeObj, Number(chk.dataset.inPort), Number(chk.dataset.outPort), portNodePaintState.makeChecked);
+    portNodePaintState.touched.add(key);
+    chk.checked = !!portNodePaintState.makeChecked;
+    if(changed){
+      updatePortNodeMappingSummary(nodeObj);
+      scheduleRender();
+    }
+  });
+
+  function renderPortNodeMappingEditor(nodeId){
+    if(!portNodeMappingGrid) return;
+    const nodeObj = nodesById.get(nodeId);
+    if(!nodeObj || nodeObj.type !== 'portNode'){
+      portNodeMappingGrid.innerHTML = '';
+      if(portNodeMappingSummary) portNodeMappingSummary.textContent = '';
+      if(portNodeMappingInlineSummary) portNodeMappingInlineSummary.textContent = '';
+      if(portNodeInputLegend) portNodeInputLegend.textContent = '';
+      if(portNodeOutputLegend) portNodeOutputLegend.textContent = '';
+      if(portNodeMappingNodeLabel) portNodeMappingNodeLabel.textContent = '';
+      return;
+    }
+
+    normalizePortNodeConfig(nodeObj);
+    const inCount = nodeObj.inputPortCount;
+    const outCount = nodeObj.outputPortCount;
+    const mappings = Array.isArray(nodeObj.portNodeMappings) ? nodeObj.portNodeMappings : [];
+    const mapSet = new Set(mappings.map(m => `${m.inPort}->${m.outPort}`));
+    const incomingOrder = getPortNodeIncomingLinkOrder(nodeObj.id);
+    const outgoingOrder = getPortNodeOutgoingLinkOrder(nodeObj.id);
+    const disabledInSet = new Set(Array.isArray(nodeObj.portNodeDisabledInPorts) ? nodeObj.portNodeDisabledInPorts : []);
+    const disabledOutSet = new Set(Array.isArray(nodeObj.portNodeDisabledOutPorts) ? nodeObj.portNodeDisabledOutPorts : []);
+    if(portNodeMappingNodeLabel) portNodeMappingNodeLabel.textContent = nodeObj.label || nodeObj.id;
+
+    function formatInPortLabel(inPort){
+      const linkId = incomingOrder[inPort - 1];
+      if(!linkId) return `In ${inPort}`;
+      const link = linksById.get(linkId);
+      const upstreamLabel = link ? nodeLabelFor(link.source) : linkId;
+      const linkLabel = link && typeof link.label === 'string' ? link.label.trim() : '';
+      const core = linkLabel ? `In ${inPort} - ${upstreamLabel} (via ${linkLabel})` : `In ${inPort} - ${upstreamLabel}`;
+      return disabledInSet.has(inPort) ? `${core} [DISABLED]` : core;
+    }
+
+    function formatOutPortLabel(outPort){
+      const linkId = outgoingOrder[outPort - 1];
+      if(!linkId) return `Out ${outPort}`;
+      const link = linksById.get(linkId);
+      const downstreamLabel = link ? nodeLabelFor(link.target) : linkId;
+      const linkLabel = link && typeof link.label === 'string' ? link.label.trim() : '';
+      const core = linkLabel ? `Out ${outPort} - ${downstreamLabel} (via ${linkLabel})` : `Out ${outPort} - ${downstreamLabel}`;
+      return disabledOutSet.has(outPort) ? `${core} [DISABLED]` : core;
+    }
+
+    const table = document.createElement('table');
+    table.style.width = '100%';
+    table.style.borderCollapse = 'collapse';
+    table.style.fontSize = '12px';
+
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    const corner = document.createElement('th');
+    corner.textContent = 'In \\ Out';
+    corner.style.position = 'sticky';
+    corner.style.left = '0';
+    corner.style.background = 'rgba(15,23,42,0.85)';
+    corner.style.padding = '4px 6px';
+    corner.style.borderBottom = '1px solid rgba(255,255,255,0.08)';
+    headRow.appendChild(corner);
+    for(let outPort = 1; outPort <= outCount; outPort++){
+      const th = document.createElement('th');
+      const disabledToggle = document.createElement('input');
+      disabledToggle.type = 'checkbox';
+      disabledToggle.checked = disabledOutSet.has(outPort);
+      disabledToggle.title = `Disable output port ${outPort}`;
+      disabledToggle.setAttribute('aria-label', `Disable output port ${outPort}`);
+      disabledToggle.addEventListener('change', () => {
+        pushHistory();
+        normalizePortNodeConfig(nodeObj);
+        const nextSet = new Set(Array.isArray(nodeObj.portNodeDisabledOutPorts) ? nodeObj.portNodeDisabledOutPorts : []);
+        if(disabledToggle.checked) nextSet.add(outPort);
+        else nextSet.delete(outPort);
+        nodeObj.portNodeDisabledOutPorts = Array.from(nextSet).sort((a, b) => a - b);
+        normalizePortNodeConfig(nodeObj);
+        renderPortNodeMappingEditor(nodeObj.id);
+        scheduleRender();
+      });
+      const labelWrap = document.createElement('div');
+      labelWrap.style.display = 'flex';
+      labelWrap.style.alignItems = 'center';
+      labelWrap.style.gap = '6px';
+      labelWrap.style.justifyContent = 'space-between';
+      const outLabel = document.createElement('span');
+      outLabel.textContent = formatOutPortLabel(outPort);
+      labelWrap.appendChild(outLabel);
+      labelWrap.appendChild(disabledToggle);
+      th.appendChild(labelWrap);
+      th.style.padding = '4px 6px';
+      th.style.borderBottom = '1px solid rgba(255,255,255,0.08)';
+      th.style.textAlign = 'left';
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    for(let inPort = 1; inPort <= inCount; inPort++){
+      const row = document.createElement('tr');
+      const labelCell = document.createElement('th');
+      const inDisabledToggle = document.createElement('input');
+      inDisabledToggle.type = 'checkbox';
+      inDisabledToggle.checked = disabledInSet.has(inPort);
+      inDisabledToggle.title = `Disable input port ${inPort}`;
+      inDisabledToggle.setAttribute('aria-label', `Disable input port ${inPort}`);
+      inDisabledToggle.addEventListener('change', () => {
+        pushHistory();
+        normalizePortNodeConfig(nodeObj);
+        const nextSet = new Set(Array.isArray(nodeObj.portNodeDisabledInPorts) ? nodeObj.portNodeDisabledInPorts : []);
+        if(inDisabledToggle.checked) nextSet.add(inPort);
+        else nextSet.delete(inPort);
+        nodeObj.portNodeDisabledInPorts = Array.from(nextSet).sort((a, b) => a - b);
+        normalizePortNodeConfig(nodeObj);
+        renderPortNodeMappingEditor(nodeObj.id);
+        scheduleRender();
+      });
+      const inLabelWrap = document.createElement('div');
+      inLabelWrap.style.display = 'flex';
+      inLabelWrap.style.alignItems = 'center';
+      inLabelWrap.style.gap = '6px';
+      inLabelWrap.style.justifyContent = 'space-between';
+      const inLabel = document.createElement('span');
+      inLabel.textContent = formatInPortLabel(inPort);
+      inLabelWrap.appendChild(inLabel);
+      inLabelWrap.appendChild(inDisabledToggle);
+      labelCell.appendChild(inLabelWrap);
+      labelCell.style.position = 'sticky';
+      labelCell.style.left = '0';
+      labelCell.style.background = 'rgba(15,23,42,0.85)';
+      labelCell.style.padding = '4px 6px';
+      labelCell.style.textAlign = 'left';
+      row.appendChild(labelCell);
+
+      for(let outPort = 1; outPort <= outCount; outPort++){
+        const portDisabled = disabledInSet.has(inPort) || disabledOutSet.has(outPort);
+        const cell = document.createElement('td');
+        cell.style.padding = '3px 6px';
+        cell.style.textAlign = 'center';
+        if(portDisabled) cell.style.opacity = '0.5';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = mapSet.has(`${inPort}->${outPort}`);
+        chk.disabled = portDisabled;
+        if(portDisabled) chk.title = 'Port is disabled';
+        chk.dataset.portMapCell = '1';
+        chk.dataset.nodeId = nodeObj.id;
+        chk.dataset.inPort = String(inPort);
+        chk.dataset.outPort = String(outPort);
+        chk.setAttribute('aria-label', `Connect input ${inPort} to output ${outPort}`);
+        chk.addEventListener('pointerdown', (ev) => {
+          if(ev.button !== 0) return;
+          ev.preventDefault();
+          const makeChecked = !chk.checked;
+          pushHistory();
+          portNodePaintState.active = true;
+          portNodePaintState.nodeId = nodeObj.id;
+          portNodePaintState.makeChecked = makeChecked;
+          portNodePaintState.touched = new Set();
+          const key = `${inPort}->${outPort}`;
+          const changed = setPortNodeMappingCell(nodeObj, inPort, outPort, makeChecked);
+          portNodePaintState.touched.add(key);
+          chk.checked = makeChecked;
+          if(changed){
+            updatePortNodeMappingSummary(nodeObj);
+            scheduleRender();
+          }
+        });
+        chk.addEventListener('click', (ev) => {
+          ev.preventDefault();
+        });
+        cell.appendChild(chk);
+        row.appendChild(cell);
+      }
+      tbody.appendChild(row);
+    }
+    table.appendChild(tbody);
+
+    portNodeMappingGrid.innerHTML = '';
+    portNodeMappingGrid.appendChild(table);
+
+    updatePortNodeMappingSummary(nodeObj);
+    updatePortNodeMappingLegends(nodeObj);
+
+    if(portNodeMappingVizModal && portNodeMappingVizModal.style.display === 'block'){
+      if(portNodeMappingVizModal.dataset.nodeId === nodeObj.id) renderPortNodeMappingVisualization(nodeObj.id);
+    }
+  }
+
+  function isPortNodeTraversalAllowed(fromNode, linkObj, incomingLinkId){
+    if(!fromNode || fromNode.type !== 'portNode') return true;
+    normalizePortNodeConfig(fromNode);
+    if(!Array.isArray(fromNode.portNodeMappings) || fromNode.portNodeMappings.length === 0) return false;
+    if(!incomingLinkId) return false;
+
+    const incomingOrder = getPortNodeIncomingLinkOrder(fromNode.id);
+    const outgoingOrder = getPortNodeOutgoingLinkOrder(fromNode.id);
+    if(incomingOrder.length === 0 || outgoingOrder.length === 0) return false;
+
+    const incomingIdx = incomingOrder.indexOf(incomingLinkId);
+    if(incomingIdx < 0) return false;
+    const outgoingIdx = outgoingOrder.indexOf(linkObj.id);
+    if(outgoingIdx < 0) return false;
+
+    const inPort = incomingIdx + 1;
+    const outPort = outgoingIdx + 1;
+    if(isPortNodeInputDisabled(fromNode, inPort) || isPortNodeOutputDisabled(fromNode, outPort)) return false;
+    return hasPortNodeMapping(fromNode, inPort, outPort);
+  }
+
+  function evaluateNodeTraversal(fromNode, toNode, linkObj, currentChannel, opts = {}){
+    const incomingLinkId = (opts && typeof opts.incomingLinkId === 'string') ? opts.incomingLinkId : null;
+    if(!isPortNodeTraversalAllowed(fromNode, linkObj, incomingLinkId)){
+      return { allowed: false, nextChannel: null };
+    }
+    return evaluateMuxDemuxTraversal(fromNode, toNode, linkObj, currentChannel);
+  }
+
   function isRouterNode(nodeObj){
     return !!(nodeObj && nodeObj.type === 'router');
+  }
+
+  const ROUTER_DEFAULT_ALL_OUTPUTS = '__router_default_all_outputs__';
+
+  function isRouterDefaultAllOutputsValue(value){
+    return String(value || '').trim() === ROUTER_DEFAULT_ALL_OUTPUTS;
   }
 
   // Returns all matching output link IDs for an incoming product.
   // If rules match, return those; otherwise return default if available.
   function getRouterOutputLinksForProduct(routerNode, productId){
     const rules = Array.isArray(routerNode.routingRules) ? routerNode.routingRules : [];
+    const outgoingLinkIds = new Set(getRouterOutgoingLinks(routerNode.id).map(link => link.id));
     const matchedLinks = new Set();
     for(const rule of rules){
       if(!rule || typeof rule.productPattern !== 'string' || !rule.outputLinkId) continue;
       if(rule.suspended) continue;
+      if(!outgoingLinkIds.has(rule.outputLinkId)) continue;
       const refs = String(rule.productPattern || '')
         .split(',')
         .map(v => v.trim())
@@ -4733,7 +5673,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
     }
     // If any explicit rules matched, use those; otherwise use default if available
     if(matchedLinks.size > 0) return matchedLinks;
-    if(routerNode.defaultOutputLinkId) return new Set([routerNode.defaultOutputLinkId]);
+    if(isRouterDefaultAllOutputsValue(routerNode.defaultOutputLinkId)){
+      return new Set(outgoingLinkIds);
+    }
+    if(routerNode.defaultOutputLinkId && outgoingLinkIds.has(routerNode.defaultOutputLinkId)){
+      return new Set([routerNode.defaultOutputLinkId]);
+    }
     return new Set();
   }
 
@@ -4771,6 +5716,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const opt = document.createElement('option');
       opt.value = 'router';
       opt.textContent = 'Network Device';
+      typeSelect.appendChild(opt);
+    }
+    const existsPortNode = Array.from(typeSelect.options || []).some(opt => opt.value === 'portNode');
+    if(!existsPortNode){
+      const opt = document.createElement('option');
+      opt.value = 'portNode';
+      opt.textContent = 'Port Node';
       typeSelect.appendChild(opt);
     }
   })();
@@ -5009,7 +5961,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
     // visitedNodes tracks which nodes this particle has already passed through so
     // continueParticleAtLinkEnd can avoid sending it back into cycles.
     const visitedNodes = opts.visitedNodes ? new Set(opts.visitedNodes) : new Set([linkObj.source]);
-    const particle = { id: pId, linkId, el: circle, len, pos: 0, speed, radius: r, color, productId: sourceProductId, hops: opts.hops || 0, visitedNodes, channel: opts.channel || null };
+    const portIngressByNode = (opts && opts.portIngressByNode && typeof opts.portIngressByNode === 'object')
+      ? Object.assign({}, opts.portIngressByNode)
+      : {};
+    const particle = { id: pId, linkId, el: circle, len, pos: 0, speed, radius: r, color, productId: sourceProductId, hops: opts.hops || 0, visitedNodes, channel: opts.channel || null, portIngressByNode };
     particles.set(pId, particle);
     return particle;
   }
@@ -5044,7 +5999,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(!linkObj) return;
         const nextNode = nodesById.get(linkObj.target);
         if(!nextNode) return;
-        const routeCheck = evaluateMuxDemuxTraversal(tgt, nextNode, linkObj, p.channel || null);
+        const routeCheck = evaluateNodeTraversal(tgt, nextNode, linkObj, p.channel || null, { incomingLinkId: p.linkId });
         if(!routeCheck.allowed) return;
         if(isLinkActive(linkObj, productId)){
           candidates.push({ linkObj, productId, converted: isConvertedProduct(incomingProduct, productId), channel: routeCheck.nextChannel });
@@ -5062,8 +6017,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(matched.length === 0) return null;  // rules exist but links inactive
       // Spawn particles on ALL matching routes instead of just one
       const spawnedParticles = [];
+      const nextPortIngressByNode = Object.assign({}, p.portIngressByNode || {}, { [tgt.id]: p.linkId });
       matched.forEach(chosen => {
-        const newP = spawnParticleOnLink(chosen.linkObj.id, { color: p.color, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null });
+        const newP = spawnParticleOnLink(chosen.linkObj.id, { color: p.color, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null, portIngressByNode: nextPortIngressByNode });
         if(newP) spawnedParticles.push(newP);
       });
       // Return the first spawned particle (or null if none spawned)
@@ -5090,7 +6046,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(prodNode && prodNode.fillColor) newColor = prodNode.fillColor;
     }
 
-    const newP = spawnParticleOnLink(chosenId, { color: newColor, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null });
+    const nextPortIngressByNode = Object.assign({}, p.portIngressByNode || {}, { [tgt.id]: p.linkId });
+    const newP = spawnParticleOnLink(chosenId, { color: newColor, radius: p.radius, travelTime: 700 + Math.random() * 2000, sourceProductId: chosen.productId, hops: nextHops, visitedNodes: nextVisited, channel: chosen.channel || null, portIngressByNode: nextPortIngressByNode });
     return newP;
   }
 
@@ -5270,7 +6227,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
         removeParticle(p);
         continue;
       }
-      const routeCheck = evaluateMuxDemuxTraversal(srcNode, tgtNode, l, p.channel || null);
+      const ingressLinkId = p.portIngressByNode && srcNode ? (p.portIngressByNode[srcNode.id] || null) : null;
+      const routeCheck = evaluateNodeTraversal(srcNode, tgtNode, l, p.channel || null, { incomingLinkId: ingressLinkId });
       if(!routeCheck.allowed){
         removeParticle(p);
         continue;
@@ -5394,7 +6352,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const srcNode = nodesById.get(l.source);
       const tgtNode = nodesById.get(l.target);
       if(!srcNode || !tgtNode){ removeParticle(p); continue; }
-      const routeCheck = evaluateMuxDemuxTraversal(srcNode, tgtNode, l, p.channel || null);
+      const ingressLinkId = p.portIngressByNode && srcNode ? (p.portIngressByNode[srcNode.id] || null) : null;
+      const routeCheck = evaluateNodeTraversal(srcNode, tgtNode, l, p.channel || null, { incomingLinkId: ingressLinkId });
       if(!routeCheck.allowed){ removeParticle(p); continue; }
       if(!isLinkActive(l, p.productId)){ removeParticle(p); continue; }
     }
@@ -6036,11 +6995,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const seedProducts = (prod.type === 'productSplitter')
         ? getSplitterSeedProducts(prod)
         : [prod.id];
-      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp }));
+      const q = seedProducts.map(sp => ({ nodeId: prod.id, productId: sp, incomingLinkId: null }));
       let found = false;
       while(q.length && !found){
         const cur = q.shift();
-        const key = cur.nodeId + '|' + cur.productId;
+        const key = cur.nodeId + '|' + cur.productId + '|' + (cur.incomingLinkId || '');
         if(visited.has(key)) continue;
         visited.add(key);
 
@@ -6055,6 +7014,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
           const nbNode = nodesById.get(nb);
           if(!nbNode) continue;
+
+          const routeCheck = evaluateNodeTraversal(fromNode, nbNode, l, null, { incomingLinkId: cur.incomingLinkId });
+          if(!routeCheck.allowed) continue;
 
           const converted = applyNodeConversion(nbNode, cur.productId);
           const nextProducts = (converted && Array.isArray(converted.products) && converted.products.length)
@@ -6077,9 +7039,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
               continue;
             }
 
-            const nextKey = nb + '|' + nextProductId;
+            const nextKey = nb + '|' + nextProductId + '|' + l.id;
             if(!visited.has(nextKey)){
-              q.push({ nodeId: nb, productId: nextProductId });
+              q.push({ nodeId: nb, productId: nextProductId, incomingLinkId: l.id });
             }
           }
           if(found) break;
@@ -6095,6 +7057,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function buildLinkTrafficMaps(){
     const trafficByLinkId = new Map(); // Map<linkId, Set<productId>>
     const originsByLinkId = new Map(); // Map<linkId, Map<productId, Set<originId>>>
+    const routerRuleErrorByLinkId = new Map(); // Map<linkId, Set<productId>> where router had no matching rule/default
     const outMap = buildTraversalMap();
 
     const productNodes = nodes.filter(n => n.type === 'product' || n.type === 'productSplitter');
@@ -6107,15 +7070,25 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       while(q.length){
         const cur = q.shift();
-        const key = cur.nodeId + '|' + cur.productId + '|' + cur.originId + '|' + (cur.channel || '');
+        const key = cur.nodeId + '|' + cur.productId + '|' + cur.originId + '|' + (cur.channel || '') + '|' + (cur.incomingLinkId || '');
         if(visited.has(key)) continue;
         visited.add(key);
 
         const neighbors = outMap.get(cur.nodeId) || [];
+        const fromNode = nodesById.get(cur.nodeId);
+
+        if(isRouterNode(fromNode) && cur.incomingLinkId && cur.productId){
+          const allowedLinkIds = getRouterOutputLinksForProduct(fromNode, cur.productId);
+          if(allowedLinkIds.size === 0){
+            if(!routerRuleErrorByLinkId.has(cur.incomingLinkId)) routerRuleErrorByLinkId.set(cur.incomingLinkId, new Set());
+            routerRuleErrorByLinkId.get(cur.incomingLinkId).add(cur.productId);
+            continue;
+          }
+        }
+
         for(const entry of neighbors){
           const nb = entry.target;
           const l = entry.link;
-          const fromNode = nodesById.get(cur.nodeId);
 
           if(!isLinkActive(l, cur.productId, cur.nodeId, nb)) continue;
           if(!isRouterTraversalAllowed(fromNode, l, cur.productId)) continue;
@@ -6123,7 +7096,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const nbNode = nodesById.get(nb);
           if(!nbNode) continue;
 
-          const routeCheck = evaluateMuxDemuxTraversal(fromNode, nbNode, l, cur.channel);
+          const routeCheck = evaluateNodeTraversal(fromNode, nbNode, l, cur.channel, { incomingLinkId: cur.incomingLinkId });
           if(!routeCheck.allowed) continue;
 
           if(!trafficByLinkId.has(l.id)) trafficByLinkId.set(l.id, new Set());
@@ -6152,7 +7125,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
               continue;
             }
 
-            const nextKey = nb + '|' + nextProductId + '|' + cur.originId + '|' + (nextChannel || '');
+            const nextKey = nb + '|' + nextProductId + '|' + cur.originId + '|' + (nextChannel || '') + '|' + l.id;
             if(!visited.has(nextKey)){
               q.push({ nodeId: nb, productId: nextProductId, originId: cur.originId, channel: nextChannel, incomingLinkId: l.id });
             }
@@ -6161,11 +7134,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
     }
 
-    return { trafficByLinkId, originsByLinkId };
+    return { trafficByLinkId, originsByLinkId, routerRuleErrorByLinkId };
   }
 
   function buildReachableLinkProductMap(){
     return buildLinkTrafficMaps().trafficByLinkId;
+  }
+
+  function buildRouterRuleErrorMap(){
+    return buildLinkTrafficMaps().routerRuleErrorByLinkId;
   }
 
   function buildReachableLinkOriginMap(){
@@ -6251,11 +7228,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
           lines.push(` • ${rule.productPattern || '*'} -> ${targetLabel}${linkLabel}`);
         });
         if(node.defaultOutputLinkId){
-          const link = linksById.get(node.defaultOutputLinkId);
-          const targetNode = link ? nodesById.get(link.target) : null;
-          const targetLabel = targetNode ? (targetNode.label || targetNode.id) : node.defaultOutputLinkId;
-          const linkLabel = link && typeof link.label === 'string' && link.label.trim() ? ` (${link.label.trim()})` : '';
-          lines.push(` • default -> ${targetLabel}${linkLabel}`);
+          if(isRouterDefaultAllOutputsValue(node.defaultOutputLinkId)){
+            lines.push(' • default -> [all outputs]');
+          } else {
+            const link = linksById.get(node.defaultOutputLinkId);
+            const targetNode = link ? nodesById.get(link.target) : null;
+            const targetLabel = targetNode ? (targetNode.label || targetNode.id) : node.defaultOutputLinkId;
+            const linkLabel = link && typeof link.label === 'string' && link.label.trim() ? ` (${link.label.trim()})` : '';
+            lines.push(` • default -> ${targetLabel}${linkLabel}`);
+          }
         }
       }
     }
@@ -6782,19 +7763,19 @@ document.addEventListener('DOMContentLoaded', ()=> {
     const MAX_DEPTH = 15;
     const visited = new Set();
     const terminals = [];
-    function dfs(nodeId, depth) {
+    function dfs(nodeId, incomingLinkId, depth) {
       if (depth >= MAX_DEPTH) { terminals.push(nodeId); return; }
-      const outs = getTraversableOutgoingEntries(nodeId, productId).map(entry => ({ target: entry.target, link: entry.link }));
+      const outs = getTraversableOutgoingEntries(nodeId, productId, { incomingLinkId }).map(entry => ({ target: entry.target, link: entry.link }));
       if (!outs.length) { terminals.push(nodeId); return; }
       for (const out of outs) {
-        const key = `${out.target}|${productId}`;
+        const key = `${out.target}|${productId}|${out.link && out.link.id ? out.link.id : ''}`;
         if (visited.has(key)) continue;
         visited.add(key);
-        dfs(out.target, depth + 1);
+        dfs(out.target, out.link && out.link.id ? out.link.id : null, depth + 1);
       }
     }
-    visited.add(`${startNodeId}|${productId}`);
-    dfs(startNodeId, 0);
+    visited.add(`${startNodeId}|${productId}|`);
+    dfs(startNodeId, null, 0);
     const unique = [...new Set(terminals)];
     return unique.length ? unique.map(id => nodeLabelFor(id)).join(', ') : '—';
   }
@@ -6962,6 +7943,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
    stack.push({
      nodeId: startNodeId,
      productId: startProductId,
+     incomingLinkId: null,
      path: [{ nodeId: startNodeId, nodeLabel: nodeLabelFor(startNodeId), productId: startProductId }]
    });
 
@@ -6972,7 +7954,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
        continue;
      }
 
-     const outs = getTraversableOutgoingEntries(cur.nodeId, cur.productId).map(entry => ({
+     const outs = getTraversableOutgoingEntries(cur.nodeId, cur.productId, { incomingLinkId: cur.incomingLinkId }).map(entry => ({
        id: entry.link.id,
        label: entry.link.label,
        target: entry.target,
@@ -7036,6 +8018,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
          stack.push({
            nodeId: tgtId,
            productId: nextProduct,
+          incomingLinkId: l.id,
            path: newPath
          });
        }
@@ -7347,6 +8330,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   function render(){
     applyTransform();
+
+    const routerRuleErrorByLinkId = buildRouterRuleErrorMap();
 
     const watchedNodes = nodes.filter(n => !!(n && n.watchTraffic));
     if(watchedNodes.length > 0){
@@ -7695,9 +8680,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       const hasAllowedInputFilter = Array.isArray(l.allowedMuxInputs) && l.allowedMuxInputs.length > 0;
       const isBlocked = !!l.blocked;
+      const hasRouterRuleError = routerRuleErrorByLinkId.has(l.id);
       const isSelected = selected && selected.type === 'link' && selected.id === l.id;
       const isMultiSelected = selectedLinks.size > 1 && selectedLinks.has(l.id);
-      const baseStrokeColor = isBlocked ? '#ef4444' : ((l.color && l.color.trim()) ? l.color : '#475569');
+      const baseStrokeColor = isBlocked
+        ? '#ef4444'
+        : (hasRouterRuleError ? '#ef4444' : ((l.color && l.color.trim()) ? l.color : '#475569'));
       const strokeColor = isMultiSelected ? '#fb923c' : (isSelected ? 'var(--accent)' : baseStrokeColor);
       pathEl.setAttribute('stroke', strokeColor);
       pathEl.style.stroke = strokeColor;
@@ -7783,6 +8771,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
         pathEl.setAttribute('vector-effect', 'non-scaling-stroke');
         pathEl.style.filter = 'none';
         pathEl.style.opacity = isCollapsedInternalLink ? '0' : '0.7';
+      } else if(hasRouterRuleError){
+        pathEl.setAttribute('stroke-dasharray', '2 5');
+        pathEl.setAttribute('vector-effect', 'non-scaling-stroke');
+        pathEl.style.filter = 'none';
+        pathEl.style.opacity = isCollapsedInternalLink ? '0' : '0.95';
       } else if(hasAllowedInputFilter){
         // Keep filtered links visually obvious at far zoom levels.
         pathEl.setAttribute('stroke-dasharray', '10 6');
@@ -8385,7 +9378,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         while(portsGroup.firstChild) portsGroup.removeChild(portsGroup.firstChild);
         
         // Skip rendering ports if at semantic-zoom level 2 (when dynamic zoom enabled)
-        if (semLevel !== 2 && (n.type === 'multiplexer' || n.type === 'demultiplexer' || n.type === 'converter' || n.type === 'autoConverter' || n.type === 'productSplitter' || n.type === 'router')) {
+        if (semLevel !== 2 && (n.type === 'multiplexer' || n.type === 'demultiplexer' || n.type === 'converter' || n.type === 'autoConverter' || n.type === 'productSplitter' || n.type === 'router' || n.type === 'portNode')) {
           if(n.type === 'multiplexer'){
             const inputs = links
               .filter(l => l.target === n.id || (l.bidirectional && l.source === n.id))
@@ -8468,6 +9461,34 @@ document.addEventListener('DOMContentLoaded', ()=> {
             txt.setAttribute('pointer-events', 'none');
             txt.textContent = '⇉';
             portsGroup.appendChild(txt);
+          } else if(n.type === 'portNode'){
+            normalizePortNodeConfig(n);
+            const inCount = n.inputPortCount;
+            const outCount = n.outputPortCount;
+
+            for(let i = 0; i < inCount; i++){
+              const cy = Math.round((h / (inCount + 1)) * (i + 1));
+              const c = document.createElementNS(svgNS, 'circle');
+              c.setAttribute('cx', -6);
+              c.setAttribute('cy', cy);
+              c.setAttribute('r', 4.5);
+              c.setAttribute('fill', '#0f172a');
+              c.setAttribute('stroke', '#ffffff');
+              c.setAttribute('stroke-width', 1);
+              portsGroup.appendChild(c);
+            }
+
+            for(let i = 0; i < outCount; i++){
+              const cy = Math.round((h / (outCount + 1)) * (i + 1));
+              const c = document.createElementNS(svgNS, 'circle');
+              c.setAttribute('cx', w + 6);
+              c.setAttribute('cy', cy);
+              c.setAttribute('r', 4.5);
+              c.setAttribute('fill', '#0284c7');
+              c.setAttribute('stroke', '#0c4a6e');
+              c.setAttribute('stroke-width', 1);
+              portsGroup.appendChild(c);
+            }
           }
         }
       }
@@ -8816,6 +9837,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(muxConfig) muxConfig.style.display = 'none';
     if(converterConfig) converterConfig.style.display = 'none';
     if(splitterConfig) splitterConfig.style.display = 'none';
+    if(portNodeConfig) portNodeConfig.style.display = 'none';
     if(routerConfig) routerConfig.style.display = 'none';
     if(routerConfig) routerConfig.style.display = 'none';
     if(converterMappingsRow) converterMappingsRow.style.display = 'none';
@@ -8826,6 +9848,24 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(splitterOutputsInput) splitterOutputsInput.value = '';
     if(splitterPrefixInputCheckbox) splitterPrefixInputCheckbox.checked = false;
     if(splitterForwardNodeNameCheckbox) splitterForwardNodeNameCheckbox.checked = true;
+    if(portNodeInputCount) portNodeInputCount.value = '0';
+    if(portNodeOutputCount) portNodeOutputCount.value = '0';
+    if(portNodeMappingGrid) portNodeMappingGrid.innerHTML = '';
+    if(portNodeMappingSummary) portNodeMappingSummary.textContent = '';
+    if(portNodeMappingInlineSummary) portNodeMappingInlineSummary.textContent = '';
+    if(portNodeInputLegend) portNodeInputLegend.textContent = '';
+    if(portNodeOutputLegend) portNodeOutputLegend.textContent = '';
+    if(portNodeMappingNodeLabel) portNodeMappingNodeLabel.textContent = '';
+    if(portNodeMappingModal && portNodeMappingModal.style.display === 'block'){
+      portNodeMappingModal.style.display = 'none';
+      portNodeMappingModal.setAttribute('aria-hidden', 'true');
+    }
+    if(portNodeMappingVizModal && portNodeMappingVizModal.style.display === 'block'){
+      portNodeMappingVizModal.style.display = 'none';
+      portNodeMappingVizModal.setAttribute('aria-hidden', 'true');
+      delete portNodeMappingVizModal.dataset.nodeId;
+    }
+    endPortNodeMappingPaint(false);
     if(directionRow) directionRow.style.display = 'none';
     // boundary vertical position default hidden
     if(labelVPosRow) labelVPosRow.style.display = 'none';
@@ -9018,6 +10058,26 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(splitterConfig) splitterConfig.style.display = 'none';
       }
 
+      if(n.type === 'portNode'){
+        normalizePortNodeConfig(n);
+        if(portNodeConfig) portNodeConfig.style.display = 'block';
+        if(portNodeInputCount) portNodeInputCount.value = String(n.inputPortCount);
+        if(portNodeOutputCount) portNodeOutputCount.value = String(n.outputPortCount);
+        renderPortNodeMappingEditor(n.id);
+      } else {
+        if(portNodeConfig) portNodeConfig.style.display = 'none';
+        if(portNodeMappingModal && portNodeMappingModal.style.display === 'block'){
+          portNodeMappingModal.style.display = 'none';
+          portNodeMappingModal.setAttribute('aria-hidden', 'true');
+        }
+        if(portNodeMappingVizModal && portNodeMappingVizModal.style.display === 'block'){
+          portNodeMappingVizModal.style.display = 'none';
+          portNodeMappingVizModal.setAttribute('aria-hidden', 'true');
+          delete portNodeMappingVizModal.dataset.nodeId;
+        }
+        endPortNodeMappingPaint(false);
+      }
+
       if(n.type === 'multiplexer' || n.type === 'demultiplexer'){
         if(muxDemuxConfig) muxDemuxConfig.style.display = 'block';
         if(muxChannelsInput) muxChannelsInput.value = JSON.stringify(n.channels || [], null, 2);
@@ -9036,6 +10096,13 @@ document.addEventListener('DOMContentLoaded', ()=> {
           routerConfigModal.style.display = 'none';
           routerConfigModal.setAttribute('aria-hidden', 'true');
         }
+        if(routerRuleVizModal && routerRuleVizModal.style.display === 'block'){
+          routerRuleVizModal.style.display = 'none';
+          routerRuleVizModal.setAttribute('aria-hidden', 'true');
+          delete routerRuleVizModal.dataset.nodeId;
+        }
+        routerRuleVizSizeState.fullScreen = false;
+        applyRouterRuleVizSizeMode();
         currentRouterConfigNodeId = null;
       }
 
@@ -9192,6 +10259,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(normalizedType === 'productSplitter' && !Array.isArray(n.splitterOutputs)) n.splitterOutputs = [];
         if(normalizedType === 'productSplitter' && typeof n.splitterPrefixInputName !== 'boolean') n.splitterPrefixInputName = false;
         if(normalizedType === 'productSplitter' && typeof n.splitterForwardNodeName !== 'boolean') n.splitterForwardNodeName = true;
+        if(normalizedType === 'portNode') normalizePortNodeConfig(n);
       });
       scheduleRender();
       updateInspector();
@@ -9212,6 +10280,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(normalizedType === 'productSplitter' && !Array.isArray(n.splitterOutputs)) n.splitterOutputs = [];
       if(normalizedType === 'productSplitter' && typeof n.splitterPrefixInputName !== 'boolean') n.splitterPrefixInputName = false;
       if(normalizedType === 'productSplitter' && typeof n.splitterForwardNodeName !== 'boolean') n.splitterForwardNodeName = true;
+      if(normalizedType === 'portNode') normalizePortNodeConfig(n);
       if(normalizedType === 'arrow'){
         n.border = false;
         n.shape = 'arrow';
@@ -9565,6 +10634,45 @@ document.addEventListener('DOMContentLoaded', ()=> {
     });
   }
 
+  if(portNodePresetOneToOne){
+    portNodePresetOneToOne.addEventListener('click', () => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || n.type !== 'portNode') return;
+        pushHistory();
+        applyPortNodeMappingPreset(n, 'oneToOne');
+        renderPortNodeMappingEditor(n.id);
+        scheduleRender();
+      }
+    });
+  }
+
+  if(portNodePresetOneToMany){
+    portNodePresetOneToMany.addEventListener('click', () => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || n.type !== 'portNode') return;
+        pushHistory();
+        applyPortNodeMappingPreset(n, 'oneToMany');
+        renderPortNodeMappingEditor(n.id);
+        scheduleRender();
+      }
+    });
+  }
+
+  if(portNodePresetClear){
+    portNodePresetClear.addEventListener('click', () => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || n.type !== 'portNode') return;
+        pushHistory();
+        n.portNodeMappings = [];
+        renderPortNodeMappingEditor(n.id);
+        scheduleRender();
+      }
+    });
+  }
+
   if(muxChannelsInput){
     muxChannelsInput.addEventListener('input', (e) => {
       if(selected && selected.type === 'node'){
@@ -9583,6 +10691,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
             }
             scheduleRender();
             renderChannelsList(selected.id);
+            if (currentChannelRouterState.nodeId === selected.id && channelRouterModal && channelRouterModal.style.display === 'flex') {
+              renderChannelRouter(selected.id);
+            }
+            if(muxRouteVizModal && muxRouteVizModal.style.display === 'block' && muxRouteVizModal.dataset.nodeId === selected.id){
+              renderMuxRouteVisualization(selected.id);
+            }
           }
         } catch(err) {
           // Invalid JSON, don't update
@@ -9602,6 +10716,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
           if(Array.isArray(parsed)){
             n.inputMappings = parsed;
             scheduleRender();
+            if(muxRouteVizModal && muxRouteVizModal.style.display === 'block' && muxRouteVizModal.dataset.nodeId === selected.id){
+              renderMuxRouteVisualization(selected.id);
+            }
           }
         } catch(err) {
           // Invalid JSON, don't update
@@ -9621,6 +10738,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
           if(Array.isArray(parsed)){
             n.outputMappings = parsed;
             scheduleRender();
+            if(muxRouteVizModal && muxRouteVizModal.style.display === 'block' && muxRouteVizModal.dataset.nodeId === selected.id){
+              renderMuxRouteVisualization(selected.id);
+            }
           }
         } catch(err) {
           // Invalid JSON, don't update
@@ -10553,6 +11673,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
       splitterOutputs: Array.isArray(n.splitterOutputs) ? n.splitterOutputs.slice() : undefined,
       splitterPrefixInputName: typeof n.splitterPrefixInputName === 'boolean' ? n.splitterPrefixInputName : undefined,
       splitterForwardNodeName: typeof n.splitterForwardNodeName === 'boolean' ? n.splitterForwardNodeName : undefined,
+      inputPortCount: typeof n.inputPortCount === 'number' ? sanitizePortCountAuto(n.inputPortCount, 0) : undefined,
+      outputPortCount: typeof n.outputPortCount === 'number' ? sanitizePortCountAuto(n.outputPortCount, 0) : undefined,
+      portNodeMappings: Array.isArray(n.portNodeMappings) ? n.portNodeMappings.map(m => ({ inPort: m.inPort, outPort: m.outPort })) : undefined,
+      portNodeDisabledInPorts: Array.isArray(n.portNodeDisabledInPorts) ? n.portNodeDisabledInPorts.slice() : undefined,
+      portNodeDisabledOutPorts: Array.isArray(n.portNodeDisabledOutPorts) ? n.portNodeDisabledOutPorts.slice() : undefined,
+      portNodeConnectionMode: typeof n.portNodeConnectionMode === 'string' ? sanitizePortNodeConnectionMode(n.portNodeConnectionMode) : undefined,
       locked: !!n.locked,
       direction: typeof n.direction === 'number' ? n.direction : undefined,
       imageSrc: (typeof n.imageSrc === 'string') ? n.imageSrc : undefined
@@ -10659,6 +11785,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(Array.isArray(bn.splitterOutputs)) newNode.splitterOutputs = bn.splitterOutputs.slice();
       if(typeof bn.splitterPrefixInputName === 'boolean') newNode.splitterPrefixInputName = bn.splitterPrefixInputName;
       if(typeof bn.splitterForwardNodeName === 'boolean') newNode.splitterForwardNodeName = bn.splitterForwardNodeName;
+      if(typeof bn.inputPortCount === 'number') newNode.inputPortCount = sanitizePortCountAuto(bn.inputPortCount, 0);
+      if(typeof bn.outputPortCount === 'number') newNode.outputPortCount = sanitizePortCountAuto(bn.outputPortCount, 0);
+      if(Array.isArray(bn.portNodeMappings)) newNode.portNodeMappings = bn.portNodeMappings.map(m => ({ inPort: m.inPort, outPort: m.outPort }));
+      if(Array.isArray(bn.portNodeDisabledInPorts)) newNode.portNodeDisabledInPorts = bn.portNodeDisabledInPorts.map(v => Number(v)).filter(v => Number.isFinite(v) && v >= 1);
+      if(Array.isArray(bn.portNodeDisabledOutPorts)) newNode.portNodeDisabledOutPorts = bn.portNodeDisabledOutPorts.map(v => Number(v)).filter(v => Number.isFinite(v) && v >= 1);
+      if(typeof bn.portNodeConnectionMode === 'string') newNode.portNodeConnectionMode = sanitizePortNodeConnectionMode(bn.portNodeConnectionMode);
       if(typeof bn.direction === 'number') newNode.direction = bn.direction;
       if(typeof bn.imageSrc === 'string') newNode.imageSrc = bn.imageSrc;
       nodes.push(newNode);
@@ -10969,6 +12101,14 @@ if (fileInput) {
           nodeObj.splitterOutputs = r.splitterOutputs.map(v => String(v||'').trim()).filter(Boolean);
         } else if(type === 'productSplitter'){
           nodeObj.splitterOutputs = [];
+        }
+        if(type === 'portNode'){
+          nodeObj.inputPortCount = sanitizePortCountAuto(r.inputPortCount, 0);
+          nodeObj.outputPortCount = sanitizePortCountAuto(r.outputPortCount, 0);
+          if(Array.isArray(r.portNodeMappings)) nodeObj.portNodeMappings = r.portNodeMappings.map(m => ({ inPort: m && m.inPort, outPort: m && m.outPort }));
+          if(Array.isArray(r.portNodeDisabledInPorts)) nodeObj.portNodeDisabledInPorts = r.portNodeDisabledInPorts.map(v => Number(v)).filter(v => Number.isFinite(v) && v >= 1);
+          if(Array.isArray(r.portNodeDisabledOutPorts)) nodeObj.portNodeDisabledOutPorts = r.portNodeDisabledOutPorts.map(v => Number(v)).filter(v => Number.isFinite(v) && v >= 1);
+          nodeObj.portNodeConnectionMode = sanitizePortNodeConnectionMode(r.portNodeConnectionMode);
         }
         if (typeof r.splitterPrefixInputName === 'boolean') nodeObj.splitterPrefixInputName = r.splitterPrefixInputName;
         else if(type === 'productSplitter') nodeObj.splitterPrefixInputName = false;
@@ -13045,6 +14185,23 @@ if (fileInput) {
         if(boundaryNodesModal && boundaryNodesModal.style.display === 'block'){
           closeBoundaryNodesModal();
         }
+        if(portNodeMappingModal && portNodeMappingModal.style.display === 'block'){
+          portNodeMappingModal.style.display = 'none';
+          portNodeMappingModal.setAttribute('aria-hidden', 'true');
+          endPortNodeMappingPaint(false);
+        }
+        if(portNodeMappingVizModal && portNodeMappingVizModal.style.display === 'block'){
+          portNodeMappingVizModal.style.display = 'none';
+          portNodeMappingVizModal.setAttribute('aria-hidden', 'true');
+          delete portNodeMappingVizModal.dataset.nodeId;
+        }
+        if(routerRuleVizModal && routerRuleVizModal.style.display === 'block'){
+          routerRuleVizModal.style.display = 'none';
+          routerRuleVizModal.setAttribute('aria-hidden', 'true');
+          delete routerRuleVizModal.dataset.nodeId;
+          routerRuleVizSizeState.fullScreen = false;
+          applyRouterRuleVizSizeMode();
+        }
         if(nodeContextMenu.style.display === 'block'){
           hideContextMenu();
         }
@@ -13111,8 +14268,18 @@ if (fileInput) {
   function removeMappingByPair(nodeId, inputLinkId, outputLinkId, channelId){
     const node = nodesById.get(nodeId);
     if(!node) return;
-    node.inputMappings = (node.inputMappings || []).filter(m => !(m.linkId === inputLinkId && m.channel === channelId));
-    node.outputMappings = (node.outputMappings || []).filter(m => !(m.linkId === outputLinkId && m.channel === channelId));
+    // Remove the specific input entry
+    node.inputMappings = (node.inputMappings || []).filter(
+      m => !(m.linkId === inputLinkId && m.channel === channelId)
+    );
+    // Only remove the output entry if no other input still uses this channel
+    // (multiple inputs can share the same channel→output mapping)
+    const remainingInputs = node.inputMappings.filter(m => m.channel === channelId);
+    if(remainingInputs.length === 0){
+      node.outputMappings = (node.outputMappings || []).filter(
+        m => !(m.linkId === outputLinkId && m.channel === channelId)
+      );
+    }
     if(muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(node.inputMappings, null, 2);
     if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(node.outputMappings, null, 2);
     pushHistory();
@@ -13180,8 +14347,14 @@ if (fileInput) {
     normalizeNodeChannelMappings(node);
 
     const { inputLinks, outputLinks } = getConnectedLinksForNode(nodeId);
-    const { inputMap, outputMap } = getAllChannelMappings(nodeId);
     const channels = node.channels || [];
+    const inputMappings  = Array.isArray(node.inputMappings)  ? node.inputMappings  : [];
+    const outputMappings = Array.isArray(node.outputMappings) ? node.outputMappings : [];
+
+    const selInput   = currentChannelRouterState.selectedInput;
+    const selChannel = currentChannelRouterState.selectedChannel;
+    // step 1 = pick input, 2 = pick channel, 3 = pick output
+    const step = !selInput ? 1 : !selChannel ? 2 : 3;
 
     function formatInputLinkLabel(link){
       const sourceNode = nodesById.get(link.source);
@@ -13199,111 +14372,139 @@ if (fileInput) {
 
     channelRouterTitle.textContent = `Channel Routing: ${node.label}`;
 
-    // Render input links
+    // ── Step hint ──
+    const stepMessages = [
+      '',
+      '① Select an input link',
+      '② Select a channel to route through',
+      '③ Select an output link — route will be created immediately'
+    ];
+    const stepHintEl = document.getElementById('channelRouterStepHint');
+    if(stepHintEl) stepHintEl.textContent = stepMessages[step];
+
+    function setHeaderStep(id, state){
+      const hdr = document.getElementById(id);
+      if(!hdr) return;
+      hdr.classList.remove('active-step', 'done-step', 'pending-step');
+      hdr.classList.add(state + '-step');
+    }
+    setHeaderStep('channelRouterInputHeader',    step === 1 ? 'active' : 'done');
+    setHeaderStep('channelRouterChannelsHeader', step === 1 ? 'pending' : step === 2 ? 'active' : 'done');
+    setHeaderStep('channelRouterOutputHeader',   step < 3   ? 'pending' : 'active');
+
+    // ── Input links ──
     channelRouterInputs.innerHTML = '';
     inputLinks.forEach(link => {
       const div = document.createElement('div');
       div.className = 'link-item';
-      div.textContent = formatInputLinkLabel(link);
-      div.dataset.linkId = link.id;
-      const mappedChannel = inputMap[link.id];
-      if (mappedChannel) {
-        div.classList.add('selected');
-        const ch = channels.find(c => c.id === mappedChannel);
-        div.textContent += ` [${ch ? ch.label : mappedChannel}]`;
+      const isSelected = link.id === selInput;
+      const mappedChIds = inputMappings.filter(m => m.linkId === link.id).map(m => m.channel);
+      let lbl = formatInputLinkLabel(link);
+      if(mappedChIds.length > 0){
+        const labels = mappedChIds.map(cid => { const ch = channels.find(c => c.id === cid); return ch ? (ch.label || ch.id) : cid; }).join(', ');
+        lbl += ` [${labels}]`;
+        div.classList.add('mapped');
       }
+      div.textContent = lbl;
+      if(isSelected) div.classList.add('selected');
       div.addEventListener('click', () => {
-        currentChannelRouterState.selectedInput = currentChannelRouterState.selectedInput === link.id ? null : link.id;
+        if(isSelected){
+          // deselect — back to step 1
+          currentChannelRouterState.selectedInput   = null;
+          currentChannelRouterState.selectedChannel = null;
+        } else {
+          currentChannelRouterState.selectedInput   = link.id;
+          currentChannelRouterState.selectedChannel = null; // reset channel when input changes
+        }
         renderChannelRouter(nodeId);
       });
       channelRouterInputs.appendChild(div);
     });
 
-    // Render channels
+    // ── Channels (locked until an input is chosen) ──
     channelRouterChannels.innerHTML = '';
+    const channelLocked = step < 2;
+    channelRouterChannels.classList.toggle('step-locked', channelLocked);
     channels.forEach(ch => {
       const div = document.createElement('div');
       div.className = 'channel-item';
-      const label = document.createElement('span');
-      label.className = 'channel-label';
-      label.textContent = ch.label || ch.id;
-      div.appendChild(label);
-      const count = document.createElement('span');
-      count.className = 'channel-count';
-      const inputCount = inputLinks.filter(l => inputMap[l.id] === ch.id).length;
-      const outputCount = outputLinks.filter(l => outputMap[l.id] === ch.id).length;
-      count.textContent = `${inputCount}→${outputCount}`;
-      div.appendChild(count);
-      div.dataset.channelId = ch.id;
-      if (currentChannelRouterState.selectedChannel === ch.id) {
-        div.classList.add('selected');
-      }
+      const isSelected = ch.id === selChannel;
+      const isMappedFromInput = !!(selInput && inputMappings.some(m => m.linkId === selInput && m.channel === ch.id));
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'channel-label';
+      labelSpan.textContent = ch.label || ch.id;
+      div.appendChild(labelSpan);
+      const countSpan = document.createElement('span');
+      countSpan.className = 'channel-count';
+      countSpan.textContent = `${inputMappings.filter(m => m.channel === ch.id).length}in ${outputMappings.filter(m => m.channel === ch.id).length}out`;
+      div.appendChild(countSpan);
+      if(isSelected)             div.classList.add('selected');
+      else if(isMappedFromInput) div.classList.add('mapped');
       div.addEventListener('click', () => {
-        currentChannelRouterState.selectedChannel = currentChannelRouterState.selectedChannel === ch.id ? null : ch.id;
+        if(channelLocked) return;
+        currentChannelRouterState.selectedChannel = isSelected ? null : ch.id;
         renderChannelRouter(nodeId);
       });
       channelRouterChannels.appendChild(div);
     });
 
-    // Render output links
+    // ── Output links (locked until input + channel chosen; click commits immediately) ──
     channelRouterOutputs.innerHTML = '';
+    const outputLocked = step < 3;
+    channelRouterOutputs.classList.toggle('step-locked', outputLocked);
     outputLinks.forEach(link => {
       const div = document.createElement('div');
       div.className = 'link-item';
-      div.textContent = formatOutputLinkLabel(link);
-      div.dataset.linkId = link.id;
-      const mappedChannel = outputMap[link.id];
-      if (mappedChannel) {
-        div.classList.add('selected');
-        const ch = channels.find(c => c.id === mappedChannel);
-        div.textContent = `[${ch ? ch.label : mappedChannel}] ${formatOutputLinkLabel(link)}`;
+      const mappedChIds = outputMappings.filter(m => m.linkId === link.id).map(m => m.channel);
+      let lbl = formatOutputLinkLabel(link);
+      if(mappedChIds.length > 0){
+        const labels = mappedChIds.map(cid => { const ch = channels.find(c => c.id === cid); return ch ? (ch.label || ch.id) : cid; }).join(', ');
+        lbl = `[${labels}] ${lbl}`;
+        div.classList.add('mapped');
+      }
+      div.textContent = lbl;
+      // Highlight outputs already mapped to the currently-selected channel
+      if(selChannel && outputMappings.some(m => m.linkId === link.id && m.channel === selChannel)){
+        div.classList.add('mapped-active');
       }
       div.addEventListener('click', () => {
-        currentChannelRouterState.selectedOutput = currentChannelRouterState.selectedOutput === link.id ? null : link.id;
+        if(outputLocked) return;
+        const inputLink  = selInput;
+        const channel    = selChannel;
+        const outputLink = link.id;
+        const existingOutputForChannel = outputMappings.find(m => m.channel === channel);
+        if(existingOutputForChannel && existingOutputForChannel.linkId !== outputLink){
+          const existingOutputLink = linksById.get(existingOutputForChannel.linkId);
+          const existingOutputLabel = existingOutputLink ? formatOutputLinkLabel(existingOutputLink) : existingOutputForChannel.linkId;
+          const requestedOutputLabel = formatOutputLinkLabel(link);
+          alert(`Route not created. Channel "${channel}" already routes to "${existingOutputLabel}". Each channel can only connect to one output. Remove the existing route first, then retry "${requestedOutputLabel}".`);
+          return;
+        }
+        const inIdx  = inputMappings.findIndex(m => m.linkId === inputLink  && m.channel === channel);
+        const outIdx = outputMappings.findIndex(m => m.linkId === outputLink && m.channel === channel);
+        if(inIdx !== -1 && outIdx !== -1){
+          // Exact route already exists — toggle it off
+          inputMappings.splice(inIdx, 1);
+          outputMappings.splice(outIdx, 1);
+        } else {
+          // Add only the parts that don't exist yet
+          if(inIdx  === -1) inputMappings.push({ linkId: inputLink, channel });
+          if(outIdx === -1) outputMappings.push({ linkId: outputLink, channel });
+        }
+        node.inputMappings  = inputMappings;
+        node.outputMappings = outputMappings;
+        if(muxInputMappingsInput)  muxInputMappingsInput.value  = JSON.stringify(inputMappings,  null, 2);
+        if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(outputMappings, null, 2);
+        // Clear all selections — reset to step 1
+        currentChannelRouterState.selectedInput   = null;
+        currentChannelRouterState.selectedChannel = null;
+        pushHistory();
+        pruneParticlesForMissingLinks();
+        scheduleRender();
         renderChannelRouter(nodeId);
       });
       channelRouterOutputs.appendChild(div);
     });
-
-    // Enable mapping if all three are selected
-    if (currentChannelRouterState.selectedInput && currentChannelRouterState.selectedChannel && currentChannelRouterState.selectedOutput) {
-      const inputLink = currentChannelRouterState.selectedInput;
-      const channel = currentChannelRouterState.selectedChannel;
-      const outputLink = currentChannelRouterState.selectedOutput;
-
-      // Toggle the mapping
-      const inputMappings = node.inputMappings || [];
-      const outputMappings = node.outputMappings || [];
-
-      const inputIdx = inputMappings.findIndex(m => m.linkId === inputLink && m.channel === channel);
-      const outputIdx = outputMappings.findIndex(m => m.linkId === outputLink && m.channel === channel);
-
-      if (inputIdx === -1 && outputIdx === -1) {
-        // Create mapping
-        inputMappings.push({ linkId: inputLink, channel });
-        outputMappings.push({ linkId: outputLink, channel });
-      } else {
-        // Remove mapping
-        if (inputIdx !== -1) inputMappings.splice(inputIdx, 1);
-        if (outputIdx !== -1) outputMappings.splice(outputIdx, 1);
-      }
-
-      node.inputMappings = inputMappings;
-      node.outputMappings = outputMappings;
-
-      // Update the JSON fields
-      if (muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(inputMappings, null, 2);
-      if (muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(outputMappings, null, 2);
-
-      currentChannelRouterState.selectedInput = null;
-      currentChannelRouterState.selectedChannel = null;
-      currentChannelRouterState.selectedOutput = null;
-
-      pushHistory();
-      pruneParticlesForMissingLinks();
-      scheduleRender();
-      renderChannelRouter(nodeId);
-    }
 
     // ── Render current mappings list with remove buttons ──
     if(channelRouterMappings){
@@ -13341,12 +14542,20 @@ if (fileInput) {
           removeBtn.className = 'btn';
           removeBtn.style.cssText = 'padding:2px 7px; font-size:10px; flex-shrink:0';
           removeBtn.title = 'Remove this mapping';
-          removeBtn.addEventListener('click', () => removeMappingByPair(nodeId, row.inputLinkId, row.outputLinkId, row.channelId));
+          removeBtn.addEventListener('click', () => {
+            const routeDesc = `${srcLabel}  →  [${row.chLabel}]  →  ${tgtLabel}`;
+            if(!confirm(`Remove this route?\n\n${routeDesc}`)) return;
+            removeMappingByPair(nodeId, row.inputLinkId, row.outputLinkId, row.channelId);
+          });
           rowEl.appendChild(text);
           rowEl.appendChild(removeBtn);
           channelRouterMappings.appendChild(rowEl);
         });
       }
+    }
+
+    if(muxRouteVizModal && muxRouteVizModal.style.display === 'block' && muxRouteVizModal.dataset.nodeId === nodeId){
+      renderMuxRouteVisualization(nodeId);
     }
   }
 
@@ -13500,10 +14709,78 @@ if (fileInput) {
     });
   }
 
+  if (channelRouterRemoveAll) {
+    channelRouterRemoveAll.addEventListener('click', () => {
+      const nodeId = currentChannelRouterState.nodeId || (selected && selected.type === 'node' ? selected.id : null);
+      if(!nodeId) return;
+      const n = nodesById.get(nodeId);
+      if(!n || !isMuxDemuxNode(n)) return;
+      const routeCount = (Array.isArray(n.inputMappings) ? n.inputMappings.length : 0) + (Array.isArray(n.outputMappings) ? n.outputMappings.length : 0);
+      if(routeCount === 0){
+        alert('No routes to remove.');
+        return;
+      }
+      const ok = confirm(`Remove all channel routes for ${n.label || n.id}?\n\nThis will clear all input and output mappings.`);
+      if(!ok) return;
+      pushHistory();
+      n.inputMappings = [];
+      n.outputMappings = [];
+      if(muxInputMappingsInput) muxInputMappingsInput.value = JSON.stringify(n.inputMappings, null, 2);
+      if(muxOutputMappingsInput) muxOutputMappingsInput.value = JSON.stringify(n.outputMappings, null, 2);
+      currentChannelRouterState.selectedInput = null;
+      currentChannelRouterState.selectedChannel = null;
+      currentChannelRouterState.selectedOutput = null;
+      pruneParticlesForMissingLinks();
+      scheduleRender();
+      renderChannelRouter(nodeId);
+      if(muxRouteVizModal && muxRouteVizModal.style.display === 'block' && muxRouteVizModal.dataset.nodeId === nodeId){
+        renderMuxRouteVisualization(nodeId);
+      }
+    });
+  }
+
+  if (openMuxRouteVizBtn) {
+    openMuxRouteVizBtn.addEventListener('click', () => {
+      const nodeId = currentChannelRouterState.nodeId || (selected && selected.type === 'node' ? selected.id : null);
+      const n = nodeId ? nodesById.get(nodeId) : null;
+      if (!n || !isMuxDemuxNode(n)) return;
+      muxRouteVizSizeState.fullScreen = false;
+      ensureFloatingPanel(muxRouteVizModal, { top: 108, right: 40 });
+      applyMuxRouteVizSizeMode();
+      muxRouteVizModal.dataset.nodeId = n.id;
+      renderMuxRouteVisualization(n.id);
+      muxRouteVizModal.style.display = 'block';
+      muxRouteVizModal.setAttribute('aria-hidden', 'false');
+    });
+  }
+
+  if (muxRouteVizSizeToggle) {
+    muxRouteVizSizeToggle.addEventListener('click', () => {
+      muxRouteVizSizeState.fullScreen = !muxRouteVizSizeState.fullScreen;
+      applyMuxRouteVizSizeMode();
+    });
+  }
+
+  if (muxRouteVizClose) {
+    muxRouteVizClose.addEventListener('click', () => {
+      if(muxRouteVizModal){
+        muxRouteVizModal.style.display = 'none';
+        muxRouteVizModal.setAttribute('aria-hidden', 'true');
+        delete muxRouteVizModal.dataset.nodeId;
+      }
+      muxRouteVizSizeState.fullScreen = false;
+      applyMuxRouteVizSizeMode();
+    });
+  }
+
   enableFloatingPanelDrag(channelRouterModal, channelRouterTitle);
+  enableFloatingPanelDrag(muxRouteVizModal, muxRouteVizTitle);
   enableFloatingPanelDrag(channelManagerModal, channelManagerTitle);
   enableFloatingPanelDrag(channelJsonModal, channelJsonTitle);
   enableFloatingPanelDrag(routerConfigModal, routerConfigTitle);
+  enableFloatingPanelDrag(routerRuleVizModal, routerRuleVizTitle);
+  enableFloatingPanelDrag(portNodeMappingModal, portNodeMappingTitle);
+  enableFloatingPanelDrag(portNodeMappingVizModal, portNodeMappingVizTitle);
 
   function getRouterOutgoingLinks(nodeId){
     return links.filter(link => link && link.source === nodeId);
@@ -13517,22 +14794,684 @@ if (fileInput) {
     return `${targetLabel}${linkLabel}`;
   }
 
+  function getRouterIncomingLinks(nodeId){
+    return links.filter(link => link && link.target === nodeId);
+  }
+
+  function getMuxDemuxIncomingLinks(nodeId){
+    return links.filter(link => link && link.target === nodeId);
+  }
+
+  function getMuxDemuxOutgoingLinks(nodeId){
+    return links.filter(link => link && link.source === nodeId);
+  }
+
+  function formatMuxDemuxInputLinkLabel(link){
+    if(!link) return '';
+    const sourceNode = nodesById.get(link.source);
+    const sourceLabel = sourceNode ? (sourceNode.label || sourceNode.id) : (link.source || link.id);
+    const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? ` (${link.label.trim()})` : '';
+    return `${sourceLabel}${linkLabel}`;
+  }
+
+  function formatMuxDemuxOutputLinkLabel(link){
+    if(!link) return '';
+    const targetNode = nodesById.get(link.target);
+    const targetLabel = targetNode ? (targetNode.label || targetNode.id) : (link.target || link.id);
+    const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? ` (${link.label.trim()})` : '';
+    return `${targetLabel}${linkLabel}`;
+  }
+
+  function renderMuxRouteVisualization(nodeId){
+    if(!muxRouteVizCanvas) return;
+    const node = nodesById.get(nodeId);
+    if(!node || !isMuxDemuxNode(node)){
+      muxRouteVizCanvas.innerHTML = '';
+      if(muxRouteVizNodeLabel) muxRouteVizNodeLabel.textContent = '';
+      if(muxRouteVizSummary) muxRouteVizSummary.textContent = '';
+      return;
+    }
+
+    if(muxRouteVizNodeLabel) muxRouteVizNodeLabel.textContent = node.label || node.id;
+
+    const incomingLinks = getMuxDemuxIncomingLinks(node.id);
+    const outgoingLinks = getMuxDemuxOutgoingLinks(node.id);
+    const channels = Array.isArray(node.channels) ? node.channels : [];
+    const channelIds = new Set(channels.map(ch => ch.id));
+    const inputMappings = Array.isArray(node.inputMappings) ? node.inputMappings : [];
+    const outputMappings = Array.isArray(node.outputMappings) ? node.outputMappings : [];
+
+    const incomingById = new Map(incomingLinks.map(link => [link.id, link]));
+    const outgoingById = new Map(outgoingLinks.map(link => [link.id, link]));
+
+    const inputLabels = incomingLinks.map(formatMuxDemuxInputLinkLabel);
+    const outputLabels = outgoingLinks.map(formatMuxDemuxOutputLinkLabel);
+    const channelLabels = channels.map(ch => ch.label || ch.id);
+
+    const maxInputChars = Math.max(10, ...inputLabels.map(s => (s || '').length));
+    const maxOutputChars = Math.max(10, ...outputLabels.map(s => (s || '').length));
+    const maxChannelChars = Math.max(10, ...channelLabels.map(s => (s || '').length));
+
+    const leftLabelWidth = Math.max(260, Math.min(520, Math.round(maxInputChars * 7.2) + 38));
+    const centerWidth = Math.max(260, Math.min(440, Math.round(maxChannelChars * 7.0) + 130));
+    const rightLabelWidth = Math.max(260, Math.min(520, Math.round(maxOutputChars * 7.2) + 38));
+    const leftX = leftLabelWidth + 48;
+    const channelX = leftX + 300;
+    const outX = channelX + centerWidth + 200;
+    const width = outX + rightLabelWidth + 70;
+
+    const colCount = Math.max(incomingLinks.length, channels.length, outgoingLinks.length, 1);
+    const rowH = 38;
+    const topPad = 40;
+    const bottomPad = 64;
+    const height = Math.max(300, topPad + bottomPad + colCount * rowH);
+
+    function yForInput(i){ return topPad + (i * rowH) + (rowH / 2); }
+    function yForChannel(i){ return topPad + (i * rowH) + (rowH / 2); }
+    function yForOutput(i){ return topPad + (i * rowH) + (rowH / 2); }
+
+    const channelIndexById = new Map(channels.map((ch, i) => [ch.id, i]));
+    const inputIndexByLinkId = new Map(incomingLinks.map((link, i) => [link.id, i]));
+    const outputIndexByLinkId = new Map(outgoingLinks.map((link, i) => [link.id, i]));
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.style.background = 'rgba(15,23,42,0.55)';
+    svg.style.borderRadius = '8px';
+    svg.style.minWidth = `${width}px`;
+
+    const headingIn = document.createElementNS(ns, 'text');
+    headingIn.setAttribute('x', String(leftX - 12));
+    headingIn.setAttribute('y', '24');
+    headingIn.setAttribute('text-anchor', 'end');
+    headingIn.setAttribute('font-size', '12');
+    headingIn.setAttribute('fill', '#93c5fd');
+    headingIn.textContent = 'Input Links';
+    svg.appendChild(headingIn);
+
+    const headingCh = document.createElementNS(ns, 'text');
+    headingCh.setAttribute('x', String(channelX + (centerWidth / 2)));
+    headingCh.setAttribute('y', '24');
+    headingCh.setAttribute('text-anchor', 'middle');
+    headingCh.setAttribute('font-size', '12');
+    headingCh.setAttribute('fill', '#93c5fd');
+    headingCh.textContent = 'Channels';
+    svg.appendChild(headingCh);
+
+    const headingOut = document.createElementNS(ns, 'text');
+    headingOut.setAttribute('x', String(outX + 12));
+    headingOut.setAttribute('y', '24');
+    headingOut.setAttribute('text-anchor', 'start');
+    headingOut.setAttribute('font-size', '12');
+    headingOut.setAttribute('fill', '#93c5fd');
+    headingOut.textContent = 'Output Links';
+    svg.appendChild(headingOut);
+
+    incomingLinks.forEach((link, idx) => {
+      const y = yForInput(idx);
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', String(leftX));
+      c.setAttribute('cy', String(y));
+      c.setAttribute('r', '6');
+      c.setAttribute('fill', '#38bdf8');
+      c.setAttribute('stroke', '#e2e8f0');
+      c.setAttribute('stroke-width', '1');
+      svg.appendChild(c);
+
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', String(leftX - 14));
+      t.setAttribute('y', String(y + 4));
+      t.setAttribute('text-anchor', 'end');
+      t.setAttribute('font-size', '12');
+      t.setAttribute('fill', '#e2e8f0');
+      t.textContent = formatMuxDemuxInputLinkLabel(link);
+      svg.appendChild(t);
+    });
+
+    channels.forEach((ch, idx) => {
+      const y = yForChannel(idx);
+      const hasInput = inputMappings.some(m => m.channel === ch.id && inputIndexByLinkId.has(m.linkId));
+      const hasOutput = outputMappings.some(m => m.channel === ch.id && outputIndexByLinkId.has(m.linkId));
+      const issue = !hasInput || !hasOutput;
+      const box = document.createElementNS(ns, 'rect');
+      box.setAttribute('x', String(channelX));
+      box.setAttribute('y', String(y - 14));
+      box.setAttribute('width', String(centerWidth));
+      box.setAttribute('height', '28');
+      box.setAttribute('rx', '6');
+      box.setAttribute('fill', issue ? '#7f1d1d' : '#14532d');
+      box.setAttribute('stroke', issue ? '#fca5a5' : '#4ade80');
+      box.setAttribute('stroke-width', '1.2');
+      svg.appendChild(box);
+
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('x', String(channelX + 8));
+      txt.setAttribute('y', String(y + 4));
+      txt.setAttribute('text-anchor', 'start');
+      txt.setAttribute('font-size', '11');
+      txt.setAttribute('fill', '#f8fafc');
+      txt.textContent = `${ch.label || ch.id}${issue ? ' [INCOMPLETE ROUTE]' : ''}`;
+      svg.appendChild(txt);
+    });
+
+    outgoingLinks.forEach((link, idx) => {
+      const y = yForOutput(idx);
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', String(outX));
+      c.setAttribute('cy', String(y));
+      c.setAttribute('r', '6');
+      c.setAttribute('fill', '#34d399');
+      c.setAttribute('stroke', '#e2e8f0');
+      c.setAttribute('stroke-width', '1');
+      svg.appendChild(c);
+
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', String(outX + 14));
+      t.setAttribute('y', String(y + 4));
+      t.setAttribute('text-anchor', 'start');
+      t.setAttribute('font-size', '12');
+      t.setAttribute('fill', '#e2e8f0');
+      t.textContent = formatMuxDemuxOutputLinkLabel(link);
+      svg.appendChild(t);
+    });
+
+    let validInputRouteCount = 0;
+    let validOutputRouteCount = 0;
+    let invalidInputMappingCount = 0;
+    let invalidOutputMappingCount = 0;
+
+    inputMappings.forEach(m => {
+      const channelIdx = channelIndexById.get(m.channel);
+      const inputIdx = inputIndexByLinkId.get(m.linkId);
+      if(channelIdx == null || inputIdx == null){
+        invalidInputMappingCount += 1;
+        return;
+      }
+      validInputRouteCount += 1;
+      const y1 = yForInput(inputIdx);
+      const y2 = yForChannel(channelIdx);
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', `M ${leftX + 6} ${y1} C ${leftX + 90} ${y1}, ${channelX - 80} ${y2}, ${channelX} ${y2}`);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', '#60a5fa');
+      p.setAttribute('stroke-width', '1.8');
+      svg.appendChild(p);
+    });
+
+    outputMappings.forEach(m => {
+      const channelIdx = channelIndexById.get(m.channel);
+      const outputIdx = outputIndexByLinkId.get(m.linkId);
+      if(channelIdx == null || outputIdx == null){
+        invalidOutputMappingCount += 1;
+        return;
+      }
+      validOutputRouteCount += 1;
+      const y1 = yForChannel(channelIdx);
+      const y2 = yForOutput(outputIdx);
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', `M ${channelX + centerWidth} ${y1} C ${channelX + centerWidth + 80} ${y1}, ${outX - 90} ${y2}, ${outX} ${y2}`);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', '#22c55e');
+      p.setAttribute('stroke-width', '2');
+      svg.appendChild(p);
+    });
+
+    const issueRows = [];
+    channels.forEach(ch => {
+      const hasInput = inputMappings.some(m => m.channel === ch.id && inputIndexByLinkId.has(m.linkId));
+      const hasOutput = outputMappings.some(m => m.channel === ch.id && outputIndexByLinkId.has(m.linkId));
+      if(!hasInput || !hasOutput){
+        issueRows.push(`${ch.label || ch.id}: missing ${!hasInput ? 'input route' : ''}${(!hasInput && !hasOutput) ? ' and ' : ''}${!hasOutput ? 'output route' : ''}`);
+      }
+    });
+
+    if(invalidInputMappingCount > 0) issueRows.push(`${invalidInputMappingCount} input mapping(s) reference missing link/channel`);
+    if(invalidOutputMappingCount > 0) issueRows.push(`${invalidOutputMappingCount} output mapping(s) reference missing link/channel`);
+
+    if(issueRows.length > 0){
+      const issueY = Math.min(height - 28, topPad + (colCount * rowH) + 12);
+      const issueBox = document.createElementNS(ns, 'rect');
+      issueBox.setAttribute('x', String(channelX - 20));
+      issueBox.setAttribute('y', String(issueY - 16));
+      issueBox.setAttribute('width', String(Math.max(330, centerWidth + 40)));
+      issueBox.setAttribute('height', '30');
+      issueBox.setAttribute('rx', '6');
+      issueBox.setAttribute('fill', '#3f0d0d');
+      issueBox.setAttribute('stroke', '#ef4444');
+      issueBox.setAttribute('stroke-width', '1.2');
+      svg.appendChild(issueBox);
+
+      const issueText = document.createElementNS(ns, 'text');
+      issueText.setAttribute('x', String(channelX));
+      issueText.setAttribute('y', String(issueY + 3));
+      issueText.setAttribute('text-anchor', 'start');
+      issueText.setAttribute('font-size', '11');
+      issueText.setAttribute('fill', '#fecaca');
+      issueText.textContent = 'Route issues detected (see summary)';
+      svg.appendChild(issueText);
+    }
+
+    muxRouteVizCanvas.innerHTML = '';
+    muxRouteVizCanvas.appendChild(svg);
+
+    if(muxRouteVizSummary){
+      const completeChannelCount = channels.filter(ch => {
+        const hasInput = inputMappings.some(m => m.channel === ch.id && inputIndexByLinkId.has(m.linkId));
+        const hasOutput = outputMappings.some(m => m.channel === ch.id && outputIndexByLinkId.has(m.linkId));
+        return hasInput && hasOutput;
+      }).length;
+      const issueText = issueRows.length > 0 ? ` | Issues: ${issueRows.join('; ')}` : '';
+      muxRouteVizSummary.textContent = `Inputs: ${incomingLinks.length} | Channels: ${channels.length} (${completeChannelCount} complete) | Outputs: ${outgoingLinks.length} | Input routes: ${validInputRouteCount} | Output routes: ${validOutputRouteCount}${issueText}`;
+    }
+  }
+
+  function applyMuxRouteVizSizeMode(){
+    if(!muxRouteVizModal) return;
+    if(muxRouteVizSizeState.fullScreen){
+      muxRouteVizModal.style.width = 'calc(100vw - 12px)';
+      muxRouteVizModal.style.maxWidth = 'calc(100vw - 12px)';
+      muxRouteVizModal.style.maxHeight = '94vh';
+      muxRouteVizModal.style.left = '6px';
+      muxRouteVizModal.style.top = '3vh';
+      muxRouteVizModal.style.right = 'auto';
+      muxRouteVizModal.style.transform = 'none';
+      if(muxRouteVizSizeToggle) muxRouteVizSizeToggle.textContent = 'Restore Size';
+      return;
+    }
+    muxRouteVizModal.style.width = '1280px';
+    muxRouteVizModal.style.maxWidth = 'calc(100% - 20px)';
+    muxRouteVizModal.style.maxHeight = '90vh';
+    muxRouteVizModal.style.left = 'auto';
+    muxRouteVizModal.style.right = '40px';
+    muxRouteVizModal.style.top = '108px';
+    muxRouteVizModal.style.transform = 'none';
+    if(muxRouteVizSizeToggle) muxRouteVizSizeToggle.textContent = 'Near Full Screen';
+  }
+
+  function formatRouterInputLinkOption(link){
+    if(!link) return '';
+    const sourceNode = nodesById.get(link.source);
+    const sourceLabel = sourceNode ? (sourceNode.label || sourceNode.id) : (link.source || link.id);
+    const linkLabel = (typeof link.label === 'string' && link.label.trim()) ? ` (${link.label.trim()})` : '';
+    return `${sourceLabel}${linkLabel}`;
+  }
+
+  function renderRouterRuleVisualization(nodeId){
+    if(!routerRuleVizCanvas) return;
+    const node = nodesById.get(nodeId);
+    if(!node || !isRouterNode(node)){
+      routerRuleVizCanvas.innerHTML = '';
+      if(routerRuleVizNodeLabel) routerRuleVizNodeLabel.textContent = '';
+      if(routerRuleVizSummary) routerRuleVizSummary.textContent = '';
+      return;
+    }
+
+    if(routerRuleVizNodeLabel) routerRuleVizNodeLabel.textContent = node.label || node.id;
+
+    const incomingLinks = getRouterIncomingLinks(node.id);
+    const outgoingLinks = getRouterOutgoingLinks(node.id);
+    const routingRules = Array.isArray(node.routingRules) ? node.routingRules : [];
+    const routerRuleErrorsByLinkId = buildRouterRuleErrorMap();
+    const trafficByLinkId = buildReachableLinkProductMap();
+    const incomingProductIds = new Set();
+    incomingLinks.forEach(link => {
+      const ids = trafficByLinkId.get(link.id);
+      if(!ids) return;
+      ids.forEach(id => incomingProductIds.add(id));
+    });
+
+    const inputLabels = incomingLinks.map(formatRouterInputLinkOption);
+    const outputLabels = outgoingLinks.map(formatRouterOutputLinkOption);
+    const maxInputChars = Math.max(10, ...inputLabels.map(s => (s || '').length));
+    const maxOutputChars = Math.max(10, ...outputLabels.map(s => (s || '').length), 4);
+
+    const leftLabelWidth = Math.max(280, Math.min(640, Math.round(maxInputChars * 7.2) + 40));
+    const rightLabelWidth = Math.max(280, Math.min(640, Math.round(maxOutputChars * 7.2) + 40));
+    const leftX = leftLabelWidth + 44;
+    const engineX = leftX + 220;
+    const ruleX = engineX + 260;
+    const outX = ruleX + 360;
+    const width = outX + rightLabelWidth + 70;
+
+    const ruleCountForLayout = Math.max(routingRules.length, 1);
+    const colCount = Math.max(incomingLinks.length, outgoingLinks.length, ruleCountForLayout + 1, 1);
+    const rowH = 38;
+    const topPad = 40;
+    const bottomPad = 44;
+    const height = Math.max(280, topPad + bottomPad + colCount * rowH);
+
+    function yForInput(i){ return topPad + (i * rowH) + (rowH / 2); }
+    function yForOutput(i){ return topPad + (i * rowH) + (rowH / 2); }
+    function yForRule(i){ return topPad + (i * rowH) + (rowH / 2); }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.style.background = 'rgba(15,23,42,0.55)';
+    svg.style.borderRadius = '8px';
+    svg.style.minWidth = `${width}px`;
+
+    const headingIn = document.createElementNS(ns, 'text');
+    headingIn.setAttribute('x', String(leftX - 12));
+    headingIn.setAttribute('y', '24');
+    headingIn.setAttribute('text-anchor', 'end');
+    headingIn.setAttribute('font-size', '12');
+    headingIn.setAttribute('fill', '#93c5fd');
+    headingIn.textContent = 'Inputs';
+    svg.appendChild(headingIn);
+
+    const headingRules = document.createElementNS(ns, 'text');
+    headingRules.setAttribute('x', String(ruleX + 100));
+    headingRules.setAttribute('y', '24');
+    headingRules.setAttribute('text-anchor', 'middle');
+    headingRules.setAttribute('font-size', '12');
+    headingRules.setAttribute('fill', '#93c5fd');
+    headingRules.textContent = 'Rule Effects';
+    svg.appendChild(headingRules);
+
+    const headingOut = document.createElementNS(ns, 'text');
+    headingOut.setAttribute('x', String(outX + 12));
+    headingOut.setAttribute('y', '24');
+    headingOut.setAttribute('text-anchor', 'start');
+    headingOut.setAttribute('font-size', '12');
+    headingOut.setAttribute('fill', '#93c5fd');
+    headingOut.textContent = 'Outputs';
+    svg.appendChild(headingOut);
+
+    const errorY = Math.min(height - 24, topPad + (colCount * rowH) + 8);
+    const errorX = outX - 20;
+    const errorBox = document.createElementNS(ns, 'rect');
+    errorBox.setAttribute('x', String(errorX));
+    errorBox.setAttribute('y', String(errorY - 14));
+    errorBox.setAttribute('width', '170');
+    errorBox.setAttribute('height', '28');
+    errorBox.setAttribute('rx', '6');
+    errorBox.setAttribute('fill', '#3f0d0d');
+    errorBox.setAttribute('stroke', '#ef4444');
+    errorBox.setAttribute('stroke-width', '1.2');
+    svg.appendChild(errorBox);
+
+    const errorText = document.createElementNS(ns, 'text');
+    errorText.setAttribute('x', String(errorX + 85));
+    errorText.setAttribute('y', String(errorY + 4));
+    errorText.setAttribute('text-anchor', 'middle');
+    errorText.setAttribute('font-size', '11');
+    errorText.setAttribute('fill', '#fecaca');
+    errorText.textContent = 'No Rule Match Error';
+    svg.appendChild(errorText);
+
+    const engineBox = document.createElementNS(ns, 'rect');
+    const engineY = Math.max(42, (height / 2) - 22);
+    engineBox.setAttribute('x', String(engineX - 90));
+    engineBox.setAttribute('y', String(engineY));
+    engineBox.setAttribute('width', '180');
+    engineBox.setAttribute('height', '44');
+    engineBox.setAttribute('rx', '8');
+    engineBox.setAttribute('fill', '#0f172a');
+    engineBox.setAttribute('stroke', '#60a5fa');
+    engineBox.setAttribute('stroke-width', '1.4');
+    svg.appendChild(engineBox);
+
+    const engineText = document.createElementNS(ns, 'text');
+    engineText.setAttribute('x', String(engineX));
+    engineText.setAttribute('y', String(engineY + 27));
+    engineText.setAttribute('text-anchor', 'middle');
+    engineText.setAttribute('font-size', '12');
+    engineText.setAttribute('fill', '#e2e8f0');
+    engineText.textContent = 'Rule Matcher';
+    svg.appendChild(engineText);
+
+    incomingLinks.forEach((link, idx) => {
+      const y = yForInput(idx);
+      const hasNoMatchError = routerRuleErrorsByLinkId.has(link.id);
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', String(leftX));
+      c.setAttribute('cy', String(y));
+      c.setAttribute('r', '6');
+      c.setAttribute('fill', hasNoMatchError ? '#ef4444' : '#38bdf8');
+      c.setAttribute('stroke', '#e2e8f0');
+      c.setAttribute('stroke-width', '1');
+      svg.appendChild(c);
+
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', String(leftX - 14));
+      t.setAttribute('y', String(y + 4));
+      t.setAttribute('text-anchor', 'end');
+      t.setAttribute('font-size', '12');
+      t.setAttribute('fill', hasNoMatchError ? '#fca5a5' : '#e2e8f0');
+      t.textContent = hasNoMatchError
+        ? `${formatRouterInputLinkOption(link)} [NO MATCH]`
+        : formatRouterInputLinkOption(link);
+      svg.appendChild(t);
+
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', `M ${leftX + 6} ${y} C ${leftX + 80} ${y}, ${engineX - 120} ${engineY + 22}, ${engineX - 90} ${engineY + 22}`);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', '#64748b');
+      p.setAttribute('stroke-width', '1.2');
+      svg.appendChild(p);
+
+      if(hasNoMatchError){
+        const errPath = document.createElementNS(ns, 'path');
+        errPath.setAttribute('d', `M ${engineX + 90} ${engineY + 22} C ${engineX + 180} ${engineY + 22}, ${errorX - 70} ${errorY}, ${errorX} ${errorY}`);
+        errPath.setAttribute('fill', 'none');
+        errPath.setAttribute('stroke', '#ef4444');
+        errPath.setAttribute('stroke-width', '1.8');
+        errPath.setAttribute('stroke-dasharray', '4 4');
+        svg.appendChild(errPath);
+      }
+    });
+
+    const outLinkIndexById = new Map(outgoingLinks.map((l, i) => [l.id, i]));
+    let noPossibleMatchRuleCount = 0;
+
+    routingRules.forEach((rule, idx) => {
+      const y = yForRule(idx);
+      const suspended = !!rule.suspended;
+      const hasOutput = !!(rule.outputLinkId && outLinkIndexById.has(rule.outputLinkId));
+      const refs = String(rule.productPattern || '').split(',').map(v => v.trim()).filter(Boolean);
+      const hasPattern = refs.length > 0;
+      const hasRuntimeMatch = hasPattern && Array.from(incomingProductIds).some(productId => listContainsProductRef(refs, productId));
+      const noPossibleMatch = !suspended && hasPattern && incomingProductIds.size > 0 && !hasRuntimeMatch;
+      if(noPossibleMatch) noPossibleMatchRuleCount += 1;
+      const box = document.createElementNS(ns, 'rect');
+      box.setAttribute('x', String(ruleX));
+      box.setAttribute('y', String(y - 14));
+      box.setAttribute('width', '200');
+      box.setAttribute('height', '28');
+      box.setAttribute('rx', '6');
+      box.setAttribute('fill', suspended ? '#334155' : (noPossibleMatch ? '#7f1d1d' : '#14532d'));
+      box.setAttribute('stroke', suspended ? '#94a3b8' : (noPossibleMatch ? '#fca5a5' : '#4ade80'));
+      box.setAttribute('stroke-width', '1.2');
+      svg.appendChild(box);
+
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('x', String(ruleX + 8));
+      txt.setAttribute('y', String(y + 4));
+      txt.setAttribute('text-anchor', 'start');
+      txt.setAttribute('font-size', '11');
+      txt.setAttribute('fill', '#f8fafc');
+      const pattern = (typeof rule.productPattern === 'string' && rule.productPattern.trim()) ? rule.productPattern.trim() : '*';
+      txt.textContent = `${idx + 1}. ${pattern}${suspended ? ' [suspended]' : ''}${noPossibleMatch ? ' [NO POSSIBLE MATCH]' : ''}`;
+      svg.appendChild(txt);
+
+      const p2 = document.createElementNS(ns, 'path');
+      p2.setAttribute('d', `M ${engineX + 90} ${engineY + 22} C ${engineX + 140} ${engineY + 22}, ${ruleX - 20} ${y}, ${ruleX} ${y}`);
+      p2.setAttribute('fill', 'none');
+      p2.setAttribute('stroke', '#64748b');
+      p2.setAttribute('stroke-width', '1.2');
+      svg.appendChild(p2);
+
+      if(hasOutput){
+        const outIdx = outLinkIndexById.get(rule.outputLinkId);
+        const outY = yForOutput(outIdx);
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', `M ${ruleX + 200} ${y} C ${ruleX + 250} ${y}, ${outX - 70} ${outY}, ${outX} ${outY}`);
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', suspended ? '#94a3b8' : '#22c55e');
+        p.setAttribute('stroke-width', suspended ? '1.5' : '2.1');
+        if(suspended) p.setAttribute('stroke-dasharray', '5 4');
+        svg.appendChild(p);
+      }
+    });
+
+    const defaultY = yForRule(ruleCountForLayout);
+    const defaultBox = document.createElementNS(ns, 'rect');
+    defaultBox.setAttribute('x', String(ruleX));
+    defaultBox.setAttribute('y', String(defaultY - 14));
+    defaultBox.setAttribute('width', '200');
+    defaultBox.setAttribute('height', '28');
+    defaultBox.setAttribute('rx', '6');
+    defaultBox.setAttribute('fill', '#1e293b');
+    defaultBox.setAttribute('stroke', '#93c5fd');
+    defaultBox.setAttribute('stroke-width', '1.2');
+    svg.appendChild(defaultBox);
+
+    const defaultTxt = document.createElementNS(ns, 'text');
+    defaultTxt.setAttribute('x', String(ruleX + 8));
+    defaultTxt.setAttribute('y', String(defaultY + 4));
+    defaultTxt.setAttribute('text-anchor', 'start');
+    defaultTxt.setAttribute('font-size', '11');
+    defaultTxt.setAttribute('fill', '#e2e8f0');
+    defaultTxt.textContent = node.defaultOutputLinkId
+      ? (isRouterDefaultAllOutputsValue(node.defaultOutputLinkId) ? 'Default route = all outputs' : 'Default route')
+      : 'Default = drop';
+    svg.appendChild(defaultTxt);
+
+    if(node.defaultOutputLinkId){
+      if(isRouterDefaultAllOutputsValue(node.defaultOutputLinkId)){
+        outgoingLinks.forEach((link, outIdx) => {
+          const outY = yForOutput(outIdx);
+          const p = document.createElementNS(ns, 'path');
+          p.setAttribute('d', `M ${ruleX + 200} ${defaultY} C ${ruleX + 250} ${defaultY}, ${outX - 70} ${outY}, ${outX} ${outY}`);
+          p.setAttribute('fill', 'none');
+          p.setAttribute('stroke', '#60a5fa');
+          p.setAttribute('stroke-width', '1.9');
+          p.setAttribute('stroke-dasharray', '6 4');
+          svg.appendChild(p);
+        });
+      } else if(outLinkIndexById.has(node.defaultOutputLinkId)){
+        const outIdx = outLinkIndexById.get(node.defaultOutputLinkId);
+        const outY = yForOutput(outIdx);
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', `M ${ruleX + 200} ${defaultY} C ${ruleX + 250} ${defaultY}, ${outX - 70} ${outY}, ${outX} ${outY}`);
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', '#60a5fa');
+        p.setAttribute('stroke-width', '1.9');
+        p.setAttribute('stroke-dasharray', '6 4');
+        svg.appendChild(p);
+      }
+    }
+
+    outgoingLinks.forEach((link, idx) => {
+      const y = yForOutput(idx);
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', String(outX));
+      c.setAttribute('cy', String(y));
+      c.setAttribute('r', '6');
+      c.setAttribute('fill', '#34d399');
+      c.setAttribute('stroke', '#e2e8f0');
+      c.setAttribute('stroke-width', '1');
+      svg.appendChild(c);
+
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', String(outX + 14));
+      t.setAttribute('y', String(y + 4));
+      t.setAttribute('text-anchor', 'start');
+      t.setAttribute('font-size', '12');
+      t.setAttribute('fill', '#e2e8f0');
+      t.textContent = formatRouterOutputLinkOption(link);
+      svg.appendChild(t);
+    });
+
+    routerRuleVizCanvas.innerHTML = '';
+    routerRuleVizCanvas.appendChild(svg);
+
+    if(routerRuleVizSummary){
+      const activeRules = routingRules.filter(r => !r.suspended && r.outputLinkId).length;
+      const suspendedRules = routingRules.filter(r => r.suspended).length;
+      const noMatchErrorInputs = incomingLinks.filter(l => routerRuleErrorsByLinkId.has(l.id)).length;
+      const defaultText = !node.defaultOutputLinkId
+        ? 'drop'
+        : (isRouterDefaultAllOutputsValue(node.defaultOutputLinkId) ? 'all outputs' : 'set');
+      const runtimeContext = incomingLinks.length > 0 && incomingProductIds.size === 0
+        ? ' | Rule match context: waiting for incoming traffic'
+        : '';
+      routerRuleVizSummary.textContent = `Inputs: ${incomingLinks.length} | Outputs: ${outgoingLinks.length} | Rules: ${routingRules.length} (${activeRules} active, ${suspendedRules} suspended) | Default: ${defaultText} | No-match errors on inputs: ${noMatchErrorInputs} | Rules with no possible match: ${noPossibleMatchRuleCount}${runtimeContext}`;
+    }
+  }
+
+  function applyRouterRuleVizSizeMode(){
+    if(!routerRuleVizModal) return;
+    if(routerRuleVizSizeState.fullScreen){
+      routerRuleVizModal.style.width = 'calc(100vw - 12px)';
+      routerRuleVizModal.style.maxWidth = 'calc(100vw - 12px)';
+      routerRuleVizModal.style.maxHeight = '94vh';
+      routerRuleVizModal.style.left = '6px';
+      routerRuleVizModal.style.top = '3vh';
+      routerRuleVizModal.style.right = 'auto';
+      routerRuleVizModal.style.transform = 'none';
+      if(routerRuleVizSizeToggle) routerRuleVizSizeToggle.textContent = 'Restore Size';
+      return;
+    }
+    routerRuleVizModal.style.width = '1280px';
+    routerRuleVizModal.style.maxWidth = 'calc(100% - 20px)';
+    routerRuleVizModal.style.maxHeight = '90vh';
+    routerRuleVizModal.style.left = 'auto';
+    routerRuleVizModal.style.right = '40px';
+    routerRuleVizModal.style.top = '108px';
+    routerRuleVizModal.style.transform = 'none';
+    if(routerRuleVizSizeToggle) routerRuleVizSizeToggle.textContent = 'Near Full Screen';
+  }
+
   function renderRouterDefaultOutputSelect(node){
     if(!routerDefaultOutputSelect) return;
     const outgoingLinks = getRouterOutgoingLinks(node.id);
     routerDefaultOutputSelect.innerHTML = '<option value="">- Drop unmatched traffic -</option>';
+    const allOutputsOpt = document.createElement('option');
+    allOutputsOpt.value = ROUTER_DEFAULT_ALL_OUTPUTS;
+    allOutputsOpt.textContent = '- Output unmatched traffic to all outputs -';
+    routerDefaultOutputSelect.appendChild(allOutputsOpt);
     outgoingLinks.forEach(link => {
       const opt = document.createElement('option');
       opt.value = link.id;
       opt.textContent = formatRouterOutputLinkOption(link);
       routerDefaultOutputSelect.appendChild(opt);
     });
+    const hasValidDefault = !!(node.defaultOutputLinkId && (
+      isRouterDefaultAllOutputsValue(node.defaultOutputLinkId)
+      || outgoingLinks.some(link => link.id === node.defaultOutputLinkId)
+    ));
+    if(node.defaultOutputLinkId && !hasValidDefault){
+      const invalidOpt = document.createElement('option');
+      invalidOpt.value = node.defaultOutputLinkId;
+      invalidOpt.textContent = `(invalid/missing link) ${node.defaultOutputLinkId}`;
+      routerDefaultOutputSelect.appendChild(invalidOpt);
+      routerDefaultOutputSelect.style.borderColor = '#ef4444';
+      routerDefaultOutputSelect.title = 'Default output points to an invalid or missing outgoing link.';
+    } else {
+      routerDefaultOutputSelect.style.borderColor = '';
+      routerDefaultOutputSelect.title = '';
+    }
     routerDefaultOutputSelect.value = node.defaultOutputLinkId || '';
   }
 
   function renderRouterRulesList(node){
     if(!routerRulesList) return;
     const outgoingLinks = getRouterOutgoingLinks(node.id);
+    const incomingLinks = getRouterIncomingLinks(node.id);
+    const trafficByLinkId = buildReachableLinkProductMap();
+    const incomingProductIds = new Set();
+    incomingLinks.forEach(link => {
+      const ids = trafficByLinkId.get(link.id);
+      if(!ids) return;
+      ids.forEach(id => incomingProductIds.add(id));
+    });
     const routingRules = Array.isArray(node.routingRules) ? node.routingRules : [];
     routerRulesList.innerHTML = '';
 
@@ -13541,12 +15480,21 @@ if (fileInput) {
       return;
     }
 
+    if(incomingLinks.length > 0 && incomingProductIds.size === 0){
+      const info = document.createElement('div');
+      info.style.cssText = 'font-size:11px; color:#93c5fd; padding:6px 8px; border:1px dashed rgba(147,197,253,0.5); border-radius:6px; margin-bottom:4px';
+      info.textContent = 'Validation note: no incoming traffic is currently reaching this Network Device, so runtime rule matching cannot be evaluated yet.';
+      routerRulesList.appendChild(info);
+    }
+
     routingRules.forEach((rule, index) => {
       const row = document.createElement('div');
       row.style.display = 'grid';
-      row.style.gridTemplateColumns = 'minmax(0,1.2fr) minmax(0,1fr) auto';
+      row.style.gridTemplateColumns = 'auto minmax(0,1.2fr) minmax(0,1fr) auto';
       row.style.gap = '8px';
       row.style.alignItems = 'center';
+      row.style.padding = '4px 6px';
+      row.style.borderRadius = '6px';
       row.style.opacity = rule.suspended ? '0.65' : '1';
 
       const patternInput = document.createElement('input');
@@ -13555,6 +15503,20 @@ if (fileInput) {
       patternInput.value = rule.productPattern || '';
       patternInput.addEventListener('input', () => {
         rule.productPattern = patternInput.value;
+        updateRowValidation();
+        if(routerRuleVizModal && routerRuleVizModal.style.display === 'block' && routerRuleVizModal.dataset.nodeId === node.id){
+          renderRouterRuleVisualization(node.id);
+        }
+        scheduleRender();
+      });
+      patternInput.addEventListener('keydown', (ev) => {
+        if(ev.key !== 'Enter') return;
+        ev.preventDefault();
+        rule.productPattern = patternInput.value;
+        updateRowValidation();
+        if(routerRuleVizModal && routerRuleVizModal.style.display === 'block' && routerRuleVizModal.dataset.nodeId === node.id){
+          renderRouterRuleVisualization(node.id);
+        }
         scheduleRender();
       });
 
@@ -13572,8 +15534,61 @@ if (fileInput) {
       outputSelect.value = rule.outputLinkId || '';
       outputSelect.addEventListener('change', () => {
         rule.outputLinkId = outputSelect.value || null;
+        updateRowValidation();
+        if(routerRuleVizModal && routerRuleVizModal.style.display === 'block' && routerRuleVizModal.dataset.nodeId === node.id){
+          renderRouterRuleVisualization(node.id);
+        }
         scheduleRender();
       });
+
+      function updateRowValidation(){
+        const refs = String(rule.productPattern || '').split(',').map(v => v.trim()).filter(Boolean);
+        const hasPattern = refs.length > 0;
+        const hasValidOutput = !!(rule.outputLinkId && outgoingLinks.some(link => link.id === rule.outputLinkId));
+        const hasRuntimeMatch = hasPattern && Array.from(incomingProductIds).some(productId => listContainsProductRef(refs, productId));
+        const issues = [];
+
+        row.style.background = '';
+        row.style.outline = '';
+        row.title = '';
+        patternInput.style.borderColor = '';
+        patternInput.title = '';
+        outputSelect.style.borderColor = '';
+        outputSelect.title = '';
+
+        const staleInvalidOpt = outputSelect.querySelector('option[data-router-invalid="1"]');
+        if(staleInvalidOpt) staleInvalidOpt.remove();
+
+        if(!hasPattern){
+          issues.push('missing product pattern');
+          patternInput.style.borderColor = '#ef4444';
+          patternInput.title = 'Enter at least one product rule pattern.';
+        }
+        if(!rule.outputLinkId){
+          issues.push('missing output link');
+        } else if(!hasValidOutput){
+          issues.push('output link is invalid or not outgoing from this node');
+          const invalidOpt = document.createElement('option');
+          invalidOpt.value = rule.outputLinkId;
+          invalidOpt.textContent = `(invalid/missing link) ${rule.outputLinkId}`;
+          invalidOpt.dataset.routerInvalid = '1';
+          outputSelect.appendChild(invalidOpt);
+          outputSelect.style.borderColor = '#ef4444';
+          outputSelect.title = 'Selected output is invalid or no longer outgoing from this node.';
+          outputSelect.value = rule.outputLinkId;
+        }
+        if(!rule.suspended && hasPattern && incomingProductIds.size > 0 && !hasRuntimeMatch){
+          issues.push('no current incoming product matches this rule');
+        }
+
+        if(issues.length > 0){
+          row.style.background = 'rgba(239,68,68,0.14)';
+          row.style.outline = '1px solid rgba(239,68,68,0.55)';
+          row.title = `Rule ${index + 1} validation: ${issues.join(', ')}`;
+        }
+      }
+
+      updateRowValidation();
 
       const actions = document.createElement('div');
       actions.style.display = 'flex';
@@ -13594,7 +15609,7 @@ if (fileInput) {
       const upBtn = document.createElement('button');
       upBtn.className = 'btn';
       upBtn.type = 'button';
-      upBtn.textContent = 'Up';
+      upBtn.textContent = '↑';
       upBtn.title = 'Move rule up';
       upBtn.disabled = index === 0;
       upBtn.addEventListener('click', () => {
@@ -13611,7 +15626,7 @@ if (fileInput) {
       const downBtn = document.createElement('button');
       downBtn.className = 'btn';
       downBtn.type = 'button';
-      downBtn.textContent = 'Down';
+      downBtn.textContent = '↓';
       downBtn.title = 'Move rule down';
       downBtn.disabled = index === routingRules.length - 1;
       downBtn.addEventListener('click', () => {
@@ -13625,6 +15640,12 @@ if (fileInput) {
         scheduleRender();
       });
 
+      const moveControls = document.createElement('div');
+      moveControls.style.display = 'flex';
+      moveControls.style.gap = '4px';
+      moveControls.appendChild(upBtn);
+      moveControls.appendChild(downBtn);
+
       const deleteBtn = document.createElement('button');
       deleteBtn.className = 'btn';
       deleteBtn.type = 'button';
@@ -13636,16 +15657,19 @@ if (fileInput) {
         scheduleRender();
       });
 
-      actions.appendChild(upBtn);
-      actions.appendChild(downBtn);
       actions.appendChild(suspendBtn);
       actions.appendChild(deleteBtn);
 
+      row.appendChild(moveControls);
       row.appendChild(patternInput);
       row.appendChild(outputSelect);
       row.appendChild(actions);
       routerRulesList.appendChild(row);
     });
+
+    if(routerRuleVizModal && routerRuleVizModal.style.display === 'block'){
+      if(routerRuleVizModal.dataset.nodeId === node.id) renderRouterRuleVisualization(node.id);
+    }
   }
 
   function renderRouterConfig(nodeId){
@@ -13655,6 +15679,9 @@ if (fileInput) {
     if(!Array.isArray(node.routingRules)) node.routingRules = [];
     renderRouterRulesList(node);
     renderRouterDefaultOutputSelect(node);
+    if(routerRuleVizModal && routerRuleVizModal.style.display === 'block'){
+      if(routerRuleVizModal.dataset.nodeId === node.id) renderRouterRuleVisualization(node.id);
+    }
   }
 
   function closeMuxDemuxModals(){
@@ -13671,11 +15698,94 @@ if (fileInput) {
       channelRouterModal.style.display = 'none';
       channelRouterModal.setAttribute('aria-hidden', 'true');
     }
+    if(muxRouteVizModal){
+      muxRouteVizModal.style.display = 'none';
+      muxRouteVizModal.setAttribute('aria-hidden', 'true');
+      delete muxRouteVizModal.dataset.nodeId;
+    }
+    muxRouteVizSizeState.fullScreen = false;
+    applyMuxRouteVizSizeMode();
     if(routerConfigModal){
       routerConfigModal.style.display = 'none';
       routerConfigModal.setAttribute('aria-hidden', 'true');
     }
+    if(routerRuleVizModal){
+      routerRuleVizModal.style.display = 'none';
+      routerRuleVizModal.setAttribute('aria-hidden', 'true');
+      delete routerRuleVizModal.dataset.nodeId;
+    }
+    routerRuleVizSizeState.fullScreen = false;
+    applyRouterRuleVizSizeMode();
+    if(portNodeMappingModal){
+      portNodeMappingModal.style.display = 'none';
+      portNodeMappingModal.setAttribute('aria-hidden', 'true');
+    }
+    if(portNodeMappingVizModal){
+      portNodeMappingVizModal.style.display = 'none';
+      portNodeMappingVizModal.setAttribute('aria-hidden', 'true');
+      delete portNodeMappingVizModal.dataset.nodeId;
+    }
+    portNodeMappingVizSizeState.fullScreen = false;
+    applyPortNodeMappingVizSizeMode();
+    endPortNodeMappingPaint(false);
     currentChannelRouterState = { nodeId: null, selectedInput: null, selectedChannel: null, selectedOutput: null };
+  }
+
+  if(openPortNodeMappingBtn){
+    openPortNodeMappingBtn.addEventListener('click', () => {
+      if(!selected || selected.type !== 'node') return;
+      const node = nodesById.get(selected.id);
+      if(!node || node.type !== 'portNode') return;
+      ensureFloatingPanel(portNodeMappingModal, { top: 104, right: 44 });
+      renderPortNodeMappingEditor(node.id);
+      portNodeMappingModal.style.display = 'block';
+      portNodeMappingModal.setAttribute('aria-hidden', 'false');
+    });
+  }
+
+  if(portNodeMappingClose){
+    portNodeMappingClose.addEventListener('click', () => {
+      if(portNodeMappingModal){
+        portNodeMappingModal.style.display = 'none';
+        portNodeMappingModal.setAttribute('aria-hidden', 'true');
+      }
+      endPortNodeMappingPaint(false);
+    });
+  }
+
+  if(openPortNodeMappingVizBtn){
+    openPortNodeMappingVizBtn.addEventListener('click', () => {
+      if(!selected || selected.type !== 'node') return;
+      const node = nodesById.get(selected.id);
+      if(!node || node.type !== 'portNode') return;
+      portNodeMappingVizSizeState.fullScreen = false;
+      ensureFloatingPanel(portNodeMappingVizModal, { top: 126, right: 34 });
+      applyPortNodeMappingVizSizeMode();
+      portNodeMappingVizModal.dataset.nodeId = node.id;
+      renderPortNodeMappingVisualization(node.id);
+      portNodeMappingVizModal.style.display = 'block';
+      portNodeMappingVizModal.setAttribute('aria-hidden', 'false');
+    });
+  }
+
+  if(portNodeMappingVizSizeToggle){
+    portNodeMappingVizSizeToggle.addEventListener('click', () => {
+      if(!portNodeMappingVizModal) return;
+      portNodeMappingVizSizeState.fullScreen = !portNodeMappingVizSizeState.fullScreen;
+      applyPortNodeMappingVizSizeMode();
+    });
+  }
+
+  if(portNodeMappingVizClose){
+    portNodeMappingVizClose.addEventListener('click', () => {
+      if(portNodeMappingVizModal){
+        portNodeMappingVizModal.style.display = 'none';
+        portNodeMappingVizModal.setAttribute('aria-hidden', 'true');
+        delete portNodeMappingVizModal.dataset.nodeId;
+      }
+      portNodeMappingVizSizeState.fullScreen = false;
+      applyPortNodeMappingVizSizeMode();
+    });
   }
 
   if(openRouterConfigBtn){
@@ -13696,6 +15806,47 @@ if (fileInput) {
         routerConfigModal.style.display = 'none';
         routerConfigModal.setAttribute('aria-hidden', 'true');
       }
+      if(routerRuleVizModal){
+        routerRuleVizModal.style.display = 'none';
+        routerRuleVizModal.setAttribute('aria-hidden', 'true');
+        delete routerRuleVizModal.dataset.nodeId;
+      }
+      routerRuleVizSizeState.fullScreen = false;
+      applyRouterRuleVizSizeMode();
+    });
+  }
+
+  if(openRouterRuleVizBtn){
+    openRouterRuleVizBtn.addEventListener('click', () => {
+      const nodeId = currentRouterConfigNodeId || (selected && selected.type === 'node' ? selected.id : null);
+      const node = nodeId ? nodesById.get(nodeId) : null;
+      if(!node || !isRouterNode(node)) return;
+      routerRuleVizSizeState.fullScreen = false;
+      ensureFloatingPanel(routerRuleVizModal, { top: 108, right: 40 });
+      applyRouterRuleVizSizeMode();
+      routerRuleVizModal.dataset.nodeId = node.id;
+      renderRouterRuleVisualization(node.id);
+      routerRuleVizModal.style.display = 'block';
+      routerRuleVizModal.setAttribute('aria-hidden', 'false');
+    });
+  }
+
+  if(routerRuleVizSizeToggle){
+    routerRuleVizSizeToggle.addEventListener('click', () => {
+      routerRuleVizSizeState.fullScreen = !routerRuleVizSizeState.fullScreen;
+      applyRouterRuleVizSizeMode();
+    });
+  }
+
+  if(routerRuleVizClose){
+    routerRuleVizClose.addEventListener('click', () => {
+      if(routerRuleVizModal){
+        routerRuleVizModal.style.display = 'none';
+        routerRuleVizModal.setAttribute('aria-hidden', 'true');
+        delete routerRuleVizModal.dataset.nodeId;
+      }
+      routerRuleVizSizeState.fullScreen = false;
+      applyRouterRuleVizSizeMode();
     });
   }
 
@@ -13718,6 +15869,9 @@ if (fileInput) {
       const node = nodeId ? nodesById.get(nodeId) : null;
       if(!node || !isRouterNode(node)) return;
       node.defaultOutputLinkId = routerDefaultOutputSelect.value || null;
+      if(routerRuleVizModal && routerRuleVizModal.style.display === 'block'){
+        if(routerRuleVizModal.dataset.nodeId === node.id) renderRouterRuleVisualization(node.id);
+      }
       scheduleRender();
     });
   }
@@ -13772,6 +15926,9 @@ if (fileInput) {
         renderChannelsList(nodeId);
         if (currentChannelRouterState.nodeId === nodeId && channelRouterModal && channelRouterModal.style.display === 'flex') {
           renderChannelRouter(nodeId);
+        }
+        if(muxRouteVizModal && muxRouteVizModal.style.display === 'block' && muxRouteVizModal.dataset.nodeId === nodeId){
+          renderMuxRouteVisualization(nodeId);
         }
         updateInspector();
       });
@@ -13833,6 +15990,9 @@ if (fileInput) {
       pushHistory();
       scheduleRender();
       renderChannelsList(selected.id);
+      if (currentChannelRouterState.nodeId === selected.id && channelRouterModal && channelRouterModal.style.display === 'flex') {
+        renderChannelRouter(selected.id);
+      }
       updateInspector();
     });
   }
@@ -13846,6 +16006,12 @@ if (fileInput) {
     const isRouterSelected = !!(selectedNode && selectedNode.type === 'router');
     if (isMuxDemuxSelected) {
       renderChannelsList(selected.id);
+      if (currentChannelRouterState.nodeId === selected.id && channelRouterModal && channelRouterModal.style.display === 'flex') {
+        renderChannelRouter(selected.id);
+      }
+      if(muxRouteVizModal && muxRouteVizModal.style.display === 'block' && muxRouteVizModal.dataset.nodeId === selected.id){
+        renderMuxRouteVisualization(selected.id);
+      }
     } else if (isRouterSelected) {
       renderRouterConfig(selected.id);
     } else {
@@ -13892,6 +16058,15 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   if(type === 'autoConverter'){ n.converterToProductType = ''; n.autoConverterRules = []; n.converterBlock = false; }
   // productSplitter: product source + multi-output split
   if(type === 'productSplitter'){ n.splitterOutputs = []; n.splitterPrefixInputName = false; n.splitterForwardNodeName = true; }
+  if(type === 'portNode'){
+    n.inputPortCount = 0;
+    n.outputPortCount = 0;
+    n.portNodeMappings = [];
+    n.portNodeDisabledInPorts = [];
+    n.portNodeDisabledOutPorts = [];
+    n.portNodeConnectionMode = 'none';
+    n.fillColor = '#e0f2fe';
+  }
   // arrow nodes: default visual shape and no border, no status/mode indicators
   if(type === 'arrow'){ n.shape = 'arrow'; n.w = w || 100; n.h = h || 36; n.border = false; n.direction = 0; }
   // boundary nodes: border-only rectangles with no fill
