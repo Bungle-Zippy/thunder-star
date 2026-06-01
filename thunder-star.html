@@ -361,8 +361,8 @@ path.link { pointer-events: visibleStroke; }
 .right-expander{ left:calc(var(--left-width) + 8px); top:50%; transform:translateY(-50%); right:auto; }
 
 /* Picker modal */
-#inputPickerModal { position: fixed; right: 18px; top: 18px; width: 320px; max-height: 70vh; overflow:auto; background: #0b1220; border:1px solid rgba(255,255,255,0.06); padding:12px; border-radius:8px; z-index:200000; display:none; box-shadow: 0 10px 30px rgba(2,6,23,0.6); }
-#inputPickerModal h4 { margin:0 0 8px 0; color:var(--accent); }
+#inputPickerModal, #splitterHighlightModal { position: fixed; right: 18px; top: 18px; width: 320px; max-height: 70vh; overflow:auto; background: #0b1220; border:1px solid rgba(255,255,255,0.06); padding:12px; border-radius:8px; z-index:200000; display:none; box-shadow: 0 10px 30px rgba(2,6,23,0.6); }
+#inputPickerModal h4, #splitterHighlightModal h4 { margin:0 0 8px 0; color:var(--accent); }
 .picker-search { width:100%; padding:8px; border-radius:6px; background:#111827; border:1px solid rgba(255,255,255,0.04); color:#e6eef6; margin-bottom:8px; }
 .picker-list { max-height: 48vh; overflow:auto; border:1px solid rgba(255,255,255,0.03); padding:8px; border-radius:6px; background:transparent; }
 .picker-item { display:flex; align-items:center; gap:8px; padding:6px 4px; }
@@ -999,6 +999,7 @@ svg{
 }
 
 #inputPickerModal,
+#splitterHighlightModal,
 #nodeContextMenu,
 #reportModal,
 #trafficPointModal,
@@ -1483,9 +1484,9 @@ body.node-tools-floating #leftPanel.collapsed{
         </select>
         <div style="font-size:12px;color:var(--muted);margin-top:2px;">Hover over</div>
         <select id="hoverTrafficView" aria-label="Hover traffic detail level" class="select-input" style="width:100%;">
-          <option value="full">Show Full Traffic</option>
+          <option value="full" selected>Show Full Traffic</option>
           <option value="summary">Show Summary of Traffic</option>
-          <option value="basic" selected>Show Basic Node Details</option>
+          <option value="basic">Show Basic Node Details</option>
         </select>
         <button id="clearFilters" type="button" class="menu-item" role="menuitem">Clear filters</button>
         <button id="enableAllWatching" type="button" class="menu-item" role="menuitem">Turn on watching for all nodes</button>
@@ -1500,6 +1501,7 @@ body.node-tools-floating #leftPanel.collapsed{
       <button type="button" class="btn menu-trigger" aria-expanded="false" aria-haspopup="true">Options</button>
       <div class="menu-panel" role="menu" aria-label="Options menu" style="min-width:220px;">
         <button id="toggleZoomToNewNodeBtn" type="button" class="menu-item" role="menuitem" aria-pressed="true">Zoom to New Node: On</button>
+          <button id="clearPathHighlightsBtn" type="button" class="menu-item" role="menuitem">Turn Off Path Highlights</button>
       </div>
     </div>
   </div>
@@ -1535,7 +1537,9 @@ body.node-tools-floating #leftPanel.collapsed{
         <button id="connectMode" type="button" class="btn tool-btn" aria-pressed="false"><span class="icon">🔗</span><span>Connect</span></button>
         <div id="connectionStyleRow" role="group" aria-label="Default connection line style" style="display:flex;gap:4px;padding-left:32px;margin-top:-2px">
           <button id="routeCurvedBtn" type="button" class="btn primary" aria-pressed="true" title="New connections use curved (Bezier) lines" style="padding:3px 8px;font-size:12px">↗ Curved</button>
+          <button id="routeCurvedAvoidBtn" type="button" class="btn" aria-pressed="false" title="New connections use curved lines that avoid crossing nodes" style="padding:3px 8px;font-size:12px">⤴ Avoid</button>
           <button id="routeOrthogonalBtn" type="button" class="btn" aria-pressed="false" title="New connections use orthogonal (right-angle) lines" style="padding:3px 8px;font-size:12px">┐ Ortho</button>
+          <button id="routeOrthogonalAvoidBtn" type="button" class="btn" aria-pressed="false" title="New connections use orthogonal lines that avoid crossing nodes" style="padding:3px 8px;font-size:12px">┘ Ortho Avoid</button>
           <button id="routeStraightBtn" type="button" class="btn" aria-pressed="false" title="New connections use straight lines" style="padding:3px 8px;font-size:12px">╱ Straight</button>
         </div>
         <button id="toggleParallel" type="button" class="btn tool-btn" aria-pressed="false"><span class="icon">🧷</span><span>Allow parallel links</span></button>
@@ -1741,6 +1745,11 @@ body.node-tools-floating #leftPanel.collapsed{
           <div style="flex:1;color:var(--muted);font-size:13px">Prepend each configured output with the input product name.</div>
         </div>
         <div class="inspector-row" style="margin-top:8px">
+          <label for="splitterForwardInputProductCheckbox">Forward input product</label>
+          <input id="splitterForwardInputProductCheckbox" type="checkbox" aria-label="Forward incoming product as a traffic type" />
+          <div style="flex:1;color:var(--muted);font-size:13px">Also emit the incoming product unchanged on outgoing links.</div>
+        </div>
+        <div class="inspector-row" style="margin-top:8px">
           <label for="splitterForwardNodeNameCheckbox">Forward node name</label>
           <input id="splitterForwardNodeNameCheckbox" type="checkbox" aria-label="Forward this node name as a traffic type" />
           <div style="flex:1;color:var(--muted);font-size:13px">Emit this node's name as a traffic type on outgoing links.</div>
@@ -1787,7 +1796,7 @@ body.node-tools-floating #leftPanel.collapsed{
         <div style="margin-top:10px; display:grid; gap:8px">
           <button id="openRouterConfigBtn" class="btn" type="button" style="width:100%">Open Network Device Config...</button>
         </div>
-        <div class="hint" style="margin-top:8px">Forward traffic to specific output links based on product name matching. All matching rules are applied; if none match, the default route is used.</div>
+        <div class="hint" style="margin-top:8px">Forward traffic to specific output links based on product name matching. Rules with order set to Primary/Secondary/Tertiary use failover within matching duplicates; unordered rules still apply normally.</div>
       </div>
 
       <!-- Link inspector -->
@@ -1896,7 +1905,9 @@ body.node-tools-floating #leftPanel.collapsed{
         <label for="routeStyleSelect">Route Style</label>
         <select id="routeStyleSelect" class="select-input" aria-label="Link routing style">
           <option value="curved">Curved (Bezier)</option>
+          <option value="curvedAvoid">Curved (Avoid Nodes)</option>
           <option value="orthogonal">Orthogonal</option>
+          <option value="orthogonalAvoid">Orthogonal (Avoid Nodes)</option>
           <option value="straight">Straight</option>
         </select>
       </div>
@@ -1911,6 +1922,13 @@ body.node-tools-floating #leftPanel.collapsed{
         <button id="addWaypointBtn" class="btn" type="button">Add Waypoint</button>
         <button id="clearWaypointsBtn" class="btn" type="button">Clear Waypoints</button>
         <div class="hint" style="margin-top:6px">Click "Add Waypoint" then click on the link to place a waypoint. Drag waypoints to reshape the line.</div>
+        <div class="hint" style="margin-top:6px"><strong>Endpoint handles:</strong> Drag the <span style="color:#f97316">●</span> (source) or <span style="color:#22c55e">●</span> (target) circles to attach links to any point on a node's border.</div>
+      </div>
+
+      <div id="waypointControlsAvoid" style="margin-top:8px; display:none">
+        <button id="addWaypointAvoidBtn" class="btn" type="button">Add Detour Waypoint</button>
+        <button id="clearWaypointsAvoidBtn" class="btn" type="button">Clear Detour Waypoints</button>
+        <div class="hint" style="margin-top:6px">Use <strong>Detour Waypoints</strong> to pin the orthogonal route around nodes. The route still avoids obstacles automatically.</div>
         <div class="hint" style="margin-top:6px"><strong>Endpoint handles:</strong> Drag the <span style="color:#f97316">●</span> (source) or <span style="color:#22c55e">●</span> (target) circles to attach links to any point on a node's border.</div>
       </div>
 
@@ -1945,6 +1963,7 @@ body.node-tools-floating #leftPanel.collapsed{
 <!-- Context menu for node/link (right-click) -->
 <div id="nodeContextMenu" role="menu" aria-hidden="true">
   <button id="ctxShowTrafficAtPoint" type="button" role="menuitem" style="display: none">Show traffic at this point.</button>
+  <button id="ctxToggleHighlightPath" type="button" role="menuitem" style="display: none">Highlight My Path</button>
   <button id="ctxToggleNodeWatch" type="button" role="menuitem" style="display: none">Watch upstream traffic</button>
   <button id="ctxViewWatchChanges" type="button" role="menuitem" style="display: none">View watched traffic changes</button>
   <button id="ctxEditAllowedRules" type="button" role="menuitem" style="display: none">Show/edit allowed rules...</button>
@@ -2030,6 +2049,22 @@ body.node-tools-floating #leftPanel.collapsed{
   <ul id="boundaryNodesList"></ul>
   <div class="report-actions">
     <button id="boundaryNodesClose" class="btn primary" type="button">Close</button>
+  </div>
+</div>
+
+<!-- Product splitter path highlight modal -->
+<div id="splitterHighlightModal" role="dialog" aria-hidden="true" aria-label="Select splitter path highlights" class="floating-ui-panel">
+  <h4 id="splitterHighlightTitle" style="cursor:move">Highlight Splitter Paths</h4>
+  <div id="splitterHighlightSummary" class="hint" style="margin-top:8px"></div>
+  <input id="splitterHighlightSearch" class="picker-search" type="search" placeholder="Search splitter outputs" aria-label="Search splitter outputs" />
+  <div style="display:flex;gap:8px;margin-top:10px;margin-bottom:8px">
+    <button id="splitterHighlightSelectAll" class="btn" type="button">Select all</button>
+    <button id="splitterHighlightDeselectAll" class="btn" type="button">Deselect all</button>
+  </div>
+  <div id="splitterHighlightList" class="picker-list" role="list" style="max-height:44vh;overflow:auto"></div>
+  <div class="report-actions">
+    <button id="splitterHighlightCancel" class="btn" type="button">Cancel</button>
+    <button id="splitterHighlightApply" class="btn primary" type="button">Apply</button>
   </div>
 </div>
 
@@ -2140,7 +2175,7 @@ body.node-tools-floating #leftPanel.collapsed{
   <h4 id="routerConfigTitle" style="margin:0 0 10px 0; color:var(--accent); cursor:move; user-select:none">Network Device Config — <span id="routerConfigNodeLabel"></span></h4>
 
   <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:#94a3b8; margin-bottom:6px">Routing Rules</div>
-  <div class="hint" style="margin-bottom:8px; font-size:11px">Rules are matched top-to-bottom. Each row accepts a comma-separated mini-rule list using allowed-input logic, e.g. <code>Data A,*Video,!Test</code>.</div>
+  <div class="hint" style="margin-bottom:8px; font-size:11px">Rules are matched top-to-bottom. Each row accepts a comma-separated mini-rule list using allowed-input logic, e.g. <code>Data A,*Video,!Test</code>. Matching duplicate patterns can be ordered as Primary/Secondary/Tertiary for failover, or set to Neither (unordered).</div>
 
   <div id="routerRulesList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px; max-height:36vh; overflow-y:auto"></div>
 
@@ -2443,6 +2478,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const viewSplashScreenBtn = document.getElementById('viewSplashScreenBtn');
   const resetOverviewPositionBtn = document.getElementById('resetOverviewPositionBtn');
   const toggleZoomToNewNodeBtn = document.getElementById('toggleZoomToNewNodeBtn');
+  const clearPathHighlightsBtn = document.getElementById('clearPathHighlightsBtn');
   const topMenuBar = document.getElementById('topMenuBar');
   const topActionStateDisplay = document.getElementById('topActionStateDisplay');
   const lastLoadedFileDisplay = document.getElementById('lastLoadedFileDisplay');
@@ -2862,6 +2898,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
   if(layersPanelCloseBtn) layersPanelCloseBtn.addEventListener('click', ()=> setLayersPanelOpen(false));
   if(resetOverviewPositionBtn) resetOverviewPositionBtn.addEventListener('click', ()=> resetOverviewPanelPosition());
   if(toggleZoomToNewNodeBtn) toggleZoomToNewNodeBtn.addEventListener('click', ()=> setZoomToNewNodeEnabled(!zoomToNewNodeEnabled));
+  if(clearPathHighlightsBtn) clearPathHighlightsBtn.addEventListener('click', ()=> {
+    const cleared = clearHighlightedProductPaths();
+    statusBar.textContent = cleared ? 'Turned off all path highlights' : 'No path highlights were active';
+    scheduleRender();
+  });
   const watchChangeIndicator = document.getElementById('watchChangeIndicator');
   if(watchChangeIndicator) watchChangeIndicator.addEventListener('click', ()=>{
     nodes.forEach(n => { if(n && n.watchTraffic && n.watchHasTrafficChange){ n.watchHasTrafficChange = false; n.watchTrafficDiff = null; } });
@@ -3218,7 +3259,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let savedHistoryIndex = -1;
 
   // App versioning: major is source-controlled, minor increments on each change.
-  const APP_VERSION_MAJOR = 7;
+  const APP_VERSION_MAJOR = 8;
   const APP_VERSION_STORAGE_KEY = 'topo_app_version';
   let appVersionMinor = 0;
 
@@ -3373,6 +3414,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const splitterConfig = document.getElementById('splitterConfig');
   const splitterOutputsInput = document.getElementById('splitterOutputsInput');
   const splitterPrefixInputCheckbox = document.getElementById('splitterPrefixInputCheckbox');
+  const splitterForwardInputProductCheckbox = document.getElementById('splitterForwardInputProductCheckbox');
   const splitterForwardNodeNameCheckbox = document.getElementById('splitterForwardNodeNameCheckbox');
 
   // Port Node UI refs
@@ -3484,6 +3526,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
   // Context menu & report modal refs
   const nodeContextMenu = document.getElementById('nodeContextMenu');
   const ctxShowTrafficAtPoint = document.getElementById('ctxShowTrafficAtPoint');
+  const ctxToggleHighlightPath = document.getElementById('ctxToggleHighlightPath');
   const ctxToggleNodeWatch = document.getElementById('ctxToggleNodeWatch');
   const ctxViewWatchChanges = document.getElementById('ctxViewWatchChanges');
   const ctxEditAllowedRules = document.getElementById('ctxEditAllowedRules');
@@ -3520,6 +3563,63 @@ document.addEventListener('DOMContentLoaded', ()=> {
   const boundaryNodesTitle = document.getElementById('boundaryNodesTitle');
   const boundaryNodesList = document.getElementById('boundaryNodesList');
   const boundaryNodesClose = document.getElementById('boundaryNodesClose');
+  const splitterHighlightModal = document.getElementById('splitterHighlightModal');
+  const splitterHighlightTitle = document.getElementById('splitterHighlightTitle');
+  const splitterHighlightSummary = document.getElementById('splitterHighlightSummary');
+  const splitterHighlightSearch = document.getElementById('splitterHighlightSearch');
+  const splitterHighlightList = document.getElementById('splitterHighlightList');
+  const splitterHighlightSelectAll = document.getElementById('splitterHighlightSelectAll');
+  const splitterHighlightDeselectAll = document.getElementById('splitterHighlightDeselectAll');
+  const splitterHighlightCancel = document.getElementById('splitterHighlightCancel');
+  const splitterHighlightApply = document.getElementById('splitterHighlightApply');
+
+  if(splitterHighlightSelectAll) splitterHighlightSelectAll.addEventListener('click', ()=> {
+    getSplitterHighlightOptions(splitterHighlightState.nodeId).forEach(option => splitterHighlightState.selection.add(option.id));
+    renderSplitterHighlightList();
+  });
+  if(splitterHighlightDeselectAll) splitterHighlightDeselectAll.addEventListener('click', ()=> {
+    splitterHighlightState.selection = new Set();
+    renderSplitterHighlightList();
+  });
+  if(splitterHighlightCancel) splitterHighlightCancel.addEventListener('click', ()=> {
+    closeSplitterHighlightModal();
+  });
+  if(splitterHighlightSearch) splitterHighlightSearch.addEventListener('input', ()=> {
+    renderSplitterHighlightList();
+  });
+  if(splitterHighlightApply) splitterHighlightApply.addEventListener('click', ()=> {
+    const nodeId = splitterHighlightState.nodeId;
+    const node = nodeId ? nodesById.get(nodeId) : null;
+    if(!isSplitterLikeNode(node)){
+      closeSplitterHighlightModal();
+      return;
+    }
+    const selectedProductIds = Array.from(splitterHighlightState.selection);
+    setHighlightedPathSourcesForNode(nodeId, selectedProductIds);
+    closeSplitterHighlightModal();
+    statusBar.textContent = selectedProductIds.length > 0
+      ? `Highlighted ${selectedProductIds.length} splitter path(s) for ${nodeLabelFor(nodeId)}`
+      : `Removed splitter path highlights for ${nodeLabelFor(nodeId)}`;
+    scheduleRender();
+  });
+
+  function isSplitterHighlightModalOpen(){
+    return !!(splitterHighlightModal && splitterHighlightModal.style.display === 'block' && splitterHighlightState.nodeId);
+  }
+
+  function isTargetWithinActiveSplitterNode(target){
+    if(!target || !splitterHighlightState.nodeId || !target.closest) return false;
+    const nodeGroup = target.closest('g[data-id]');
+    return !!(nodeGroup && nodeGroup.dataset && nodeGroup.dataset.id === splitterHighlightState.nodeId);
+  }
+
+  document.addEventListener('pointerdown', (ev)=> {
+    if(!isSplitterHighlightModalOpen()) return;
+    const target = ev.target;
+    if(target && splitterHighlightModal && splitterHighlightModal.contains(target)) return;
+    if(isTargetWithinActiveSplitterNode(target)) return;
+    closeSplitterHighlightModal();
+  });
 
   const svgNS = 'http://www.w3.org/2000/svg';
   const xlinkNS = 'http://www.w3.org/1999/xlink';
@@ -3529,6 +3629,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let links = [];
   let nodesById = new Map();
   let linksById = new Map();
+  let highlightedPathSources = new Map();
+  let highlightedPathNodeIds = new Set();
+  let highlightedPathLinkIds = new Set();
 
   // DOM maps
   const nodeElements = new Map();
@@ -3541,6 +3644,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
   let selectedLinks = new Set();
   let selected = null; // {type:'node'|'link', id}
   let lastWatchSnapshotSelectionNodeId = null;
+  let splitterHighlightEscapeHandler = null;
+  const splitterHighlightState = {
+    nodeId: null,
+    selection: new Set(),
+    opener: null
+  };
   let connectMode = false, connectSource = null;
   let hoveredEndpointKey = null; // 'source' | 'target' | null — which endpoint handle the mouse is over
   let activeEndpointKey = null; // 'source' | 'target' | null — endpoint targeted by keyboard nudging
@@ -3569,7 +3678,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   // filters
   let currentFilterStatus = 'any', currentFilterMode = 'any';
-  let hoverTrafficViewMode = 'basic';
+  let hoverTrafficViewMode = 'full';
 
   // copy buffer
   let copyBuffer = null;
@@ -3701,6 +3810,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
   function normalizeRoutingStyle(value){
     if(value === 'orthogonal') return 'orthogonal';
+    if(value === 'orthogonalAvoid') return 'orthogonalAvoid';
+    if(value === 'curvedAvoid') return 'curvedAvoid';
     if(value === 'straight') return 'straight';
     return 'curved';
   }
@@ -4619,8 +4730,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return {x,y};
   }
 
-  // Generate orthogonal (Manhattan) path between two points
-  function orthogonalPath(a, b, waypoints = []){
+  function orthogonalPathPoints(a, b, waypoints = []){
     const MIN_SEG = 14;
     const pts = [{ x: a.x, y: a.y }];
 
@@ -4653,11 +4763,208 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     pushPt(b.x, b.y);
 
+    return pts;
+  }
+
+  // Generate orthogonal (Manhattan) path between two points
+  function orthogonalPath(a, b, waypoints = []){
+    const pts = orthogonalPathPoints(a, b, waypoints);
     let path = `M ${pts[0].x} ${pts[0].y}`;
     for(let i = 1; i < pts.length; i++){
       path += ` L ${pts[i].x} ${pts[i].y}`;
     }
     return path;
+  }
+
+  function polylinePath(points){
+    const pts = normalizeRoutePoints(points);
+    if(!Array.isArray(pts) || pts.length === 0) return '';
+    let path = `M ${pts[0].x} ${pts[0].y}`;
+    for(let i = 1; i < pts.length; i++){
+      path += ` L ${pts[i].x} ${pts[i].y}`;
+    }
+    return path;
+  }
+
+  function segmentIntersectsRect(a, b, rect){
+    if(!a || !b || !rect) return false;
+    const xMin = rect.x;
+    const xMax = rect.x + rect.w;
+    const yMin = rect.y;
+    const yMax = rect.y + rect.h;
+
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    let t0 = 0;
+    let t1 = 1;
+
+    function clip(p, q){
+      if(Math.abs(p) < 1e-9) return q >= 0;
+      const r = q / p;
+      if(p < 0){
+        if(r > t1) return false;
+        if(r > t0) t0 = r;
+      } else {
+        if(r < t0) return false;
+        if(r < t1) t1 = r;
+      }
+      return true;
+    }
+
+    if(!clip(-dx, a.x - xMin)) return false;
+    if(!clip(dx, xMax - a.x)) return false;
+    if(!clip(-dy, a.y - yMin)) return false;
+    if(!clip(dy, yMax - a.y)) return false;
+    return t1 >= t0;
+  }
+
+  function polylineIntersectsAnyRect(points, rects){
+    if(!Array.isArray(points) || points.length < 2) return false;
+    if(!Array.isArray(rects) || rects.length === 0) return false;
+    for(let i = 0; i < points.length - 1; i++){
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      for(const rect of rects){
+        if(segmentIntersectsRect(p0, p1, rect)) return true;
+      }
+    }
+    return false;
+  }
+
+  function cubicIntersectsAnyRect(p0, p1, p2, p3, rects, samples = 28){
+    if(!Array.isArray(rects) || rects.length === 0) return false;
+    let prev = p0;
+    for(let i = 1; i <= samples; i++){
+      const t = i / samples;
+      const pt = cubicPoint(t, p0, p1, p2, p3);
+      for(const rect of rects){
+        if(segmentIntersectsRect(prev, pt, rect)) return true;
+      }
+      prev = pt;
+    }
+    return false;
+  }
+
+  function normalizeRoutePoints(points){
+    const out = [];
+    for(const pt of (points || [])){
+      if(!pt) continue;
+      const x = Number(pt.x);
+      const y = Number(pt.y);
+      if(!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const prev = out[out.length - 1];
+      if(prev && Math.abs(prev.x - x) < 0.01 && Math.abs(prev.y - y) < 0.01) continue;
+      out.push({ x, y });
+    }
+    if(out.length < 3) return out;
+    const compact = [out[0]];
+    for(let i = 1; i < out.length - 1; i++){
+      const a = compact[compact.length - 1];
+      const b = out[i];
+      const c = out[i + 1];
+      const abx = b.x - a.x;
+      const aby = b.y - a.y;
+      const bcx = c.x - b.x;
+      const bcy = c.y - b.y;
+      const cross = (abx * bcy) - (aby * bcx);
+      if(Math.abs(cross) < 1e-6) continue;
+      compact.push(b);
+    }
+    compact.push(out[out.length - 1]);
+    return compact;
+  }
+
+  function roundedPolylinePath(points, radius = 18){
+    const pts = normalizeRoutePoints(points);
+    if(pts.length === 0) return '';
+    if(pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+    if(pts.length === 2) return `M ${pts[0].x} ${pts[0].y} L ${pts[1].x} ${pts[1].y}`;
+
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for(let i = 1; i < pts.length - 1; i++){
+      const prev = pts[i - 1];
+      const curr = pts[i];
+      const next = pts[i + 1];
+      const vIn = { x: curr.x - prev.x, y: curr.y - prev.y };
+      const vOut = { x: next.x - curr.x, y: next.y - curr.y };
+      const lenIn = Math.hypot(vIn.x, vIn.y);
+      const lenOut = Math.hypot(vOut.x, vOut.y);
+      if(lenIn < 1e-6 || lenOut < 1e-6){
+        d += ` L ${curr.x} ${curr.y}`;
+        continue;
+      }
+      const cornerRadius = Math.max(2, Math.min(radius, lenIn * 0.45, lenOut * 0.45));
+      const inPt = {
+        x: curr.x - (vIn.x / lenIn) * cornerRadius,
+        y: curr.y - (vIn.y / lenIn) * cornerRadius
+      };
+      const outPt = {
+        x: curr.x + (vOut.x / lenOut) * cornerRadius,
+        y: curr.y + (vOut.y / lenOut) * cornerRadius
+      };
+      d += ` L ${inPt.x} ${inPt.y} Q ${curr.x} ${curr.y} ${outPt.x} ${outPt.y}`;
+    }
+    const last = pts[pts.length - 1];
+    d += ` L ${last.x} ${last.y}`;
+    return d;
+  }
+
+  function findNodeAvoidingPolyline(a, b, obstacleRects){
+    const obstacles = Array.isArray(obstacleRects) ? obstacleRects : [];
+    if(obstacles.length === 0) return null;
+
+    const corridorGap = 22;
+    const yCandidates = [a.y, b.y, (a.y + b.y) / 2];
+    const xCandidates = [a.x, b.x, (a.x + b.x) / 2];
+
+    for(const rect of obstacles){
+      yCandidates.push(rect.y - corridorGap, rect.y + rect.h + corridorGap);
+      xCandidates.push(rect.x - corridorGap, rect.x + rect.w + corridorGap);
+    }
+
+    let best = null;
+    function consider(points, score){
+      const pathPts = normalizeRoutePoints(points);
+      if(pathPts.length < 2) return;
+      if(polylineIntersectsAnyRect(pathPts, obstacles)) return;
+      if(!best || score < best.score) best = { points: pathPts, score };
+    }
+
+    for(const y of yCandidates){
+      const score = Math.abs(y - a.y) + Math.abs(y - b.y);
+      consider([
+        { x: a.x, y: a.y },
+        { x: a.x, y },
+        { x: b.x, y },
+        { x: b.x, y: b.y }
+      ], score);
+    }
+
+    for(const x of xCandidates){
+      const score = Math.abs(x - a.x) + Math.abs(x - b.x);
+      consider([
+        { x: a.x, y: a.y },
+        { x, y: a.y },
+        { x, y: b.y },
+        { x: b.x, y: b.y }
+      ], score);
+    }
+
+    return best ? best.points : null;
+  }
+
+  function curvedAvoidNodesPath(a, b, obstacleRects, sourceStub, targetStub){
+    const start = sourceStub || a;
+    const end = targetStub || b;
+    const routePoints = findNodeAvoidingPolyline(start, end, obstacleRects);
+    if(!routePoints || routePoints.length < 2) return null;
+    const fullPoints = [];
+    fullPoints.push({ x: a.x, y: a.y });
+    if(sourceStub) fullPoints.push({ x: sourceStub.x, y: sourceStub.y });
+    routePoints.forEach(pt => fullPoints.push({ x: pt.x, y: pt.y }));
+    if(targetStub) fullPoints.push({ x: targetStub.x, y: targetStub.y });
+    fullPoints.push({ x: b.x, y: b.y });
+    return roundedPolylinePath(fullPoints, 20);
   }
 
 
@@ -5650,13 +5957,51 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return String(value || '').trim() === ROUTER_DEFAULT_ALL_OUTPUTS;
   }
 
+  function normalizeRouterRuleOrder(value){
+    const order = String(value || '').trim().toLowerCase();
+    if(order === 'primary' || order === 'secondary' || order === 'tertiary') return order;
+    return 'none';
+  }
+
+  function getRouterRuleOrderRank(order){
+    const normalized = normalizeRouterRuleOrder(order);
+    if(normalized === 'primary') return 1;
+    if(normalized === 'secondary') return 2;
+    if(normalized === 'tertiary') return 3;
+    return 99;
+  }
+
+  function formatRouterRuleOrderLabel(order){
+    const normalized = normalizeRouterRuleOrder(order);
+    if(normalized === 'primary') return 'Primary';
+    if(normalized === 'secondary') return 'Secondary';
+    if(normalized === 'tertiary') return 'Tertiary';
+    return 'Neither';
+  }
+
+  function routerRulePatternKey(pattern){
+    return String(pattern || '')
+      .split(',')
+      .map(v => normalizeProductRef(v))
+      .filter(Boolean)
+      .join(',');
+  }
+
   // Returns all matching output link IDs for an incoming product.
   // If rules match, return those; otherwise return default if available.
   function getRouterOutputLinksForProduct(routerNode, productId){
     const rules = Array.isArray(routerNode.routingRules) ? routerNode.routingRules : [];
-    const outgoingLinkIds = new Set(getRouterOutgoingLinks(routerNode.id).map(link => link.id));
+    const outgoingLinks = getRouterOutgoingLinks(routerNode.id);
+    const outgoingLinkIds = new Set(outgoingLinks.map(link => link.id));
+    const activeOutgoingLinkIds = new Set(
+      outgoingLinks
+        .filter(link => isLinkActive(link, productId))
+        .map(link => link.id)
+    );
     const matchedLinks = new Set();
-    for(const rule of rules){
+    const orderedMatchesByPattern = new Map();
+    for(let i = 0; i < rules.length; i += 1){
+      const rule = rules[i];
       if(!rule || typeof rule.productPattern !== 'string' || !rule.outputLinkId) continue;
       if(rule.suspended) continue;
       if(!outgoingLinkIds.has(rule.outputLinkId)) continue;
@@ -5668,9 +6013,27 @@ document.addEventListener('DOMContentLoaded', ()=> {
       // Router rule matching intentionally reuses the exact same matcher used by
       // link "allowed inputs" rules (wildcards, exclusions, alias resolution).
       if(listContainsProductRef(refs, productId)){
-        matchedLinks.add(rule.outputLinkId);
+        const order = normalizeRouterRuleOrder(rule.priorityOrder || rule.order);
+        if(order === 'none'){
+          matchedLinks.add(rule.outputLinkId);
+          continue;
+        }
+        const key = routerRulePatternKey(rule.productPattern);
+        if(!orderedMatchesByPattern.has(key)) orderedMatchesByPattern.set(key, []);
+        orderedMatchesByPattern.get(key).push({ outputLinkId: rule.outputLinkId, order, index: i });
       }
     }
+
+    orderedMatchesByPattern.forEach(candidates => {
+      candidates.sort((a, b) => {
+        const rankDelta = getRouterRuleOrderRank(a.order) - getRouterRuleOrderRank(b.order);
+        if(rankDelta !== 0) return rankDelta;
+        return a.index - b.index;
+      });
+      const selected = candidates.find(candidate => activeOutgoingLinkIds.has(candidate.outputLinkId));
+      if(selected) matchedLinks.add(selected.outputLinkId);
+    });
+
     // If any explicit rules matched, use those; otherwise use default if available
     if(matchedLinks.size > 0) return matchedLinks;
     if(isRouterDefaultAllOutputsValue(routerNode.defaultOutputLinkId)){
@@ -5751,21 +6114,44 @@ document.addEventListener('DOMContentLoaded', ()=> {
     return normalized === 'bothmulti' ? 'both/multi' : normalized;
   }
 
-  function expandAutoConverterTargetToken(target, incomingProductId){
-    const t = String(target || '').trim();
+  function expandAutoConverterTargetToken(target, incomingProductId, captureGroups){
+    let t = String(target || '').trim();
     if(!t) return '';
-    if(t.indexOf('*') === -1) return t;
     const incomingName = getProductDisplayName(incomingProductId);
     const replacement = String(incomingName || incomingProductId || '').trim();
     if(!replacement) return '';
-    return t.replace(/\*/g, replacement);
+    // Replace wildcard * with full product ID
+    t = t.replace(/\*/g, replacement);
+    // Replace backreferences (\1, \2, etc) with captured groups if available
+    if(captureGroups && Array.isArray(captureGroups) && captureGroups.length > 0){
+      t = t.replace(/\\(\d+)/g, (match, groupNum) => {
+        const idx = parseInt(groupNum, 10);
+        return (idx > 0 && idx <= captureGroups.length) ? (captureGroups[idx - 1] || '') : match;
+      });
+    }
+    return t;
   }
 
-  function expandAutoConverterTargets(targetList, incomingProductId){
+  function expandAutoConverterTargets(targetList, incomingProductId, captureGroups){
     if(!Array.isArray(targetList)) return [];
     return targetList
-      .map(t => expandAutoConverterTargetToken(t, incomingProductId))
+      .map(t => expandAutoConverterTargetToken(t, incomingProductId, captureGroups))
       .filter(Boolean);
+  }
+
+  function compileRegexPattern(pattern){
+    try {
+      // Check if pattern looks like a regex (starts with ^ or contains regex metacharacters or ends with $)
+      const patternStr = String(pattern || '').trim();
+      if(!patternStr) return null;
+      // Simple heuristic: if it contains regex anchors or quantifiers, treat as regex
+      if(/^\^|\$|\[|\]|\(|\)|\?|\+|\{|\}|\\/.test(patternStr)){
+        return new RegExp(patternStr, 'i');
+      }
+      return null;
+    } catch(e){
+      return null;
+    }
   }
 
   function parseAutoConverterRules(text){
@@ -5780,7 +6166,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const rhs = (m[3] || '').trim();
       const targets = parseAutoConverterTargetList(rhs);
       const to = targets.length ? targets[0] : rhs;
-      rules.push({ input, mode, to, targets });
+      const regex = compileRegexPattern(input);
+      rules.push({ input, mode, to, targets, regex });
     }
     return rules;
   }
@@ -5822,6 +6209,12 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(!r || typeof r.input !== 'string') return false;
         const inputKey = r.input.trim();
         if(!inputKey) return false;
+        // Use precompiled regex when present, or compile lazily for loaded rules.
+        const regex = (r.regex instanceof RegExp) ? r.regex : compileRegexPattern(inputKey);
+        if(regex){
+          return regex.test(incomingProductId) || (!!incomingLabel && regex.test(incomingLabel));
+        }
+        // Otherwise use standard product reference matching
         return matchesProductReference(inputKey, incomingProductId)
           || (!!incomingLabel && normalizeProductRef(inputKey) === normalizeProductRef(incomingLabel));
       });
@@ -5836,8 +6229,17 @@ document.addEventListener('DOMContentLoaded', ()=> {
         const rawTargets = (rule && Array.isArray(rule.targets) && rule.targets.length)
           ? rule.targets.map(v => String(v || '').trim()).filter(Boolean)
           : parseAutoConverterTargetList(target);
-        const expandedTargets = expandAutoConverterTargets(rawTargets, incomingProductId);
-        const expandedTarget = expandAutoConverterTargetToken(target, incomingProductId);
+        // Extract capture groups for regex rules (including lazily-compiled loaded rules).
+        let captureGroups = null;
+        const ruleRegex = (rule && rule.regex instanceof RegExp)
+          ? rule.regex
+          : compileRegexPattern(rule && rule.input);
+        if(ruleRegex){
+          const match = ruleRegex.exec(incomingProductId) || ruleRegex.exec(incomingLabel);
+          if(match) captureGroups = match.slice(1); // Exclude full match (index 0)
+        }
+        const expandedTargets = expandAutoConverterTargets(rawTargets, incomingProductId, captureGroups);
+        const expandedTarget = expandAutoConverterTargetToken(target, incomingProductId, captureGroups);
 
         if(mode === 'forward' || mode === 'both' || mode === 'bothmulti') out.add(incomingProductId);
         if(mode === 'convert' || mode === 'both' || mode === 'multi' || mode === 'bothmulti'){
@@ -5854,7 +6256,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
       conversionOccurred = products.some(p => p !== incomingProductId);
       return { products, converted: conversionOccurred };
     } else if(node.type === 'productSplitter'){
-      const out = new Set([incomingProductId]);
+      const out = new Set();
+      const forwardInput = !!node.splitterForwardInputProduct;
+      if(forwardInput) out.add(incomingProductId);
       const usePrefix = !!node.splitterPrefixInputName;
       const inputName = getProductDisplayName(incomingProductId);
       const outputs = Array.isArray(node.splitterOutputs) ? node.splitterOutputs : [];
@@ -5864,6 +6268,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         const value = usePrefix && inputName ? `${inputName} ${trimmed}` : trimmed;
         out.add(value);
       });
+      if(out.size === 0) out.add(incomingProductId);
       const products = Array.from(out);
       conversionOccurred = products.some(p => p !== incomingProductId);
       return { products, converted: conversionOccurred };
@@ -7225,7 +7630,9 @@ document.addEventListener('DOMContentLoaded', ()=> {
           const targetNode = link ? nodesById.get(link.target) : null;
           const targetLabel = targetNode ? (targetNode.label || targetNode.id) : rule.outputLinkId;
           const linkLabel = link && typeof link.label === 'string' && link.label.trim() ? ` (${link.label.trim()})` : '';
-          lines.push(` • ${rule.productPattern || '*'} -> ${targetLabel}${linkLabel}`);
+          const order = normalizeRouterRuleOrder(rule.priorityOrder || rule.order);
+          const orderLabel = order === 'none' ? '' : ` [${formatRouterRuleOrderLabel(order)}]`;
+          lines.push(` • ${rule.productPattern || '*'}${orderLabel} -> ${targetLabel}${linkLabel}`);
         });
         if(node.defaultOutputLinkId){
           if(isRouterDefaultAllOutputsValue(node.defaultOutputLinkId)){
@@ -7933,23 +8340,33 @@ document.addEventListener('DOMContentLoaded', ()=> {
  function getForwardPaths(startNodeId, opts = {}) {
    const MAX_DEPTH = Number.isFinite(opts.maxDepth) ? Math.max(1, Math.floor(opts.maxDepth)) : 8;
    const MAX_PATHS = Number.isFinite(opts.maxPaths) ? Math.max(1, Math.floor(opts.maxPaths)) : 500;
+   const startProductId = opts.startProductId || startNodeId;
+   const stopTraversalAtNodeIds = opts.stopTraversalAtNodeIds instanceof Set ? opts.stopTraversalAtNodeIds : null;
 
    if (!startNodeId) return [];
 
    const result = [];
    const stack = [];
-   const startProductId = startNodeId;
 
    stack.push({
      nodeId: startNodeId,
      productId: startProductId,
+     channel: null,
      incomingLinkId: null,
-     path: [{ nodeId: startNodeId, nodeLabel: nodeLabelFor(startNodeId), productId: startProductId }]
+     path: [{ nodeId: startNodeId, nodeLabel: nodeLabelFor(startNodeId), productId: startProductId, channel: null }]
    });
 
    while (stack.length && result.length < MAX_PATHS) {
      const cur = stack.pop();
      if (cur.path.length > MAX_DEPTH) {
+       result.push(cur.path);
+       continue;
+     }
+
+     // If an explicit node-level highlight selection exists at this node, stop
+     // upstream-derived traversal here. A separate source seeded at this node
+     // will continue downstream for its selected output products.
+     if(stopTraversalAtNodeIds && cur.nodeId !== startNodeId && stopTraversalAtNodeIds.has(cur.nodeId)){
        result.push(cur.path);
        continue;
      }
@@ -7970,6 +8387,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
        const tgtId = l.target;
        const tgtNode = nodesById.get(tgtId);
+       const fromNode = nodesById.get(cur.nodeId);
+
+       if(fromNode && tgtNode){
+         const routeCheck = evaluateNodeTraversal(fromNode, tgtNode, l.linkObj, cur.channel, { incomingLinkId: cur.incomingLinkId });
+         if(!routeCheck.allowed) continue;
+         l.nextChannel = routeCheck.nextChannel || null;
+       } else {
+         l.nextChannel = cur.channel || null;
+       }
 
        if (!tgtNode) {
          const endPath = cur.path.slice();
@@ -7977,6 +8403,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
            nodeId: tgtId,
            nodeLabel: tgtId,
            productId: cur.productId,
+           channel: l.nextChannel || null,
            viaLinkId: l.id,
            viaLinkLabel: l.label || ''
          });
@@ -7984,23 +8411,20 @@ document.addEventListener('DOMContentLoaded', ()=> {
          continue;
        }
 
-       let nextProducts = [cur.productId];
-       let convertedFlags = [false];
-
-       if (isConverterNode(tgtNode)) {
-         const converted = applyNodeConversion(tgtNode, cur.productId);
-         nextProducts = (converted && Array.isArray(converted.products) && converted.products.length)
-           ? converted.products
-           : [cur.productId];
-         convertedFlags = nextProducts.map(p => isConvertedProduct(cur.productId, p));
-       }
+      let nextProducts = [cur.productId];
+      let convertedFlags = [false];
+      const converted = applyNodeConversion(tgtNode, cur.productId);
+      nextProducts = (converted && Array.isArray(converted.products) && converted.products.length)
+        ? converted.products
+        : [cur.productId];
+      convertedFlags = nextProducts.map(p => isConvertedProduct(cur.productId, p));
 
        for (let i = 0; i < nextProducts.length; i++) {
          const nextProduct = nextProducts[i];
          const converted = convertedFlags[i];
 
-         const keyInPath = `${tgtId}|${nextProduct}`;
-         const alreadyInPath = cur.path.some(step => `${step.nodeId}|${step.productId}` === keyInPath);
+         const keyInPath = `${tgtId}|${nextProduct}|${l.nextChannel || ''}`;
+         const alreadyInPath = cur.path.some(step => `${step.nodeId}|${step.productId}|${step.channel || ''}` === keyInPath);
          if (alreadyInPath) {
            continue;
          }
@@ -8010,6 +8434,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
            nodeId: tgtId,
            nodeLabel: nodeLabelFor(tgtId),
            productId: nextProduct,
+           channel: l.nextChannel || null,
            viaLinkId: l.id,
            viaLinkLabel: l.label || '',
            converted: converted
@@ -8018,7 +8443,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
          stack.push({
            nodeId: tgtId,
            productId: nextProduct,
-          incomingLinkId: l.id,
+           channel: l.nextChannel || null,
+           incomingLinkId: l.id,
            path: newPath
          });
        }
@@ -8069,6 +8495,267 @@ document.addEventListener('DOMContentLoaded', ()=> {
     };
   }
 
+  function makeHighlightedPathSourceKey(nodeId, productId){
+    return `${String(nodeId || '').trim()}::${String(productId || '').trim()}`;
+  }
+
+  function hasHighlightedPathForNode(nodeId){
+    for(const source of highlightedPathSources.values()){
+      if(source && source.nodeId === nodeId) return true;
+    }
+    return false;
+  }
+
+  function getHighlightedPathOverrideNodeIds(excludeNodeId = null){
+    const ids = new Set();
+    highlightedPathSources.forEach(source => {
+      if(!source || !source.nodeId) return;
+      if(excludeNodeId && source.nodeId === excludeNodeId) return;
+      ids.add(source.nodeId);
+    });
+    return ids;
+  }
+
+  function buildHighlightedProductPathState(nodeId, productId){
+    const nextNodeIds = new Set();
+    const nextLinkIds = new Set();
+    if(!nodeId || !productId || !nodesById.has(nodeId)){
+      return { nodeIds: nextNodeIds, linkIds: nextLinkIds };
+    }
+    const stopTraversalAtNodeIds = getHighlightedPathOverrideNodeIds(nodeId);
+    const paths = getForwardPaths(nodeId, {
+      startProductId: productId,
+      maxDepth: 32,
+      maxPaths: 2000,
+      stopTraversalAtNodeIds
+    });
+    nextNodeIds.add(nodeId);
+    paths.forEach(path => {
+      if(!Array.isArray(path)) return;
+      path.forEach(step => {
+        if(step && step.nodeId) nextNodeIds.add(step.nodeId);
+        if(step && step.viaLinkId) nextLinkIds.add(step.viaLinkId);
+      });
+    });
+    return { nodeIds: nextNodeIds, linkIds: nextLinkIds };
+  }
+
+  function isSplitterLikeNode(node){
+    return !!(node && (node.type === 'productSplitter' || Array.isArray(node.splitterOutputs)));
+  }
+
+  function recomputeHighlightedProductPaths(){
+    const nextSources = new Map();
+    const nextNodeIds = new Set();
+    const nextLinkIds = new Set();
+    highlightedPathSources.forEach((source, key) => {
+      if(!source || !source.nodeId || !source.productId || !nodesById.has(source.nodeId)) return;
+      nextSources.set(key, source);
+      const state = buildHighlightedProductPathState(source.nodeId, source.productId);
+      state.nodeIds.forEach(nodeId => nextNodeIds.add(nodeId));
+      state.linkIds.forEach(linkId => nextLinkIds.add(linkId));
+    });
+    highlightedPathSources = nextSources;
+    highlightedPathNodeIds = nextNodeIds;
+    highlightedPathLinkIds = nextLinkIds;
+  }
+
+  function setHighlightedPathSource(nodeId, productId, shouldHighlight){
+    if(!nodeId || !productId) return false;
+    const key = makeHighlightedPathSourceKey(nodeId, productId);
+    if(shouldHighlight) highlightedPathSources.set(key, { nodeId, productId });
+    else highlightedPathSources.delete(key);
+    recomputeHighlightedProductPaths();
+    return highlightedPathSources.has(key);
+  }
+
+  function clearHighlightedProductPaths(){
+    const hadHighlights = highlightedPathSources.size > 0;
+    highlightedPathSources.clear();
+    highlightedPathNodeIds = new Set();
+    highlightedPathLinkIds = new Set();
+    return hadHighlights;
+  }
+
+  function clearHighlightedPathSourcesForNode(nodeId){
+    if(!nodeId) return false;
+    let changed = false;
+    Array.from(highlightedPathSources.keys()).forEach(key => {
+      const source = highlightedPathSources.get(key);
+      if(source && source.nodeId === nodeId){
+        highlightedPathSources.delete(key);
+        changed = true;
+      }
+    });
+    if(changed) recomputeHighlightedProductPaths();
+    return changed;
+  }
+
+  function setHighlightedPathSourcesForNode(nodeId, productIds){
+    clearHighlightedPathSourcesForNode(nodeId);
+    const uniqueIds = Array.from(new Set((Array.isArray(productIds) ? productIds : []).map(id => String(id || '').trim()).filter(Boolean)));
+    uniqueIds.forEach(productId => {
+      const key = makeHighlightedPathSourceKey(nodeId, productId);
+      highlightedPathSources.set(key, { nodeId, productId });
+    });
+    recomputeHighlightedProductPaths();
+    return uniqueIds;
+  }
+
+  function toggleHighlightedProductPath(productId){
+    if(!productId) return false;
+    const key = makeHighlightedPathSourceKey(productId, productId);
+    return setHighlightedPathSource(productId, productId, !highlightedPathSources.has(key));
+  }
+
+  function getSplitterHighlightOptions(nodeId){
+    const node = nodesById.get(nodeId);
+    if(!isSplitterLikeNode(node)) return [];
+    const optionMap = new Map();
+
+    // Build candidate outputs from runtime incoming traffic so selections reflect
+    // actual incoming->outgoing conversion behaviour at this splitter-like node.
+    const incomingRows = collectIncomingTrafficRowsForNode(nodeId);
+    const incomingProductIds = Array.from(new Set((incomingRows || [])
+      .map(row => String((row && row.productId) || '').trim())
+      .filter(Boolean)));
+
+    incomingProductIds.forEach(incomingProductId => {
+      const converted = applyNodeConversion(node, incomingProductId);
+      const outputs = (converted && Array.isArray(converted.products) && converted.products.length)
+        ? converted.products
+        : getSplitterSeedProducts(node, incomingProductId);
+      outputs.forEach(productId => {
+        const normalizedId = String(productId || '').trim();
+        if(!normalizedId) return;
+        if(optionMap.has(normalizedId)) return;
+        optionMap.set(normalizedId, {
+          id: normalizedId,
+          fromIncoming: incomingProductId
+        });
+      });
+    });
+
+    if(optionMap.size === 0){
+      getSplitterSeedProducts(node).forEach(productId => {
+        const normalizedId = String(productId || '').trim();
+        if(!normalizedId || optionMap.has(normalizedId)) return;
+        optionMap.set(normalizedId, { id: normalizedId, fromIncoming: '' });
+      });
+    }
+
+    const multipleIncoming = incomingProductIds.length > 1;
+    return Array.from(optionMap.values()).map(option => {
+      const productId = option.id;
+      const isNodeName = productId === node.id;
+      let label = isNodeName ? `${nodeLabelFor(nodeId)} (node name)` : productId;
+      if(multipleIncoming && option.fromIncoming){
+        label = `${label} (from ${nodeLabelFor(option.fromIncoming)})`;
+      }
+      return {
+        id: productId,
+        label
+      };
+    }).sort((a, b) => String(a.label || a.id).localeCompare(String(b.label || b.id), undefined, { sensitivity: 'base' }));
+  }
+
+  function renderSplitterHighlightList(){
+    if(!splitterHighlightList) return;
+    splitterHighlightList.innerHTML = '';
+    const options = getSplitterHighlightOptions(splitterHighlightState.nodeId);
+    const filter = String((splitterHighlightSearch && splitterHighlightSearch.value) || '').trim().toLowerCase();
+    const filteredOptions = filter
+      ? options.filter(option => `${option.label || ''} ${option.id || ''}`.toLowerCase().indexOf(filter) !== -1)
+      : options;
+    if(options.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'small-muted';
+      empty.textContent = 'No splitter outputs are configured for this node.';
+      splitterHighlightList.appendChild(empty);
+      return;
+    }
+    if(filteredOptions.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'small-muted';
+      empty.textContent = 'No splitter outputs match the current search.';
+      splitterHighlightList.appendChild(empty);
+      return;
+    }
+    filteredOptions.forEach(option => {
+      const item = document.createElement('div');
+      item.className = 'picker-item';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = option.id;
+      checkbox.checked = splitterHighlightState.selection.has(option.id);
+      checkbox.id = `splitterHighlight_${option.id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+      checkbox.addEventListener('change', () => {
+        if(checkbox.checked) splitterHighlightState.selection.add(option.id);
+        else splitterHighlightState.selection.delete(option.id);
+      });
+      const label = document.createElement('label');
+      label.htmlFor = checkbox.id;
+      label.textContent = option.label;
+      label.className = 'small-muted';
+      item.appendChild(checkbox);
+      item.appendChild(label);
+      splitterHighlightList.appendChild(item);
+    });
+    if(splitterHighlightModal && splitterHighlightModal._focusTrap) trapFocus(splitterHighlightModal);
+  }
+
+  function openSplitterHighlightModal(nodeId, opener){
+    const node = nodesById.get(nodeId);
+    if(!isSplitterLikeNode(node) || !splitterHighlightModal) return;
+    splitterHighlightState.nodeId = nodeId;
+    splitterHighlightState.opener = opener || null;
+    splitterHighlightState.selection = new Set();
+    highlightedPathSources.forEach(source => {
+      if(source && source.nodeId === nodeId) splitterHighlightState.selection.add(source.productId);
+    });
+    if(splitterHighlightTitle) splitterHighlightTitle.textContent = `Highlight splitter paths: ${nodeLabelFor(nodeId)}`;
+    if(splitterHighlightSummary) splitterHighlightSummary.textContent = 'Select which emitted products should be highlighted. Use Select all to highlight every splitter output.';
+    if(splitterHighlightSearch) splitterHighlightSearch.value = '';
+    renderSplitterHighlightList();
+    splitterHighlightModal.style.display = 'block';
+    splitterHighlightModal.setAttribute('aria-hidden', 'false');
+    splitterHighlightModal.setAttribute('aria-modal', 'true');
+    trapFocus(splitterHighlightModal, splitterHighlightSearch || splitterHighlightSelectAll || splitterHighlightApply || splitterHighlightModal);
+    splitterHighlightEscapeHandler = function(ev){
+      if(ev.key === 'Escape'){
+        ev.preventDefault();
+        closeSplitterHighlightModal();
+      }
+    };
+    document.addEventListener('keydown', splitterHighlightEscapeHandler);
+  }
+
+  function closeSplitterHighlightModal(){
+    if(!splitterHighlightModal) return;
+    const opener = splitterHighlightState.opener;
+    const active = document.activeElement;
+    if(active && splitterHighlightModal.contains(active)){
+      if(opener && typeof opener.focus === 'function'){
+        try { opener.focus(); } catch(e){ if(typeof active.blur === 'function') active.blur(); }
+      } else if(typeof active.blur === 'function') {
+        active.blur();
+      }
+    }
+    splitterHighlightModal.style.display = 'none';
+    splitterHighlightModal.setAttribute('aria-hidden', 'true');
+    splitterHighlightModal.removeAttribute('aria-modal');
+    try { releaseFocusTrap(splitterHighlightModal); } catch(e){}
+    if(splitterHighlightEscapeHandler){
+      document.removeEventListener('keydown', splitterHighlightEscapeHandler);
+      splitterHighlightEscapeHandler = null;
+    }
+    if(opener && typeof opener.focus === 'function'){
+      try { opener.focus(); } catch(e){}
+    }
+    splitterHighlightState.nodeId = null;
+    splitterHighlightState.selection = new Set();
+    splitterHighlightState.opener = null;
+  }
   function getOverviewWorldBounds(){
     const visibleNodes = nodes.filter(n => n && n.x != null && n.y != null && n.w != null && n.h != null && nodeVisible(n));
     if(visibleNodes.length === 0){
@@ -8331,6 +9018,10 @@ document.addEventListener('DOMContentLoaded', ()=> {
   function render(){
     applyTransform();
 
+    if(highlightedPathSources.size > 0){
+      recomputeHighlightedProductPaths();
+    }
+
     const routerRuleErrorByLinkId = buildRouterRuleErrorMap();
 
     const watchedNodes = nodes.filter(n => !!(n && n.watchTraffic));
@@ -8458,13 +9149,114 @@ document.addEventListener('DOMContentLoaded', ()=> {
         || (t && tRender && tRender.id !== t.id)
       );
       const shouldForceStraight = !!l.forceStraight;
+      let stubLen = Math.min(24, dist * 0.22);
+      if(dist >= 40) stubLen = Math.max(10, stubLen);
+      stubLen = Math.max(1, stubLen);
+      const sourceStub = renderSourceNode
+        ? { x: a.x + sourceVec.x * stubLen, y: a.y + sourceVec.y * stubLen }
+        : { x: a.x, y: a.y };
+      const targetStub = renderTargetNode
+        ? { x: b.x - targetVec.x * stubLen, y: b.y - targetVec.y * stubLen }
+        : { x: b.x, y: b.y };
+
+      const mainDx = targetStub.x - sourceStub.x;
+      const mainDy = targetStub.y - sourceStub.y;
+      const mainDist = Math.hypot(mainDx, mainDy) || 1;
+      const mainBaseHandle = Math.max(12, Math.min(96, mainDist * 0.42));
+      const mainHandle = Math.min(mainBaseHandle, mainDist * 0.75);
+      const mainCx1 = sourceStub.x + sourceVec.x * mainHandle;
+      const mainCy1 = sourceStub.y + sourceVec.y * mainHandle;
+      const mainCx2 = targetStub.x - targetVec.x * mainHandle;
+      const mainCy2 = targetStub.y - targetVec.y * mainHandle;
+
+      const defaultCurvedPath = `M ${a.x} ${a.y} L ${sourceStub.x} ${sourceStub.y} C ${mainCx1} ${mainCy1} ${mainCx2} ${mainCy2} ${targetStub.x} ${targetStub.y} L ${b.x} ${b.y}`;
+      const defaultStraightPath = polylinePath([
+        { x: a.x, y: a.y },
+        sourceStub,
+        targetStub,
+        { x: b.x, y: b.y }
+      ]);
+      const orthPoints = orthogonalPathPoints(sourceStub, targetStub, l.waypoints || []);
+      const defaultOrthogonalPath = polylinePath([
+        { x: a.x, y: a.y },
+        sourceStub,
+        ...orthPoints,
+        targetStub,
+        { x: b.x, y: b.y }
+      ]);
 
       if(shouldForceStraight || l.routing === 'straight'){
-        d = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+        d = defaultStraightPath;
       } else if(l.routing === 'orthogonal' && !mappedEndpoints){
-        d = orthogonalPath({x: a.x, y: a.y}, {x: b.x, y: b.y}, l.waypoints || []);
+        d = defaultOrthogonalPath;
+      } else if(l.routing === 'orthogonalAvoid' && !mappedEndpoints){
+        const obstaclePadding = 16;
+        const excludedNodeIds = new Set();
+        if(s) excludedNodeIds.add(s.id);
+        if(t) excludedNodeIds.add(t.id);
+        if(sRender) excludedNodeIds.add(sRender.id);
+        if(tRender) excludedNodeIds.add(tRender.id);
+        const obstacleRects = [];
+        for(const nodeObj of nodes){
+          if(!nodeObj || excludedNodeIds.has(nodeObj.id)) continue;
+          if(!nodeVisible(nodeObj)) continue;
+          obstacleRects.push({
+            x: nodeObj.x - obstaclePadding,
+            y: nodeObj.y - obstaclePadding,
+            w: nodeObj.w + (obstaclePadding * 2),
+            h: nodeObj.h + (obstaclePadding * 2)
+          });
+        }
+        const waypointRoute = orthogonalPathPoints(sourceStub, targetStub, l.waypoints || []);
+        const waypointPath = polylinePath([{ x: a.x, y: a.y }, sourceStub, ...waypointRoute, targetStub, { x: b.x, y: b.y }]);
+        if(waypointRoute.length > 2 && !polylineIntersectsAnyRect(waypointRoute, obstacleRects)){
+          d = waypointPath;
+        } else {
+          const avoidOrthPoints = findNodeAvoidingPolyline(sourceStub, targetStub, obstacleRects);
+          d = avoidOrthPoints
+            ? polylinePath([{ x: a.x, y: a.y }, sourceStub, ...avoidOrthPoints, targetStub, { x: b.x, y: b.y }])
+            : defaultOrthogonalPath;
+        }
+      } else if(l.routing === 'curvedAvoid' && !mappedEndpoints){
+        const obstaclePadding = 16;
+        const excludedNodeIds = new Set();
+        if(s) excludedNodeIds.add(s.id);
+        if(t) excludedNodeIds.add(t.id);
+        if(sRender) excludedNodeIds.add(sRender.id);
+        if(tRender) excludedNodeIds.add(tRender.id);
+        const obstacleRects = [];
+        for(const nodeObj of nodes){
+          if(!nodeObj || excludedNodeIds.has(nodeObj.id)) continue;
+          if(!nodeVisible(nodeObj)) continue;
+          obstacleRects.push({
+            x: nodeObj.x - obstaclePadding,
+            y: nodeObj.y - obstaclePadding,
+            w: nodeObj.w + (obstaclePadding * 2),
+            h: nodeObj.h + (obstaclePadding * 2)
+          });
+        }
+
+        const baselineHitsObstacle = cubicIntersectsAnyRect(
+          { x: sourceStub.x, y: sourceStub.y },
+          { x: mainCx1, y: mainCy1 },
+          { x: mainCx2, y: mainCy2 },
+          { x: targetStub.x, y: targetStub.y },
+          obstacleRects
+        );
+        if(baselineHitsObstacle){
+          const avoidPath = curvedAvoidNodesPath(
+            {x: a.x, y: a.y},
+            {x: b.x, y: b.y},
+            obstacleRects,
+            sourceStub,
+            targetStub
+          );
+          d = avoidPath || defaultCurvedPath;
+        } else {
+          d = defaultCurvedPath;
+        }
       } else {
-        d = `M ${a.x} ${a.y} C ${cx1} ${cy1} ${cx2} ${cy2} ${b.x} ${b.y}`;
+        d = defaultCurvedPath;
       }
 
       let linkGroup = linkElements.get(l.id);
@@ -8513,7 +9305,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         path.addEventListener('click', (e)=>{
           e.stopPropagation();
           // If we're in Add Waypoint mode, add a waypoint at the click location on this link
-          if (addingWaypoint && l.routing === 'orthogonal'){
+          if (addingWaypoint && (l.routing === 'orthogonal' || l.routing === 'orthogonalAvoid')){
             try{
               const rect = svg.getBoundingClientRect();
               const vb = svg.viewBox.baseVal;
@@ -8579,7 +9371,89 @@ document.addEventListener('DOMContentLoaded', ()=> {
             return;
           }
 
-          if (l.routing !== 'orthogonal') return;
+          // For non-orthogonal links, drag both endpoints together; for orthogonal modes, drag waypoints
+          if (l.routing !== 'orthogonal' && l.routing !== 'orthogonalAvoid') {
+            // Drag both endpoints together for regular/curved links
+            const startPt = getPointFromEvent(e);
+            const srcKeys = getLinkEndpointKeys('source');
+            const tgtKeys = getLinkEndpointKeys('target');
+            const origSrcNodeId = l[srcKeys.nodeKey] || null;
+            const origTgtNodeId = l[tgtKeys.nodeKey] || null;
+            const origSrcNorm = cloneEndpointNorm(l[srcKeys.normKey]);
+            const origTgtNorm = cloneEndpointNorm(l[tgtKeys.normKey]);
+            const origSrcAngle = typeof l[srcKeys.angleKey] === 'number' ? l[srcKeys.angleKey] : undefined;
+            const origTgtAngle = typeof l[tgtKeys.angleKey] === 'number' ? l[tgtKeys.angleKey] : undefined;
+            const origSrcDetached = cloneDetachedEndpointPos(l[srcKeys.detachedKey]);
+            const origTgtDetached = cloneDetachedEndpointPos(l[tgtKeys.detachedKey]);
+            let moved = false;
+
+            function applyBothEndpointPositions(me) {
+              const worldPt = getPointFromEvent(me);
+              const dx = worldPt.x - startPt.x;
+              const dy = worldPt.y - startPt.y;
+
+              // Move source endpoint
+              if (origSrcNodeId && nodesById.has(origSrcNodeId) && origSrcNorm) {
+                const node = nodesById.get(origSrcNodeId);
+                const world = endpointNormToWorld(node, origSrcNorm);
+                if (world) {
+                  l[srcKeys.normKey] = worldToEndpointNorm(node, { x: world.x + dx, y: world.y + dy });
+                }
+              } else if (origSrcDetached) {
+                l[srcKeys.detachedKey] = { x: origSrcDetached.x + dx, y: origSrcDetached.y + dy };
+              }
+
+              // Move target endpoint
+              if (origTgtNodeId && nodesById.has(origTgtNodeId) && origTgtNorm) {
+                const node = nodesById.get(origTgtNodeId);
+                const world = endpointNormToWorld(node, origTgtNorm);
+                if (world) {
+                  l[tgtKeys.normKey] = worldToEndpointNorm(node, { x: world.x + dx, y: world.y + dy });
+                }
+              } else if (origTgtDetached) {
+                l[tgtKeys.detachedKey] = { x: origTgtDetached.x + dx, y: origTgtDetached.y + dy };
+              }
+
+              refreshSelectedLinkConnectionStatus(l);
+              scheduleRender();
+            }
+
+            function handleMove(me) {
+              const pt = getPointFromEvent(me);
+              if (!moved) {
+                const ddx = pt.x - startPt.x;
+                const ddy = pt.y - startPt.y;
+                if ((ddx * ddx + ddy * ddy) < 4) return;
+                moved = true;
+              }
+              applyBothEndpointPositions(me);
+            }
+
+            function handleUp(me) {
+              document.removeEventListener('pointermove', handleMove);
+              document.removeEventListener('pointerup', handleUp);
+              if (!moved) {
+                l[srcKeys.nodeKey] = origSrcNodeId;
+                l[srcKeys.normKey] = origSrcNorm;
+                l[srcKeys.angleKey] = origSrcAngle;
+                l[srcKeys.detachedKey] = origSrcDetached;
+                l[tgtKeys.nodeKey] = origTgtNodeId;
+                l[tgtKeys.normKey] = origTgtNorm;
+                l[tgtKeys.angleKey] = origTgtAngle;
+                l[tgtKeys.detachedKey] = origTgtDetached;
+                refreshSelectedLinkConnectionStatus(l);
+                scheduleRender();
+                return;
+              }
+              applyBothEndpointPositions(me);
+              pushHistory();
+              statusBar.textContent = 'Link endpoints moved';
+            }
+
+            document.addEventListener('pointermove', handleMove);
+            document.addEventListener('pointerup', handleUp);
+            return;
+          }
 
           const startPt = getPointFromEvent(e);
           // Ensure waypoints exist; if empty, create sensible defaults
@@ -8681,12 +9555,15 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const hasAllowedInputFilter = Array.isArray(l.allowedMuxInputs) && l.allowedMuxInputs.length > 0;
       const isBlocked = !!l.blocked;
       const hasRouterRuleError = routerRuleErrorByLinkId.has(l.id);
+      const isPathHighlighted = highlightedPathLinkIds.has(l.id);
       const isSelected = selected && selected.type === 'link' && selected.id === l.id;
       const isMultiSelected = selectedLinks.size > 1 && selectedLinks.has(l.id);
       const baseStrokeColor = isBlocked
         ? '#ef4444'
         : (hasRouterRuleError ? '#ef4444' : ((l.color && l.color.trim()) ? l.color : '#475569'));
-      const strokeColor = isMultiSelected ? '#fb923c' : (isSelected ? 'var(--accent)' : baseStrokeColor);
+      const strokeColor = isPathHighlighted
+        ? '#32CD32'
+        : (isMultiSelected ? '#fb923c' : (isSelected ? 'var(--accent)' : baseStrokeColor));
       pathEl.setAttribute('stroke', strokeColor);
       pathEl.style.stroke = strokeColor;
       pathEl.style.color = strokeColor;
@@ -8694,13 +9571,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
       pathEl.style.pointerEvents = isCollapsedInternalLink ? 'none' : '';
 
       const base = (typeof l.strokeWidth === 'number' && isFinite(l.strokeWidth)) ? l.strokeWidth : 2;
-      const sw = (isSelected || isMultiSelected) ? (base + 1) : base;
+      const sw = (isSelected || isMultiSelected || isPathHighlighted) ? (base + 1) : base;
       const effectiveStrokeWidth = hasAllowedInputFilter ? Math.max(sw + 0.5, 2.5) : sw;
       pathEl.setAttribute('stroke-width', effectiveStrokeWidth);
       pathEl.style.strokeWidth = effectiveStrokeWidth;
 
       pathEl.classList.toggle('selected', isSelected);
       pathEl.classList.toggle('multi-selected', isMultiSelected);
+      pathEl.classList.toggle('path-highlighted', isPathHighlighted);
       if(!pathEl.getAttribute('marker-end')) pathEl.setAttribute('marker-end','url(#arrow)');
 
       const p0 = {x: a.x, y: a.y};
@@ -8798,7 +9676,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       const waypointsGroup = linkGroup.querySelector('g.waypoints-group');
       if(waypointsGroup){
         waypointsGroup.innerHTML = '';
-        if(l.routing === 'orthogonal' && selected && selected.type === 'link' && selected.id === l.id){
+        if((l.routing === 'orthogonal' || l.routing === 'orthogonalAvoid') && selected && selected.type === 'link' && selected.id === l.id){
           // Show waypoint handles
           if(Array.isArray(l.waypoints)){
             l.waypoints.forEach((wp, idx) => {
@@ -9100,12 +9978,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
       nodeGroup = nodeElements.get(n.id);
       nodeGroup.setAttribute('transform', `translate(${n.x},${n.y})`);
+      const isPathHighlighted = highlightedPathNodeIds.has(n.id);
       let cls = `node node-${n.type}`;
       if(n.type !== 'analyser' && n.type !== 'arrow'){
         cls += n.status==='online' ? ' node-status-online' : ' node-status-offline';
       }
       if(selectedNodes.has(n.id)) cls += ' multi-selected';
       if(selected && selected.type==='node' && selected.id===n.id) cls += ' selected';
+      if(isPathHighlighted) cls += ' path-highlighted';
       if(n.watchTraffic && n.watchHasTrafficChange) cls += ' watch-changed';
       if(n.border === false || n.type === 'arrow') cls += ' no-border';
       nodeGroup.setAttribute('class', cls);
@@ -9197,6 +10077,14 @@ document.addEventListener('DOMContentLoaded', ()=> {
             shapeEl.removeAttribute('stroke-width');
           }
         } catch (e) {}
+      }
+
+      if(isPathHighlighted){
+        shapeEl.setAttribute('stroke', '#32CD32');
+        shapeEl.setAttribute('stroke-width', n.type === 'boundary' ? '3' : '3');
+        shapeEl.style.filter = 'drop-shadow(0 0 6px rgba(50, 205, 50, 0.45))';
+      } else {
+        shapeEl.style.filter = 'none';
       }
 
       // Image node overlay
@@ -9847,6 +10735,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
     if(converterRulesInput) converterRulesInput.value = '';
     if(splitterOutputsInput) splitterOutputsInput.value = '';
     if(splitterPrefixInputCheckbox) splitterPrefixInputCheckbox.checked = false;
+    if(splitterForwardInputProductCheckbox) splitterForwardInputProductCheckbox.checked = false;
     if(splitterForwardNodeNameCheckbox) splitterForwardNodeNameCheckbox.checked = true;
     if(portNodeInputCount) portNodeInputCount.value = '0';
     if(portNodeOutputCount) portNodeOutputCount.value = '0';
@@ -10053,6 +10942,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(splitterConfig) splitterConfig.style.display = 'block';
         if(splitterOutputsInput) splitterOutputsInput.value = Array.isArray(n.splitterOutputs) ? n.splitterOutputs.join('\n') : '';
         if(splitterPrefixInputCheckbox) splitterPrefixInputCheckbox.checked = !!n.splitterPrefixInputName;
+        if(splitterForwardInputProductCheckbox) splitterForwardInputProductCheckbox.checked = !!n.splitterForwardInputProduct;
         if(splitterForwardNodeNameCheckbox) splitterForwardNodeNameCheckbox.checked = n.splitterForwardNodeName !== false;
       } else {
         if(splitterConfig) splitterConfig.style.display = 'none';
@@ -10160,21 +11050,43 @@ document.addEventListener('DOMContentLoaded', ()=> {
       
       // Show/hide waypoint controls
       const waypointControls = document.getElementById('waypointControls');
-      if(waypointControls){
+      const waypointControlsAvoid = document.getElementById('waypointControlsAvoid');
+      if(waypointControls && waypointControlsAvoid){
         if(l.routing === 'orthogonal'){
           waypointControls.style.display = 'block';
+          waypointControlsAvoid.style.display = 'none';
           // Preserve the current addingWaypoint state so users can add multiple waypoints
           if(addWaypointBtn){
             addWaypointBtn.textContent = addingWaypoint ? 'Cancel' : 'Add Waypoint';
             addWaypointBtn.classList.toggle('active', !!addingWaypoint);
           }
+          if(addWaypointAvoidBtn){
+            addWaypointAvoidBtn.textContent = 'Add Waypoint';
+            addWaypointAvoidBtn.classList.remove('active');
+          }
+        } else if(l.routing === 'orthogonalAvoid'){
+          waypointControls.style.display = 'none';
+          waypointControlsAvoid.style.display = 'block';
+          if(addWaypointAvoidBtn){
+            addWaypointAvoidBtn.textContent = addingWaypoint ? 'Cancel' : 'Add Waypoint';
+            addWaypointAvoidBtn.classList.toggle('active', !!addingWaypoint);
+          }
+          if(addWaypointBtn){
+            addWaypointBtn.textContent = 'Add Waypoint';
+            addWaypointBtn.classList.remove('active');
+          }
         } else {
           waypointControls.style.display = 'none';
+          waypointControlsAvoid.style.display = 'none';
           // Ensure waypoint mode is off when routing isn't orthogonal
           addingWaypoint = false;
           if(addWaypointBtn){
             addWaypointBtn.textContent = 'Add Waypoint';
             addWaypointBtn.classList.remove('active');
+          }
+          if(addWaypointAvoidBtn){
+            addWaypointAvoidBtn.textContent = 'Add Waypoint';
+            addWaypointAvoidBtn.classList.remove('active');
           }
         }
       }
@@ -10258,6 +11170,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(normalizedType === 'autoConverter' && !Array.isArray(n.autoConverterRules)) n.autoConverterRules = [];
         if(normalizedType === 'productSplitter' && !Array.isArray(n.splitterOutputs)) n.splitterOutputs = [];
         if(normalizedType === 'productSplitter' && typeof n.splitterPrefixInputName !== 'boolean') n.splitterPrefixInputName = false;
+        if(normalizedType === 'productSplitter' && typeof n.splitterForwardInputProduct !== 'boolean') n.splitterForwardInputProduct = false;
         if(normalizedType === 'productSplitter' && typeof n.splitterForwardNodeName !== 'boolean') n.splitterForwardNodeName = true;
         if(normalizedType === 'portNode') normalizePortNodeConfig(n);
       });
@@ -10279,6 +11192,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(normalizedType === 'autoConverter' && !Array.isArray(n.autoConverterRules)) n.autoConverterRules = [];
       if(normalizedType === 'productSplitter' && !Array.isArray(n.splitterOutputs)) n.splitterOutputs = [];
       if(normalizedType === 'productSplitter' && typeof n.splitterPrefixInputName !== 'boolean') n.splitterPrefixInputName = false;
+      if(normalizedType === 'productSplitter' && typeof n.splitterForwardInputProduct !== 'boolean') n.splitterForwardInputProduct = false;
       if(normalizedType === 'productSplitter' && typeof n.splitterForwardNodeName !== 'boolean') n.splitterForwardNodeName = true;
       if(normalizedType === 'portNode') normalizePortNodeConfig(n);
       if(normalizedType === 'arrow'){
@@ -10617,6 +11531,18 @@ document.addEventListener('DOMContentLoaded', ()=> {
         if(!n || n.type !== 'productSplitter') return;
         pushHistory();
         n.splitterPrefixInputName = !!e.target.checked;
+        scheduleRender();
+      }
+    });
+  }
+
+  if(splitterForwardInputProductCheckbox){
+    splitterForwardInputProductCheckbox.addEventListener('change', (e) => {
+      if(selected && selected.type === 'node'){
+        const n = nodesById.get(selected.id);
+        if(!n || n.type !== 'productSplitter') return;
+        pushHistory();
+        n.splitterForwardInputProduct = !!e.target.checked;
         scheduleRender();
       }
     });
@@ -11398,12 +12324,11 @@ document.addEventListener('DOMContentLoaded', ()=> {
 
     if(typing) return;
 
-    // Endpoint nudge: arrow keys for the hovered endpoint, or the active endpoint key
-    // selected by reset/previous handle interaction.
+    // Endpoint nudge: arrow keys only when mouse is currently hovering an endpoint handle.
     if(selected && selected.type === 'link' && /^Arrow/.test(e.key)){
-      const endpointKeyForKeyboard = hoveredEndpointKey || activeEndpointKey;
+      const endpointKeyForKeyboard = hoveredEndpointKey;
       if(!endpointKeyForKeyboard) {
-        // No endpoint target selected; allow link-translate handler below.
+        // Mouse not near an endpoint; fall through to link-translate handler below.
       } else {
       const arrowDirs = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
       const dir = arrowDirs[e.key];
@@ -11464,8 +12389,8 @@ document.addEventListener('DOMContentLoaded', ()=> {
       }
     }
 
-    // Link translate: arrow keys while a link is selected (no endpoint hover) — move both endpoints
-    if(!hoveredEndpointKey && !activeEndpointKey && (selected && selected.type === 'link' || selectedLinks.size > 1) && /^Arrow/.test(e.key)){
+    // Link translate: arrow keys while a link is selected and mouse is not near an endpoint
+    if(!hoveredEndpointKey && (selected && selected.type === 'link' || selectedLinks.size > 1) && /^Arrow/.test(e.key)){
       const arrowDirs = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
       const dir = arrowDirs[e.key];
       if(dir){
@@ -11672,6 +12597,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       converterBlock: typeof n.converterBlock === 'boolean' ? n.converterBlock : undefined,
       splitterOutputs: Array.isArray(n.splitterOutputs) ? n.splitterOutputs.slice() : undefined,
       splitterPrefixInputName: typeof n.splitterPrefixInputName === 'boolean' ? n.splitterPrefixInputName : undefined,
+      splitterForwardInputProduct: typeof n.splitterForwardInputProduct === 'boolean' ? n.splitterForwardInputProduct : undefined,
       splitterForwardNodeName: typeof n.splitterForwardNodeName === 'boolean' ? n.splitterForwardNodeName : undefined,
       inputPortCount: typeof n.inputPortCount === 'number' ? sanitizePortCountAuto(n.inputPortCount, 0) : undefined,
       outputPortCount: typeof n.outputPortCount === 'number' ? sanitizePortCountAuto(n.outputPortCount, 0) : undefined,
@@ -11784,6 +12710,7 @@ document.addEventListener('DOMContentLoaded', ()=> {
       if(typeof bn.converterBlock === 'boolean') newNode.converterBlock = bn.converterBlock;
       if(Array.isArray(bn.splitterOutputs)) newNode.splitterOutputs = bn.splitterOutputs.slice();
       if(typeof bn.splitterPrefixInputName === 'boolean') newNode.splitterPrefixInputName = bn.splitterPrefixInputName;
+      if(typeof bn.splitterForwardInputProduct === 'boolean') newNode.splitterForwardInputProduct = bn.splitterForwardInputProduct;
       if(typeof bn.splitterForwardNodeName === 'boolean') newNode.splitterForwardNodeName = bn.splitterForwardNodeName;
       if(typeof bn.inputPortCount === 'number') newNode.inputPortCount = sanitizePortCountAuto(bn.inputPortCount, 0);
       if(typeof bn.outputPortCount === 'number') newNode.outputPortCount = sanitizePortCountAuto(bn.outputPortCount, 0);
@@ -12112,6 +13039,8 @@ if (fileInput) {
         }
         if (typeof r.splitterPrefixInputName === 'boolean') nodeObj.splitterPrefixInputName = r.splitterPrefixInputName;
         else if(type === 'productSplitter') nodeObj.splitterPrefixInputName = false;
+        if (typeof r.splitterForwardInputProduct === 'boolean') nodeObj.splitterForwardInputProduct = r.splitterForwardInputProduct;
+        else if(type === 'productSplitter') nodeObj.splitterForwardInputProduct = false;
         if (typeof r.splitterForwardNodeName === 'boolean') nodeObj.splitterForwardNodeName = r.splitterForwardNodeName;
         else if(type === 'productSplitter') nodeObj.splitterForwardNodeName = true;
         if (typeof r.direction === 'number' && isFinite(r.direction)) nodeObj.direction = r.direction % 360;
@@ -12150,7 +13079,8 @@ if (fileInput) {
             .map(rule => ({
               productPattern: rule.productPattern.trim(),
               outputLinkId: rule.outputLinkId.trim(),
-              suspended: !!rule.suspended
+              suspended: !!rule.suspended,
+              priorityOrder: normalizeRouterRuleOrder(rule.priorityOrder || rule.order)
             }));
         } else if (type === 'router') {
           nodeObj.routingRules = [];
@@ -12261,7 +13191,12 @@ if (fileInput) {
               const key = (rule && typeof rule.outputLinkId === 'string') ? rule.outputLinkId.trim() : '';
               const mappedLinkId = loadedLinkIdRemap[key] || key;
               if (!mappedLinkId || !loadedLinkIdSet.has(mappedLinkId)) return null;
-              return { productPattern: rule.productPattern, outputLinkId: mappedLinkId, suspended: !!rule.suspended };
+              return {
+                productPattern: rule.productPattern,
+                outputLinkId: mappedLinkId,
+                suspended: !!rule.suspended,
+                priorityOrder: normalizeRouterRuleOrder(rule.priorityOrder || rule.order)
+              };
             })
             .filter(Boolean);
         }
@@ -12441,7 +13376,12 @@ if (fileInput) {
                   const key = (rule && typeof rule.outputLinkId === 'string') ? rule.outputLinkId : '';
                   const mappedLinkId = mergedLinkIdRemap[key] || key;
                   if (!mappedLinkId || !linksById.has(mappedLinkId)) return null;
-                  return { productPattern: rule.productPattern, outputLinkId: mappedLinkId, suspended: !!rule.suspended };
+                  return {
+                    productPattern: rule.productPattern,
+                    outputLinkId: mappedLinkId,
+                    suspended: !!rule.suspended,
+                    priorityOrder: normalizeRouterRuleOrder(rule.priorityOrder || rule.order)
+                  };
                 })
                 .filter(Boolean);
             }
@@ -12733,9 +13673,11 @@ if (fileInput) {
     }
   });
 
-  // Connection style toggle (curved / orthogonal / straight default for new links)
+  // Connection style toggle (curved / curved-avoid / orthogonal / orthogonal-avoid / straight default for new links)
   const routeCurvedBtn = document.getElementById('routeCurvedBtn');
+  const routeCurvedAvoidBtn = document.getElementById('routeCurvedAvoidBtn');
   const routeOrthogonalBtn = document.getElementById('routeOrthogonalBtn');
+  const routeOrthogonalAvoidBtn = document.getElementById('routeOrthogonalAvoidBtn');
   const routeStraightBtn = document.getElementById('routeStraightBtn');
   function setDefaultLinkRouting(style){
     defaultLinkRouting = style;
@@ -12743,9 +13685,17 @@ if (fileInput) {
       routeCurvedBtn.classList.toggle('primary', style === 'curved');
       routeCurvedBtn.setAttribute('aria-pressed', String(style === 'curved'));
     }
+    if(routeCurvedAvoidBtn){
+      routeCurvedAvoidBtn.classList.toggle('primary', style === 'curvedAvoid');
+      routeCurvedAvoidBtn.setAttribute('aria-pressed', String(style === 'curvedAvoid'));
+    }
     if(routeOrthogonalBtn){
       routeOrthogonalBtn.classList.toggle('primary', style === 'orthogonal');
       routeOrthogonalBtn.setAttribute('aria-pressed', String(style === 'orthogonal'));
+    }
+    if(routeOrthogonalAvoidBtn){
+      routeOrthogonalAvoidBtn.classList.toggle('primary', style === 'orthogonalAvoid');
+      routeOrthogonalAvoidBtn.setAttribute('aria-pressed', String(style === 'orthogonalAvoid'));
     }
     if(routeStraightBtn){
       routeStraightBtn.classList.toggle('primary', style === 'straight');
@@ -12753,7 +13703,9 @@ if (fileInput) {
     }
   }
   if(routeCurvedBtn) routeCurvedBtn.addEventListener('click', ()=> setDefaultLinkRouting('curved'));
+  if(routeCurvedAvoidBtn) routeCurvedAvoidBtn.addEventListener('click', ()=> setDefaultLinkRouting('curvedAvoid'));
   if(routeOrthogonalBtn) routeOrthogonalBtn.addEventListener('click', ()=> setDefaultLinkRouting('orthogonal'));
+  if(routeOrthogonalAvoidBtn) routeOrthogonalAvoidBtn.addEventListener('click', ()=> setDefaultLinkRouting('orthogonalAvoid'));
   if(routeStraightBtn) routeStraightBtn.addEventListener('click', ()=> setDefaultLinkRouting('straight'));
 
   if(deleteBtn) deleteBtn.addEventListener('click', (e)=>{
@@ -12959,7 +13911,7 @@ if (fileInput) {
       if(selected && selected.type==='link'){
         const l = linksById.get(selected.id);
         if(l){
-          l.routing = e.target.value || 'orthogonal';
+          l.routing = normalizeRoutingStyle(e.target.value);
           pushHistory();
           scheduleRender();
         }
@@ -12971,6 +13923,8 @@ if (fileInput) {
   let addingWaypoint = false;
   const addWaypointBtn = document.getElementById('addWaypointBtn');
   const clearWaypointsBtn = document.getElementById('clearWaypointsBtn');
+  const addWaypointAvoidBtn = document.getElementById('addWaypointAvoidBtn');
+  const clearWaypointsAvoidBtn = document.getElementById('clearWaypointsAvoidBtn');
   
   if(addWaypointBtn){
     addWaypointBtn.addEventListener('click', ()=>{
@@ -12982,6 +13936,21 @@ if (fileInput) {
         } else {
           addWaypointBtn.textContent = 'Add Waypoint';
           addWaypointBtn.classList.remove('active');
+        }
+      }
+    });
+  }
+
+  if(addWaypointAvoidBtn){
+    addWaypointAvoidBtn.addEventListener('click', ()=>{
+      if(selected && selected.type==='link'){
+        addingWaypoint = !addingWaypoint;
+        if(addingWaypoint){
+          addWaypointAvoidBtn.textContent = 'Cancel';
+          addWaypointAvoidBtn.classList.add('active');
+        } else {
+          addWaypointAvoidBtn.textContent = 'Add Waypoint';
+          addWaypointAvoidBtn.classList.remove('active');
         }
       }
     });
@@ -13005,11 +13974,30 @@ if (fileInput) {
     });
   }
 
+  if(clearWaypointsAvoidBtn){
+    clearWaypointsAvoidBtn.addEventListener('click', ()=>{
+      if(selected && selected.type==='link'){
+        const l = linksById.get(selected.id);
+        if(l){
+          l.waypoints = [];
+          pushHistory();
+          scheduleRender();
+          addingWaypoint = false;
+          if(addWaypointAvoidBtn){
+            addWaypointAvoidBtn.textContent = 'Add Waypoint';
+            addWaypointAvoidBtn.classList.remove('active');
+          }
+        }
+      }
+    });
+  }
+
   // Allow cancelling Add Waypoint mode with Escape key
   document.addEventListener('keydown', (ev)=>{
     if(ev.key === 'Escape' && addingWaypoint){
       addingWaypoint = false;
       if(addWaypointBtn){ addWaypointBtn.textContent = 'Add Waypoint'; addWaypointBtn.classList.remove('active'); }
+      if(addWaypointAvoidBtn){ addWaypointAvoidBtn.textContent = 'Add Waypoint'; addWaypointAvoidBtn.classList.remove('active'); }
     }
   });
 
@@ -13081,7 +14069,7 @@ if (fileInput) {
   svg.addEventListener('click', (e)=>{
     if(addingWaypoint && selected && selected.type==='link'){
       const l = linksById.get(selected.id);
-      if(l && l.routing === 'orthogonal'){
+          if(l && (l.routing === 'orthogonal' || l.routing === 'orthogonalAvoid')){
         const rect = svg.getBoundingClientRect();
         const vb = svg.viewBox.baseVal;
         const clientX = e.clientX - rect.left;
@@ -13608,11 +14596,17 @@ if (fileInput) {
   (function setupContextMenu(){
     function hideContextMenu(){
       nodeContextMenu.style.display = 'none';
+      const active = document.activeElement;
+      if(active && nodeContextMenu.contains(active) && typeof active.blur === 'function'){
+        active.blur();
+      }
       nodeContextMenu.setAttribute('aria-hidden', 'true');
       nodeContextMenu.currentTargetType = null;
       nodeContextMenu.currentTargetId = null;
       nodeContextMenu.currentTargetUrl = '';
       nodeContextMenu.currentTargetHasTrafficAction = false;
+      nodeContextMenu.currentTargetHasHighlightPathAction = false;
+      nodeContextMenu.currentTargetHasHighlightedPath = false;
       nodeContextMenu.currentTargetIsWatchedNode = false;
       nodeContextMenu.currentTargetHasWatchChanges = false;
       nodeContextMenu.currentTargetHasAllowedRulesAction = false;
@@ -13648,6 +14642,12 @@ if (fileInput) {
       const hasAllowedRulesAction = targetType === 'link' && !!targetId && !!selected && selected.type === 'link' && selected.id === targetId;
       const node = hasTrafficAction ? nodesById.get(targetId) : null;
       const link = hasBidirectionalAction ? linksById.get(targetId) : null;
+      const isProductNode = !!(node && node.type === 'product');
+      const isProductSplitterNode = !!(node && node.type === 'productSplitter');
+      const isSplitterLikeNode = !!(node && (node.type === 'productSplitter' || Array.isArray(node.splitterOutputs)));
+      const canHighlightPath = !!(isProductNode || isSplitterLikeNode);
+      const hasHighlightPathAction = !!(targetType === 'node' && node && (isProductNode || isSplitterLikeNode));
+      const hasHighlightedPath = !!(canHighlightPath && hasHighlightedPathForNode(targetId));
       const isWatchedNode = !!(node && node.watchTraffic);
       const hasWatchChanges = !!(node && node.watchTraffic && node.watchHasTrafficChange);
       const isBidirectional = !!(link && link.bidirectional);
@@ -13663,6 +14663,16 @@ if (fileInput) {
         ctxToggleNodeWatch.style.display = hasTrafficAction ? 'block' : 'none';
         ctxToggleNodeWatch.disabled = !hasTrafficAction;
         ctxToggleNodeWatch.textContent = isWatchedNode ? 'Stop watching upstream traffic' : 'Watch upstream traffic';
+      }
+
+      if(ctxToggleHighlightPath){
+        ctxToggleHighlightPath.style.display = hasHighlightPathAction ? 'block' : 'none';
+        ctxToggleHighlightPath.disabled = !canHighlightPath;
+        if(isProductSplitterNode){
+          ctxToggleHighlightPath.textContent = hasHighlightedPath ? 'Edit Highlighted Paths...' : 'Highlight Split Paths...';
+        } else {
+          ctxToggleHighlightPath.textContent = hasHighlightedPath ? 'Clear My Path Highlight' : 'Highlight My Path';
+        }
       }
 
       if(ctxViewWatchChanges){
@@ -13750,6 +14760,8 @@ if (fileInput) {
       nodeContextMenu.currentTargetId = targetId;
       nodeContextMenu.currentTargetUrl = url;
       nodeContextMenu.currentTargetHasTrafficAction = hasTrafficAction;
+      nodeContextMenu.currentTargetHasHighlightPathAction = hasHighlightPathAction;
+      nodeContextMenu.currentTargetHasHighlightedPath = hasHighlightedPath;
       nodeContextMenu.currentTargetIsWatchedNode = isWatchedNode;
       nodeContextMenu.currentTargetHasWatchChanges = hasWatchChanges;
       nodeContextMenu.currentTargetHasAllowedRulesAction = hasAllowedRulesAction;
@@ -13758,7 +14770,7 @@ if (fileInput) {
       nodeContextMenu.currentTargetIsBidirectional = isBidirectional;
       nodeContextMenu.currentTargetIsStraight = isStraight;
 
-      return !!(hasTrafficAction || hasAllowedRulesAction || hasBidirectionalAction || hasStraightAction || url);
+      return !!(hasTrafficAction || hasHighlightPathAction || hasAllowedRulesAction || hasBidirectionalAction || hasStraightAction || url);
     }
 
     // Show context menu at client coordinates
@@ -13775,7 +14787,7 @@ if (fileInput) {
       nodeContextMenu.style.left = left + 'px';
       nodeContextMenu.style.top = top + 'px';
       // focus first actionable item
-      const firstButton = [ctxShowTrafficAtPoint, ctxToggleNodeWatch, ctxViewWatchChanges, ctxEditAllowedRules, ctxClearAllowedRules, ctxToggleBidirectional, ctxToggleStraightLink, ctxGoToUrl, ctxMoveToLayer]
+      const firstButton = [ctxShowTrafficAtPoint, ctxToggleHighlightPath, ctxToggleNodeWatch, ctxViewWatchChanges, ctxEditAllowedRules, ctxClearAllowedRules, ctxToggleBidirectional, ctxToggleStraightLink, ctxGoToUrl, ctxMoveToLayer]
         .find(btn => !!(btn && btn.style.display !== 'none' && !btn.disabled));
       if(firstButton){
         setTimeout(()=> { firstButton.focus(); }, 0);
@@ -13843,6 +14855,28 @@ if (fileInput) {
         hideContextMenu();
         if(targetType !== 'node' || !targetId) return;
         openTrafficPointModal(targetId, opener);
+      });
+    }
+
+    if(ctxToggleHighlightPath){
+      ctxToggleHighlightPath.addEventListener('click', ()=>{
+        const targetType = nodeContextMenu.currentTargetType;
+        const targetId = nodeContextMenu.currentTargetId;
+        const opener = ctxToggleHighlightPath;
+        hideContextMenu();
+        if(targetType !== 'node' || !targetId) return;
+        const node = nodesById.get(targetId);
+        if(!node) return;
+        if(isSplitterLikeNode(node)){
+          openSplitterHighlightModal(targetId, opener);
+          return;
+        }
+        if(node.type !== 'product') return;
+        const enabled = toggleHighlightedProductPath(targetId);
+        statusBar.textContent = enabled
+          ? `Added path highlight for ${nodeLabelFor(targetId)}`
+          : `Removed path highlight for ${nodeLabelFor(targetId)}`;
+        scheduleRender();
       });
     }
 
@@ -14781,6 +15815,7 @@ if (fileInput) {
   enableFloatingPanelDrag(routerRuleVizModal, routerRuleVizTitle);
   enableFloatingPanelDrag(portNodeMappingModal, portNodeMappingTitle);
   enableFloatingPanelDrag(portNodeMappingVizModal, portNodeMappingVizTitle);
+  enableFloatingPanelDrag(splitterHighlightModal, splitterHighlightTitle);
 
   function getRouterOutgoingLinks(nodeId){
     return links.filter(link => link && link.source === nodeId);
@@ -15297,7 +16332,9 @@ if (fileInput) {
       txt.setAttribute('font-size', '11');
       txt.setAttribute('fill', '#f8fafc');
       const pattern = (typeof rule.productPattern === 'string' && rule.productPattern.trim()) ? rule.productPattern.trim() : '*';
-      txt.textContent = `${idx + 1}. ${pattern}${suspended ? ' [suspended]' : ''}${noPossibleMatch ? ' [NO POSSIBLE MATCH]' : ''}`;
+      const order = normalizeRouterRuleOrder(rule.priorityOrder || rule.order);
+      const orderText = order === 'none' ? '' : ` [${formatRouterRuleOrderLabel(order)}]`;
+      txt.textContent = `${idx + 1}. ${pattern}${orderText}${suspended ? ' [suspended]' : ''}${noPossibleMatch ? ' [NO POSSIBLE MATCH]' : ''}`;
       svg.appendChild(txt);
 
       const p2 = document.createElementNS(ns, 'path');
@@ -15487,10 +16524,55 @@ if (fileInput) {
       routerRulesList.appendChild(info);
     }
 
+    function buildRouterOrderConflictState(){
+      const byPatternAndOrder = new Map();
+      const byRuleIndex = new Map();
+      let totalAssignmentsInConflict = 0;
+      routingRules.forEach((candidateRule, candidateIndex) => {
+        if(!candidateRule || candidateRule.suspended) return;
+        const order = normalizeRouterRuleOrder(candidateRule.priorityOrder || candidateRule.order);
+        if(order === 'none') return;
+        const patternKey = routerRulePatternKey(candidateRule.productPattern);
+        if(!patternKey) return;
+        const key = `${patternKey}::${order}`;
+        if(!byPatternAndOrder.has(key)) byPatternAndOrder.set(key, []);
+        byPatternAndOrder.get(key).push(candidateIndex);
+      });
+      byPatternAndOrder.forEach((indices, key) => {
+        if(indices.length <= 1) return;
+        totalAssignmentsInConflict += indices.length;
+        const order = key.split('::').pop() || 'none';
+        const orderLabel = formatRouterRuleOrderLabel(order);
+        indices.forEach(ruleIndex => {
+          const otherRules = indices
+            .filter(i => i !== ruleIndex)
+            .map(i => i + 1)
+            .join(', ');
+          byRuleIndex.set(ruleIndex, `duplicate ${orderLabel} assignment for same pattern (also on rule ${otherRules})`);
+        });
+      });
+      return { byRuleIndex, totalAssignmentsInConflict };
+    }
+
+    const conflictState = buildRouterOrderConflictState();
+    if(conflictState.totalAssignmentsInConflict > 0){
+      const warn = document.createElement('div');
+      warn.style.cssText = 'font-size:11px; color:#fbbf24; padding:6px 8px; border:1px solid rgba(251,191,36,0.55); border-radius:6px; margin-bottom:4px; background:rgba(120,53,15,0.25)';
+      warn.textContent = `Order warning: ${conflictState.totalAssignmentsInConflict} rule assignment(s) reuse the same Primary/Secondary/Tertiary order on identical patterns.`;
+      routerRulesList.appendChild(warn);
+    }
+
+    const rowValidationRefreshers = [];
+    function refreshAllRowValidations(){
+      const nextConflictState = buildRouterOrderConflictState();
+      rowValidationRefreshers.forEach(fn => fn(nextConflictState.byRuleIndex));
+    }
+
     routingRules.forEach((rule, index) => {
+      rule.priorityOrder = normalizeRouterRuleOrder(rule.priorityOrder || rule.order);
       const row = document.createElement('div');
       row.style.display = 'grid';
-      row.style.gridTemplateColumns = 'auto minmax(0,1.2fr) minmax(0,1fr) auto';
+      row.style.gridTemplateColumns = 'auto minmax(0,1.1fr) minmax(0,0.75fr) minmax(0,1fr) auto';
       row.style.gap = '8px';
       row.style.alignItems = 'center';
       row.style.padding = '4px 6px';
@@ -15503,7 +16585,7 @@ if (fileInput) {
       patternInput.value = rule.productPattern || '';
       patternInput.addEventListener('input', () => {
         rule.productPattern = patternInput.value;
-        updateRowValidation();
+        refreshAllRowValidations();
         if(routerRuleVizModal && routerRuleVizModal.style.display === 'block' && routerRuleVizModal.dataset.nodeId === node.id){
           renderRouterRuleVisualization(node.id);
         }
@@ -15513,7 +16595,30 @@ if (fileInput) {
         if(ev.key !== 'Enter') return;
         ev.preventDefault();
         rule.productPattern = patternInput.value;
-        updateRowValidation();
+        refreshAllRowValidations();
+        if(routerRuleVizModal && routerRuleVizModal.style.display === 'block' && routerRuleVizModal.dataset.nodeId === node.id){
+          renderRouterRuleVisualization(node.id);
+        }
+        scheduleRender();
+      });
+
+      const orderSelect = document.createElement('select');
+      [
+        { value: 'none', label: 'Neither' },
+        { value: 'primary', label: 'Primary' },
+        { value: 'secondary', label: 'Secondary' },
+        { value: 'tertiary', label: 'Tertiary' }
+      ].forEach(optData => {
+        const opt = document.createElement('option');
+        opt.value = optData.value;
+        opt.textContent = optData.label;
+        orderSelect.appendChild(opt);
+      });
+      orderSelect.value = normalizeRouterRuleOrder(rule.priorityOrder);
+      orderSelect.title = 'Set failover order for duplicate matching patterns. "Neither" keeps this rule unordered.';
+      orderSelect.addEventListener('change', () => {
+        rule.priorityOrder = normalizeRouterRuleOrder(orderSelect.value);
+        refreshAllRowValidations();
         if(routerRuleVizModal && routerRuleVizModal.style.display === 'block' && routerRuleVizModal.dataset.nodeId === node.id){
           renderRouterRuleVisualization(node.id);
         }
@@ -15534,14 +16639,14 @@ if (fileInput) {
       outputSelect.value = rule.outputLinkId || '';
       outputSelect.addEventListener('change', () => {
         rule.outputLinkId = outputSelect.value || null;
-        updateRowValidation();
+        refreshAllRowValidations();
         if(routerRuleVizModal && routerRuleVizModal.style.display === 'block' && routerRuleVizModal.dataset.nodeId === node.id){
           renderRouterRuleVisualization(node.id);
         }
         scheduleRender();
       });
 
-      function updateRowValidation(){
+      function updateRowValidation(conflictByRuleIndex = new Map()){
         const refs = String(rule.productPattern || '').split(',').map(v => v.trim()).filter(Boolean);
         const hasPattern = refs.length > 0;
         const hasValidOutput = !!(rule.outputLinkId && outgoingLinks.some(link => link.id === rule.outputLinkId));
@@ -15553,6 +16658,8 @@ if (fileInput) {
         row.title = '';
         patternInput.style.borderColor = '';
         patternInput.title = '';
+        orderSelect.style.borderColor = '';
+        orderSelect.title = 'Set failover order for duplicate matching patterns. "Neither" keeps this rule unordered.';
         outputSelect.style.borderColor = '';
         outputSelect.title = '';
 
@@ -15581,14 +16688,26 @@ if (fileInput) {
           issues.push('no current incoming product matches this rule');
         }
 
+        const orderConflictMessage = conflictByRuleIndex.get(index);
+        if(orderConflictMessage){
+          issues.push(orderConflictMessage);
+          orderSelect.style.borderColor = '#f59e0b';
+          orderSelect.title = `Order conflict: ${orderConflictMessage}`;
+        }
+
         if(issues.length > 0){
           row.style.background = 'rgba(239,68,68,0.14)';
           row.style.outline = '1px solid rgba(239,68,68,0.55)';
           row.title = `Rule ${index + 1} validation: ${issues.join(', ')}`;
         }
+
+        if(orderConflictMessage && issues.length === 1){
+          row.style.background = 'rgba(245,158,11,0.16)';
+          row.style.outline = '1px solid rgba(245,158,11,0.6)';
+        }
       }
 
-      updateRowValidation();
+      rowValidationRefreshers.push((conflictByRuleIndex) => updateRowValidation(conflictByRuleIndex));
 
       const actions = document.createElement('div');
       actions.style.display = 'flex';
@@ -15662,10 +16781,13 @@ if (fileInput) {
 
       row.appendChild(moveControls);
       row.appendChild(patternInput);
+      row.appendChild(orderSelect);
       row.appendChild(outputSelect);
       row.appendChild(actions);
       routerRulesList.appendChild(row);
     });
+
+    refreshAllRowValidations();
 
     if(routerRuleVizModal && routerRuleVizModal.style.display === 'block'){
       if(routerRuleVizModal.dataset.nodeId === node.id) renderRouterRuleVisualization(node.id);
@@ -15677,6 +16799,10 @@ if (fileInput) {
     if(!node || !isRouterNode(node)) return;
     if(routerConfigNodeLabel) routerConfigNodeLabel.textContent = node.label || node.id;
     if(!Array.isArray(node.routingRules)) node.routingRules = [];
+    node.routingRules = node.routingRules.map(rule => {
+      if(!rule || typeof rule !== 'object') return rule;
+      return { ...rule, priorityOrder: normalizeRouterRuleOrder(rule.priorityOrder || rule.order) };
+    });
     renderRouterRulesList(node);
     renderRouterDefaultOutputSelect(node);
     if(routerRuleVizModal && routerRuleVizModal.style.display === 'block'){
@@ -15857,7 +16983,7 @@ if (fileInput) {
       if(!node || !isRouterNode(node)) return;
       pushHistory();
       if(!Array.isArray(node.routingRules)) node.routingRules = [];
-      node.routingRules.push({ productPattern: '', outputLinkId: null, suspended: false });
+      node.routingRules.push({ productPattern: '', outputLinkId: null, suspended: false, priorityOrder: 'none' });
       renderRouterConfig(node.id);
       scheduleRender();
     });
@@ -16057,7 +17183,7 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   if(type === 'converter'){ n.converterMappings = []; n.converterBlock = true; }
   if(type === 'autoConverter'){ n.converterToProductType = ''; n.autoConverterRules = []; n.converterBlock = false; }
   // productSplitter: product source + multi-output split
-  if(type === 'productSplitter'){ n.splitterOutputs = []; n.splitterPrefixInputName = false; n.splitterForwardNodeName = true; }
+  if(type === 'productSplitter'){ n.splitterOutputs = []; n.splitterPrefixInputName = false; n.splitterForwardInputProduct = false; n.splitterForwardNodeName = true; }
   if(type === 'portNode'){
     n.inputPortCount = 0;
     n.outputPortCount = 0;
@@ -16090,7 +17216,7 @@ function addNode(x=200,y=200,type='generic',label=null,w=140, h=48,){
   }
   // router: product-name-based forwarding node
   if(type === 'router'){
-    n.routingRules = [];      // [{ productPattern: 'Widget A', outputLinkId: 'link-...', suspended: false }, ...]
+    n.routingRules = [];      // [{ productPattern: 'Widget A', outputLinkId: 'link-...', suspended: false, priorityOrder: 'none|primary|secondary|tertiary' }, ...]
     n.defaultOutputLinkId = null;
     n.fillColor = '#fef3c7';  // amber
   }
